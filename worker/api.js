@@ -44,16 +44,6 @@ async function input(request) {
   } catch {}
   throw new Error('请求内容有误。');
 }
-async function hashCode(value) {
-  const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('');
-}
-function secureEqual(left,right) {
-  if (left.length!==right.length) return false;
-  let mismatch = 0;
-  for (let index=0;index<left.length;index++) mismatch |= left.charCodeAt(index)^right.charCodeAt(index);
-  return mismatch===0;
-}
 function title(value) {
   if (typeof value!=='string') return '春日旅人';
   return Array.from(value.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,16).join('') || '春日旅人';
@@ -126,18 +116,14 @@ export function createApi(clock=()=>Date.now()) {
       const origin = request.headers.get('Origin');
       if (request.headers.get('Sec-Fetch-Site')==='cross-site'||(origin&&origin!==url.origin)) return fail('请从游戏页面重新操作。',403);
     }
-    if (isTest && !env.SPRING_TEST_HASH) return fail('试玩工作台暂未开放。',404);
-
     if (route==='unlock' && isTest && request.method==='POST') {
-      const data = await input(request);
-      if (typeof data.code!=='string'||data.code.length>96
-          || !secureEqual(await hashCode(data.code.trim()),env.SPRING_TEST_HASH)) return fail('试玩口令有误。',403);
+      await input(request);
       if (profile) return json({ok:true});
       const testId=newId();
       await env.DB.prepare('INSERT INTO test_profiles VALUES (?, ?, ?)').bind(testId,'春日体验员',realTimestamp).run();
       return json({ok:true},200,setPlayer(request,mode,testId));
     }
-    if (isTest && !profile) return fail('请先输入试玩口令。',401);
+    if (isTest && !profile) return fail('请先进入试玩。',401);
 
     if (route==='profile'&&request.method==='POST') {
       const data=await input(request);

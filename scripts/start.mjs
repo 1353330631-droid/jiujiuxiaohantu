@@ -4,12 +4,11 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DatabaseSync} from 'node:sqlite';
 import {Readable} from 'node:stream';
-import {createHash} from 'node:crypto';
 import {createHandler} from '../worker/handler.js';
 import {assetFiles} from './files.mjs';
 
 const siteRoot=fileURLToPath(new URL('../',import.meta.url));
-export function start({port=3000,host='0.0.0.0',database='data/spring.sqlite',testCode='',publicUrl='',clock}={}) {
+export function start({port=3000,host='0.0.0.0',database='data/spring.sqlite',publicUrl='',clock}={}) {
   if(database!==':memory:')mkdirSync(dirname(resolve(database)),{recursive:true,mode:0o700});
   const storage=new DatabaseSync(database);
   storage.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');
@@ -27,7 +26,7 @@ export function start({port=3000,host='0.0.0.0',database='data/spring.sqlite',te
   const serve=createHandler(path=>{
     const file=files[path];return file&&{mime:file[0],bytes:()=>file[1]};
   },clock);
-  const env={DB,SPRING_TEST_HASH:testCode?createHash('sha256').update(testCode).digest('hex'):''};
+  const env={DB};
   const origin=publicUrl?new URL(publicUrl).origin:null;
   const server=createServer(async (req,res)=>{
     try{
@@ -44,6 +43,6 @@ export function start({port=3000,host='0.0.0.0',database='data/spring.sqlite',te
   return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const server=start({port:Number(process.env.PORT??3000),database:process.env.SPRING_DB||'data/spring.sqlite',testCode:process.env.SPRING_TEST_CODE,publicUrl:process.env.PUBLIC_URL});
+  const server=start({port:Number(process.env.PORT??3000),database:process.env.SPRING_DB||'data/spring.sqlite',publicUrl:process.env.PUBLIC_URL});
   server.on('listening',()=>console.log(`九九消寒启动于端口 ${server.address().port}`));
 }

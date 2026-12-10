@@ -3,7 +3,7 @@ import { connectPostgres } from '../worker/postgres.js';
 
 const routeParameter = '__spring_route';
 
-export function createVercelHandler({ DB, SPRING_TEST_HASH, clock } = {}) {
+export function createVercelHandler({ DB, clock } = {}) {
   const api = createApi(clock);
   let database = DB;
   return async function fetch(request) {
@@ -31,7 +31,7 @@ export function createVercelHandler({ DB, SPRING_TEST_HASH, clock } = {}) {
           throw new Error('PostgreSQL connection configuration failed');
         }
       }
-      return await api(request, { DB: database, SPRING_TEST_HASH });
+      return await api(request, { DB: database });
     } catch (error) {
       return apiError(error);
     }
@@ -39,5 +39,5 @@ export function createVercelHandler({ DB, SPRING_TEST_HASH, clock } = {}) {
 }
 
 export default {
-  fetch: createVercelHandler({ SPRING_TEST_HASH: process.env.SPRING_TEST_HASH }),
+  fetch: createVercelHandler(),
 };

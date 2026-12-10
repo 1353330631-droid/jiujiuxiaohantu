@@ -120,7 +120,7 @@ function showIntro(){
     finally{action.disabled=false;enterBusy=false;}
   });
 }
-function showGate(text=''){
+function showTrialWelcome(){
   setScreen('gate');
   const box=make('section','access-card');
   box.innerHTML=`
@@ -128,18 +128,16 @@ function showGate(text=''){
   <h1>试玩工作台</h1>
   <p>可以预览任意一天，试玩作品会保存在这份独立日历里。</p>
   <form class="journey-form">
-    <label for="test-code">试玩口令</label>
-    <input id="test-code" name="code" type="password" autocomplete="off" placeholder="输入试玩口令" maxlength="96" required>
     <p data-status role="status" class="inline-error" hidden></p>
     <button type="submit" class="primary">进入试玩 ${icon('right')}</button>
   </form>`;
-  main.append(box);if(text)setStatus(text);
+  main.append(box);
   box.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();if(enterBusy)return;enterBusy=true;
     const action=box.querySelector('[type=submit]');action.disabled=true;
     setStatus('');
     try{
-      await api('unlock',{code:box.querySelector('input').value});
+      await api('unlock',{});
       state=await readState();goHome();
     }catch(error){setStatus(error.message);}
     finally{enterBusy=false;action.disabled=false;}
@@ -501,7 +499,7 @@ async function animateReward(day,earned){
 }
 async function showShare(){
   const id=openDialog('扫码打开游戏');
-  const address=new URL('/',location.href).href;
+  const address=new URL(isTest?'/try':'/',location.href).href;
   dialogBody.append(make('p','dialog-copy','正在生成二维码…'));
   try{
     const {toDataURL}=await import('/assets/qr.js');
@@ -525,7 +523,7 @@ async function initialize(){
     if(state.profile)goHome('calendar');
     else showIntro();
   }catch(error){
-    if(isTest&&(error.status===401||error.status===404))showGate(error.status===404?error.message:'');
+    if(isTest&&error.status===401)showTrialWelcome();
     else showLoadError(error);
   }
 }
