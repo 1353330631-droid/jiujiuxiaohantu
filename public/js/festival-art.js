@@ -140,11 +140,12 @@ export function wasteBin(c,x,y,k,open){
     path(c,'M-12 21l10-13l11 15h-8l10 12l11-16h-7l9 14l-11 11H-2l4-6l-11-5l-7 10l-8-14l8-12Z','#f2f6df');
   });
 }
-export function snowGarden(c){
+export function snowGarden(c,{foreground=true}={}){
   c.fillStyle='#fff3e6';c.fillRect(0,0,360,420);
   path(c,'M0 120q20-23 43-8q23-14 45 6q6 8 0 10H0ZM285 67q16-23 35-12q24-16 40 7v13h-75Z','#fff9ee');
   path(c,'M0 365q70-29 170-5q110 27 190-2v62H0Z','#fafffc');
   path(c,'M0 397q58-20 126-8q120 19 234-11v42H0Z','#e5eee9');
+  if(!foreground)return;
   for(const [x,y,k] of [[21,341,.75],[336,325,1]]){
     at(c,x,y,k,()=>{
       rect(c,-5,9,10,26,3,'#b58369');

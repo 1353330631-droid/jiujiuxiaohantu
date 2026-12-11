@@ -7,7 +7,16 @@ const recent=new Map();
 // Each note is start frequency, end frequency, delay, duration and oscillator shape.
 const sounds={
   opening:[[392,392,0,.28,'sine'],[523,523,.14,.32,'triangle'],[659,659,.29,.38,'sine'],[784,784,.45,.45,'sine']],
-  wood:[[287,124,0,.11,'triangle'],[816,495,0,.064,'sine']],
+  wood:[[315,186,0,.13,'sine'],[509,350,.005,.09,'sine'],[902,738,.009,.055,'triangle']],
+  dough:[[237,98,0,.15,'sine'],[190,116,.027,.11,'triangle']],
+  rolling:[[216,170,0,.10,'triangle'],[156,104,.012,.075,'sine']],
+  ingredient:[[387,260,0,.09,'triangle'],[602,414,.031,.108,'sine']],
+  stir:[[252,209,0,.09,'sine'],[312,170,.016,.10,'triangle']],
+  pinch:[[542,311,0,.07,'sine'],[239,174,.014,.09,'triangle']],
+  boil:[[135,202,0,.106,'sine'],[203,294,.047,.096,'sine'],[148,241,.132,.082,'sine']],
+  ladle:[[319,565,0,.115,'sine'],[554,721,.047,.103,'sine']],
+  peel:[[441,293,0,.102,'triangle'],[260,169,.024,.112,'sine']],
+  core:[[292,125,0,.146,'triangle'],[198,151,.022,.164,'sine']],
   tap:[[420,500,0,.087,'sine']],
   bite:[[388,160,0,.105,'triangle'],[740,450,.022,.06,'sine']],
   brush:[[380,510,0,.09,'triangle']],
@@ -33,6 +42,7 @@ const sounds={
   complete:[[523,567,0,.2,'triangle'],[659,698,.09,.23,'sine'],[784,880,.18,.24,'sine']],
 };
 const palettes={
+  dough:['#fff0d5','#f4cca9'],ingredient:['#f4ae91','#9db67d'],pinch:['#ffd197','#f6af96'],ladle:['#9fcce1','#f7e7b0'],core:['#b3cc9a','#e8af9c'],
   brush:['#9cb88b','#f5c993','#e7a4a3'],fill:['#91afc1','#b4c894','#e6a7a2'],
   erase:['#bbc7c0'],flip:['#b6c8b7','#e7c899'],boss:['#ecaa69','#e9c470'],tile:['#b3c6c4','#c6d6af'],puzzle:['#8db79c','#cdd7a0','#f3c780'],
   pair:['#e8be78','#a7c4a5','#f2ada7'],mismatch:['#d3aaa2'],match:['#f2bd84','#cbabc9','#9cbea1'],
@@ -43,11 +53,32 @@ const palettes={
 };
 const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
+function savedVolume(key){
+  try{
+    const value=localStorage.getItem('spring:volume:'+key);
+    if(value!==null&&Number.isFinite(Number(value)))return Math.min(1,Math.max(0,Number(value)));
+  }catch{}
+  return 1;
+}
+let sfxVolume=savedVolume('effects'),musicVolume=savedVolume('music');
+export function volumeLevel(kind){return kind==='music'?musicVolume:sfxVolume;}
+export function setVolumeLevel(kind,level){
+  if(!Number.isFinite(level))return;
+  level=Math.min(1,Math.max(0,level));
+  if(kind==='music'){
+    musicVolume=level;
+    if(musicGain)musicGain.gain.setTargetAtTime(.17*level,audio.currentTime,.07);
+  }else{
+    sfxVolume=level;
+    if(output)output.gain.setTargetAtTime(enabled?.52*level:0,audio.currentTime,.05);
+  }
+  try{localStorage.setItem('spring:volume:'+kind,String(level));}catch{}
+}
 export function soundEnabled(){return enabled;}
 export function setSoundEnabled(next){
   enabled=Boolean(next);
   try{localStorage.setItem(preferenceKey,enabled?'on':'off');}catch{}
-  if(output)output.gain.setValueAtTime(enabled ? .52 : 0,audio.currentTime);
+  if(output)output.gain.setValueAtTime(enabled ? .52*sfxVolume : 0,audio.currentTime);
   if(enabled){unlockSound();playSound('reset');}
 }
 
@@ -58,7 +89,7 @@ function unlockSound(force=false){
   try {
     if(!audio){
       audio=new Audio();
-      output=audio.createGain();output.gain.value=.52;output.connect(audio.destination);
+      output=audio.createGain();output.gain.value=enabled?.52*sfxVolume:0;output.connect(audio.destination);
     }
     if(audio.state!=='running'&&!resuming){
       resuming=audio.resume().catch(()=>{}).finally(()=>{resuming=undefined;});
@@ -167,7 +198,7 @@ function enableMusic(){
   if(loop||audio?.state!=='running')return;
   note=0;musicGain=audio.createGain();musicGain.gain.value=.001;
   musicGain.connect(audio.destination);
-  musicGain.gain.setTargetAtTime(.17,audio.currentTime,.25);
+  musicGain.gain.setTargetAtTime(.17*musicVolume,audio.currentTime,.25);
   const pattern=melodies[melody]||melodies.winter;
   const interval=melody==='wood'?950:420;
   const strike=()=>{

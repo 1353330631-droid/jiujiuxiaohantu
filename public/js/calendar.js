@@ -112,7 +112,7 @@ export const calendar = names.flatMap((group, groupIndex) => group.map((title, i
     folklore:date==='2027-01-30'?'扫尘、糖瓜':date==='2027-01-31'?'扫尘、灶糖':'',
     art:type==='puzzle'?`./assets/puzzle-${index+1}.webp?v=4`:type==='memory'?`./assets/memory-${index+1}-1.webp?v=4`
       :type==='decorate'?`./assets/rooms-${index+1}.webp?v=4`:type==='spot'?`./assets/spot-${index+1}.webp?v=4`:`${type}/${index+1}`,
-    hint,target,condition,quote:day===1?'冬至有暖，岁岁团圆。愿你三冬暖，愿你春不寒。':day===3?'愿你岁岁平安，日日欢喜。':quotes[groupIndex][index],reward:index===8?groups[groupIndex].badge:'每日纪念卡'};
+    hint,target,condition,quote:day===1?'冬至快乐，愿你三餐温暖，岁岁团圆。':day===3?'愿你岁岁平安，日日欢喜。':quotes[groupIndex][index],reward:index===8?groups[groupIndex].badge:'每日纪念卡'};
 }));
 
 export function badgesFor(records) {

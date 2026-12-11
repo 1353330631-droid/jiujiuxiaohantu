@@ -536,3 +536,40 @@ body[data-screen=game] .dialog-inner .settings-panel{padding:8px}
 body[data-game=apple] .festival-crest{left:auto;right:-8px;top:-7px;rotate:14deg}
 .festival-crest svg{display:block;width:100%;height:100%;overflow:visible}
 @media(prefers-reduced-motion:reduce){.trail-weather i{animation:none;opacity:.36}}
+.settings-row .settings-volume{width:min(54%,180px);height:28px;touch-action:pan-y}
+body[data-screen=game] .daily-panel:has(.festival-board){user-select:none;-webkit-user-select:none}
+
+/* The three festival screens use the supplied art as individually loaded layers. */
+.festival-label-art{display:block;width:100%;height:auto;pointer-events:none}
+body[data-game=dumpling] .daily-panel{--festival-bg:#fff0e4}
+body[data-game=wood] .daily-panel{--festival-bg:#fdfdfd}
+body[data-game=apple] .daily-panel{--festival-bg:#fcf3e6}
+.daily-panel:has(.festival-board) .game-header{height:clamp(64px,12dvh,102px)}
+.daily-panel:has(.festival-board) .game-header .quiet-button:has(img){background:none;border:0;padding:0;box-shadow:none}
+.daily-panel:has(.festival-board) .game-header .quiet-button:has(img) .sr-only{display:block}
+.daily-panel:has(.festival-board) .game-header .quiet-button img{width:clamp(35px,10vw,46px)}
+body[data-game=dumpling] .daily-panel .game-header h1:has(img),
+body[data-game=apple] .daily-panel .game-header h1:has(img){background:none;box-shadow:none;border:0;padding:0}
+body[data-game=dumpling] .daily-panel .game-header h1:has(img){width:min(55%,260px)}
+body[data-game=apple] .daily-panel .game-header h1:has(img){width:min(54%,218px)}
+body[data-game=wood] .daily-panel .game-header h1{background:#ebebfc;color:#59427f;box-shadow:none;border:0;border-radius:48px;font-size:clamp(23px,7vw,35px);padding:9px 23px}
+.kitchen-step-art{width:59%;margin:0 auto;max-height:62px;object-fit:contain}
+.kitchen-track-art{width:72%;margin:2px auto 0;max-height:55px;object-fit:contain}
+body[data-game=dumpling] .festival-rail :is(.festival-subtitle,.festival-steps),
+body[data-game=apple] .festival-steps{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+body[data-game=dumpling] .festival-actions{justify-content:center;gap:4px;padding:2px 0 2px;background:#ffd2cb}
+.kitchen-hearts{width:21%;max-width:100px;margin-inline:1%;pointer-events:none}
+body[data-game=dumpling] .festival-actions:has(.festival-secondary:not([hidden])) .kitchen-hearts{display:none}
+.daily-panel:has(.festival-board) .festival-next:has(img){background:none;box-shadow:none;border:0;padding:0;min-height:44px}
+body[data-game=dumpling] .festival-next:has(img){width:61%}
+body[data-game=wood] .festival-next:has(img){width:51%;max-width:210px}
+.daily-panel:has(.festival-board) button:active{scale:.95}
+body[data-game=dumpling] .festival-hint{padding:8px 20px;background:#fff5ec;font-size:clamp(13px,3.7vw,18px);color:#873f2e}
+body[data-game=apple] .festival-board{background:#fcf3e6}
+body[data-game=apple] .festival-subtitle{background:#fff7eb;border:2px solid #f9dec8;color:#9b4b3e;font-size:23px}
+body[data-game=apple] .festival-hint{background:#fff7ed;color:#a04839}
+body[data-game=wood] .wood-counter{color:#5a4386;background:#ececfd;padding:9px 25px;font-size:clamp(22px,6.8vw,33px);font-weight:900}
+body[data-game=wood] .wood-award{inset:8% 12% auto;gap:0;padding:0 0 14px;background:linear-gradient(#fff,#f6eefc);border:0;border-radius:31px;overflow:hidden}
+.wood-award .wood-award-art{width:100%;max-height:min(47dvh,390px);object-fit:contain;animation:brand-in .43s ease-out both}
+body[data-game=wood] .wood-award .festival-next:has(img){width:57%}
+@media(max-height:720px){.kitchen-step-art{max-height:46px}.kitchen-track-art{max-height:45px}}
