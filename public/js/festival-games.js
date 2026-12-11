@@ -319,13 +319,32 @@ export function woodGame(root,{ready,count:initial=0,progress}){
     }));
   };
   function unlock(level){
-    const card=make('img','wood-award-art');
-    card.alt='';card.src=festivalURL('award-'+level);
-    const message=make('h2','sr-only',woodAwards[level]);
-    const keepGoing=control('继续敲击',()=>{modal.hidden=true;board.focus();});
-    labelArt(keepGoing,'award-continue');
-    modal.replaceChildren(card,message,keepGoing);
-    modal.hidden=false;feedback('award',modal);vibe(25);
+    const medal=make('img','wood-award-medal');
+    medal.alt='';medal.src=festivalURL('award-'+level);
+    const ribbon=make('p','wood-award-unlocked','解锁新称号');
+    const titleRow=make('div','wood-award-title');
+    for(const side of ['left','right']){
+      const laurel=make('img','wood-award-laurel '+side);
+      laurel.alt='';laurel.src=festivalURL('award-laurel');
+      titleRow.append(laurel);
+    }
+    const message=make('h2','',woodAwards[level]);
+    message.id='wood-award-title';
+    titleRow.insertBefore(message,titleRow.lastElementChild);
+    const total=make('p','wood-award-count');
+    total.append('累计敲击 ',make('strong','',String(count)),' 下');
+    const close=()=>{modal.hidden=true;board.focus();};
+    const keepGoing=control('继续敲击',close,'wood-award-continue');
+    modal.setAttribute('role','dialog');
+    modal.setAttribute('aria-modal','true');
+    modal.setAttribute('aria-labelledby',message.id);
+    modal.onkeydown=event=>{
+      if(event.key==='Escape'){event.preventDefault();close();}
+      if(event.key==='Tab'){event.preventDefault();keepGoing.focus();}
+    };
+    modal.replaceChildren(medal,ribbon,titleRow,total,keepGoing);
+    modal.hidden=false;keepGoing.focus();
+    feedback('award',modal);vibe(25);
   }
   const strike=()=>{
     if(!live||!modal.hidden)return;
@@ -453,7 +472,7 @@ export function appleGame(root,{ready}){
         const holly=make('span','apple-wish-holly');
         holly.innerHTML='<svg aria-hidden="true" viewBox="0 0 90 48"><path fill="#39765d" d="M45 37C26 40 10 30 4 15l14 2L22 6l12 12 9-5zM45 36C64 42 82 28 86 14l-14 4L69 5 56 17l-9-5z"/><path d="M18 20q18 11 28 14m28-14Q58 30 46 33" stroke="#8fad7c" stroke-width="2" fill="none"/><g fill="#cf574e" stroke="#fff4df" stroke-width="2"><circle cx="45" cy="25" r="8"/><circle cx="37" cy="35" r="7"/><circle cx="51" cy="36" r="7"/></g></svg>';
         blessing.append(holly,make('p','','平安夜，'),make('h2','','平平安安。'));
-        scene.append(blessing);
+        root.closest('.daily-panel').append(blessing);
         feedback('blessing',board);vibe(23);ready(true);
       }
     }

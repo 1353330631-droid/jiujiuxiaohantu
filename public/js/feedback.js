@@ -91,9 +91,10 @@ function unlockSound(gesture=false){
 
 
 const assets=new Map();
+const appleMusic='/assets/audio/apple.mp3?v=soft-bells';
 function loadAudio(key){
   if(!assets.has(key)){
-    const asset={file:fetch('/assets/audio/'+key+(key==='effects'||(key.startsWith('kitchen/')||key.startsWith('apple/'))?'.wav':'.mp3')).then(response=>{
+    const asset={file:fetch(key==='apple'?appleMusic:'/assets/audio/'+key+(key==='effects'||(key.startsWith('kitchen/')||key.startsWith('apple/'))?'.wav':'.mp3')).then(response=>{
       if(!response.ok)throw new Error('音频加载失败');
       return response.arrayBuffer();
     })};
@@ -346,7 +347,7 @@ function playMediaMusic(gesture=false){
     mediaScene=scene;
     mediaStarted=false;
     mediaPending=undefined;
-    media.src='/assets/audio/'+scene+'.mp3';
+    media.src=scene==='apple'?appleMusic:'/assets/audio/'+scene+'.mp3';
     const offset=previewScene?0:pausedAt.get(scene)||0;
     if(offset){
       const url=media.src;

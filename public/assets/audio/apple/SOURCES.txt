@@ -1,5 +1,6 @@
 apple.mp3 (“Christmas Eve at the Orchard”) — original instrumental produced
-for the project. Synthesized music-box, soft accompaniment and bell accents.
+for the project. Synthesized music-box, higher-register piano accompaniment and sparse bells.
+The revised mix removes the low bass part and cuts frequencies below 260 Hz.
 No external recording or samples. Encoded from a loop-length master.
 
 peel.wav — “Peeling Apples”, HOrvi64, CC0 1.0.

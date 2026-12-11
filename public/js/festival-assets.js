@@ -2,7 +2,7 @@ const base='/assets/festival/';
 const names=[
   'kitchen-title','kitchen-home','kitchen-next','kitchen-done','kitchen-hearts',
   'flour','dumpling','pin','scallion','mushrooms','seasoning','meat','bowl-front','pot-front','board-grain',
-  'wood-home','wood-settings','wood-continue','wood-fish','mallet','merit','award-continue',
+  'wood-home','wood-settings','wood-continue','wood-fish','mallet','merit','award-laurel',
   'apple-title','apple-back','apple','basket','peeler','apple-core','bin','apple-blessing','apple-tree-left','apple-tree-right',
   ...Array.from({length:4},(_,i)=>['kitchen-step-'+i,'kitchen-track-'+i]).flat(),
   ...Array.from({length:5},(_,i)=>'award-'+i),
