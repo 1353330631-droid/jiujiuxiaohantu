@@ -446,11 +446,17 @@ body[data-screen=home][data-home=calendar] main{display:flex;flex-direction:colu
 .trail-done-mark,.trail-today-tag{position:absolute;top:-8px;right:-10px;background:#ed8669;color:#3b3a2b;border:2px solid #fff6db;border-radius:30px;padding:2px 6px;font-size:10px;white-space:nowrap}
 .trail-done-mark{background:#669b77;color:white}
 .trail-shake{animation:trail-shake .3s ease-out}
-.trail-mist{position:absolute;inset:0;pointer-events:none}
-.trail-mist svg{position:absolute;top:5%;width:88%;animation:trail-unveil .8s ease-out both}
-.trail-mist svg:first-child{left:-21%;--direction:-1}
-.trail-mist svg:last-child{right:-21%;--direction:1}
-@keyframes trail-unveil{to{translate:calc(var(--direction)*50px) -6px;scale:.72;opacity:0}}
+.trail-mist{position:absolute;width:min(280px,75%);height:110px;translate:-50% -50%;pointer-events:none;z-index:3;animation:cloud-reveal 1.45s ease both}
+.trail-cloud-bank{position:absolute;inset:0;width:62%;filter:drop-shadow(0 5px 0 #97b6cb70);animation:cloud-open 1.25s .18s cubic-bezier(.23,.7,.32,1) both}
+.trail-cloud-bank.left{left:0;--cloud-x:-100%}
+.trail-cloud-bank.right{left:38%;--cloud-x:100%}
+.trail-cloud-bank svg{position:absolute;width:100%;bottom:8%}
+.trail-cloud-bank svg:nth-child(2){width:75%;bottom:39%;left:5%;opacity:.94}
+.trail-cloud-bank svg:nth-child(3){width:78%;bottom:0;right:-6%}
+.trail-reveal canvas{animation:node-reveal .62s .18s cubic-bezier(.25,.74,.33,1.27) both}
+@keyframes cloud-open{to{translate:var(--cloud-x) -23%;opacity:0}}
+@keyframes cloud-reveal{90%{opacity:1}to{opacity:0}}
+@keyframes node-reveal{from{scale:.75;opacity:.18}to{scale:1;opacity:1}}
 @keyframes puff-drift{to{translate:13px 8px}}
 @keyframes trail-shake{20%,60%{rotate:-9deg}40%,80%{rotate:9deg}}
 @keyframes trail-hover{50%{transform:translateY(-5px)}}
@@ -615,8 +621,8 @@ body[data-screen=home][data-home=calendar] main{background:#acd1ee}
 .trail-music[aria-pressed=false]{background:#edf0f1}
 .trail-notice{align-self:center;border-radius:28px;background:#fff8e9;box-shadow:0 4px #6f99bf43;margin:5px 8px -2px;padding:6px 12px;font-size:clamp(11px,3.4vw,15px)}
 .trail-notice::before,.trail-notice::after{content:"";display:inline-block;width:8px;height:8px;margin-inline:8px;border-radius:100%;background:#a9d3ed;box-shadow:0 0 0 2px #e2f0fa}
-.trail-winter{height:clamp(583px,calc(100dvh - 157px),732px);aspect-ratio:auto}
-.trail-winter .trail-clouds{opacity:.17;mask-image:linear-gradient(#000,transparent 75%)}
+.trail-winter{height:max(760px,calc(100dvh + 25px));aspect-ratio:auto}
+.trail-winter .trail-clouds{opacity:.5;mask-image:linear-gradient(#000 12%,transparent 88%)}
 .trail-winter .trail-node{width:clamp(54px,17vw,73px);height:clamp(54px,17vw,73px);background:linear-gradient(155deg,#fafcff,#afcfe8);border:4px solid #fffcf6;border-radius:50%;box-shadow:0 5px #588bb975}
 .trail-winter .trail-node canvas{width:88%;height:88%}
 .trail-winter .trail-locked canvas{filter:saturate(.79);opacity:.91}
@@ -642,7 +648,6 @@ body[data-screen=home] .tab-button[aria-current]{background:#d0e8e5;color:#245d6
 @keyframes spark-bounce{0%,76%,100%{scale:1}82%{scale:1.16;rotate:5deg}90%{scale:.94}}
 .trail-hud strong svg{width:clamp(88px,25vw,130px);height:auto;display:block}
 .trail-music{font-size:clamp(10px,3.25vw,14px)}
-.trail-winter .trail-clouds{opacity:.35;mask-image:linear-gradient(#000 14%,transparent 92%)}
 .trail-winter .trail-today{outline:2px solid #f9ffff75;outline-offset:4px}
 .trail-today::after{content:"";position:absolute;inset:-10px;border:1px dashed #fff2bd;border-radius:50%;pointer-events:none;animation:trail-spark 2.7s ease infinite}
 .trail-entering{animation:enter-glow .17s ease both!important}
@@ -671,7 +676,6 @@ body[data-screen=home] .tab-button:active{scale:.92}
 .scene-snow i:nth-child(13){--x:27%;--drift:-12px;--size:14px;--time:12s;--delay:-20.4s}
 .scene-snow i:nth-child(14){--x:70%;--drift:9px;--size:4px;--time:13s;--delay:-22.1s}
 .scene-snow i:nth-child(15){--x:13%;--drift:-12px;--size:5px;--time:14s;--delay:-23.8s}
-.trail-winter{height:max(760px,calc(100dvh + 25px))}
 .trail-hud strong svg{width:clamp(96px,28vw,139px)}
 .trail-notice::before,.trail-notice::after{width:11px;height:11px;background:none;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1v14M2 4l12 8M2 12l12-8M5 2l3 3 3-3M5 14l3-3 3 3' stroke='%2378bad9' fill='none' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .trail-today{animation:none}
@@ -681,3 +685,5 @@ body[data-screen=home] .tab-button:active{scale:.92}
 @keyframes trail-light{18%{box-shadow:0 0 0 9px #ffe09195,0 0 22px #fff1ad;scale:1.13}}
 @keyframes trail-land-light{27%{filter:brightness(1.10) saturate(1.16)}}
 @media(prefers-reduced-motion:reduce){.trail-today canvas,.trail-fresh,.trail-region:has(.trail-fresh) .trail-land{animation:none}}
+
+@media(prefers-reduced-motion:reduce){.trail-reveal canvas{animation:none}.trail-mist{display:none}}

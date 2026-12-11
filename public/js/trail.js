@@ -149,7 +149,7 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has,litD
   const days=calendar.slice(stage*9,stage*9+9);
   const future=days.filter(day=>!isTest&&!has(day.day)&&day.day>state.activeDay);
   if(future.length){
-   const clouds=make('div','trail-clouds');
+   const clouds=make('div','trail-clouds');clouds.setAttribute('aria-hidden','true');
    const lastFuture=days.indexOf(future[0]);
    clouds.style.height=((positions[lastFuture][1]+37)/6.85)+'%';
    for(let i=0;i<12;i++){
@@ -174,8 +174,16 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has,litD
    if(reveal&&now&&!done){
     tile.classList.add('trail-reveal');
     const mist=make('div','trail-mist');
-    mist.innerHTML='<svg viewBox="0 0 162 69" aria-hidden="true">'+puff+'</svg><svg viewBox="0 0 162 69" aria-hidden="true">'+puff+'</svg>';
-    tile.append(mist);
+    mist.setAttribute('aria-hidden','true');
+    for(const side of ['left','right']){
+     const bank=make('span','trail-cloud-bank '+side);
+     bank.innerHTML=Array.from({length:3},()=>'<svg viewBox="0 0 162 69">'+puff+'</svg>').join('');
+     mist.append(bank);
+    }
+    region.append(mist);
+    mist.style.top=y/6.85+'%';
+    mist.style.left=x/3.6+'%';
+    mist.addEventListener('animationend',event=>{if(event.target===mist)mist.remove();});
    }
    tile.onclick=()=>{
     feedback(locked?'hint':'tap',tile);
