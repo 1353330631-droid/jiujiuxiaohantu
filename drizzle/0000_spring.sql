@@ -31,3 +31,11 @@ CREATE TABLE IF NOT EXISTS `test_checkins` (
 	FOREIGN KEY (`player_id`) REFERENCES `test_profiles`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "test_checkins_day" CHECK("test_checkins"."day" BETWEEN 1 AND 81)
 );
+
+--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS wood_sessions (
+  player_id text NOT NULL,
+  mode text NOT NULL,
+  hits integer NOT NULL CHECK(hits > 0),
+  PRIMARY KEY(player_id, mode)
+);

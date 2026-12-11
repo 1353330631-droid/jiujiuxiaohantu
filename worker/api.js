@@ -55,6 +55,9 @@ const distinctKeys = (values,count,max)=>Array.isArray(values) && values.length=
 function checkedArt(day,art) {
   if (!art || typeof art!=='object') return null;
   const count = art.count;
+  if(day.type==='dumpling')return count===9?{count}:null;
+  if(day.type==='apple')return count===3?{count}:null;
+  if(day.type==='wood')return integerIn(count,1,2147483647)?{count}:null;
   if (day.type==='paint') {
     const strokes = art.strokes;
     if (!Array.isArray(strokes)||!strokes.length||strokes.length>350) return null;
@@ -133,13 +136,29 @@ export function createApi(clock=()=>Date.now()) {
         .bind(userId,nickname,realTimestamp).run();
       return json({nickname},200,setPlayer(request,mode,userId));
     }
+    const woodDate=calendar[1].date;
+    const woodCount=async()=>id?(await env.DB.prepare('SELECT hits FROM wood_sessions WHERE player_id = ? AND mode = ?').bind(id,mode).first())?.hits??0:0;
+    const storeWood=async(count,stamp)=>{
+      const result=await env.DB.prepare(`INSERT INTO ${entries} (player_id,day,date,art,created_at) VALUES (?, 2, ?, ?, ?) ON CONFLICT(player_id,day) DO NOTHING`)
+        .bind(id,woodDate,JSON.stringify({count,wood:1}),stamp).run();
+      return (result.meta?.changes??0)>0;
+    };
+    if (route==='wood' && request.method==='POST' && profile) {
+      if(!isTest&&date!==woodDate)return fail('今天的敲击时间已结束。',409);
+      const data=await input(request);
+      if(!integerIn(data.count,1,2147483647))return fail('敲击次数有误。');
+      await env.DB.prepare('INSERT INTO wood_sessions (player_id,mode,hits) VALUES (?, ?, ?) ON CONFLICT(player_id,mode) DO UPDATE SET hits=CASE WHEN excluded.hits > wood_sessions.hits THEN excluded.hits ELSE wood_sessions.hits END').bind(id,mode,data.count).run();
+      return json({count:await woodCount()});
+    }
     if (route==='state' && request.method==='GET') {
       const testDay=Number(url.searchParams.get('day')??1);
       if (isTest && !integerIn(testDay,1,81)) return fail('请选择第 1 至 81 天。');
       const activeDay=isTest?testDay:serverDay;
+      const wood=profile?await woodCount():0;
+      if(!isTest&&wood&&serverDay>2)await storeWood(wood,'2026-12-23T15:59:59.999Z');
       const results=profile?await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? ORDER BY day`).bind(id).all():{results:[]};
       const last=profile?await env.DB.prepare(`SELECT day,art FROM ${entries} WHERE player_id = ? AND day >= 73 AND day <= ? ORDER BY day DESC LIMIT 1`).bind(id,activeDay).first():null;
-      return json({today:isTest?calendar[activeDay-1].date:date,activeDay,serverNow:now,profile,records:results.results,
+      return json({today:isTest?calendar[activeDay-1].date:date,activeDay,serverNow:now,profile,wood,records:results.results,
         plant:last?{stage:last.day-72,seed:JSON.parse(last.art).seed}:null,test:isTest});
     }
     if (!profile) return fail('请先开启你的消寒之旅。',401);
@@ -148,6 +167,11 @@ export function createApi(clock=()=>Date.now()) {
       const day=Number(url.searchParams.get('day'));
       if (!integerIn(day,1,81)) return fail('日期有误。');
       const row=await env.DB.prepare(`SELECT day,date,art,created_at FROM ${entries} WHERE player_id = ? AND day = ?`).bind(id,day).first();
+      if(row&&day===2){
+        const art=JSON.parse(row.art);
+        if(art.wood===1)art.count=Math.max(art.count,await woodCount());
+        return json({...row,art});
+      }
       return row?json({...row,art:JSON.parse(row.art)}):fail('还没有这一天的作品。',404);
     }
     if (route==='checkin' && request.method==='POST') {
@@ -157,6 +181,13 @@ export function createApi(clock=()=>Date.now()) {
       const current=shanghaiDate(clock());
       if (!isTest && current!==day.date) return fail('北京时间已变更，只能完成当天的首次打卡。',409);
       const existing=await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? AND day = ?`).bind(id,day.day).first();
+      if(day.type==='wood'){
+        const count=await woodCount();
+        if(!count)return fail('请先敲击木鱼。',422);
+        const created=await storeWood(count,realTimestamp);
+        const record=existing??await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? AND day = 2`).bind(id).first();
+        return json({record,created});
+      }
       if (existing) return json({record:existing,created:false});
       const accepted=checkedArt(day,data.art);
       if (!accepted) return fail('请先完成今天的小游戏。',422);

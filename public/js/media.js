@@ -1,3 +1,4 @@
+import {dumplingArt,appleArt,woodenFish,mallet} from './festival-art.js';
 import {brandName,englishTitle,motto,finale,finaleLine} from './brand.js';
 import {paper,ink,colors,palette,background,rect,oval,path,text,symbol,positioned,paintBase,bossArt,decorationBase,decorPieces,spotArt,plantArt,garden,pictureThemes,matchThemes,connectThemes,catchThemes} from './art.js';
 import {paintLayers} from './paint.js';
@@ -38,7 +39,18 @@ export function loadImage(src) {
 }
 export async function artwork(day,art={}) {
   const node=canvas();const ctx=node.getContext('2d');
-  if(day.type==='paint'){
+  if((day.type==='dumpling'||day.type==='apple')&&art.strokes)day={...day,type:'paint'};
+  if(day.type==='wood'&&!art.wood&&art.count===30)day={...day,type:'boss'};
+  if(day.type==='dumpling'){
+    background(ctx,'#f9ded1');oval(ctx,240,275,198,128,'#fff1db');
+    for(let i=0;i<9;i++)dumplingArt(ctx,130+i%3*109,205+Math.floor(i/3)*57,.87);
+  }else if(day.type==='wood'){
+    background(ctx,'#ede4f8');woodenFish(ctx,228,240,1.5);mallet(ctx,301,126,1.14,.42);
+    text(ctx,`今日敲击 ${art.count??0} 下`,240,424,{size:25,align:'center'});
+  }else if(day.type==='apple'){
+    background(ctx,'#fff0df');
+    for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='paint'){
     paintBase(ctx,day.index);
     const brush=canvas(),composite=canvas();
     paintLayers(brush.getContext('2d',{willReadFrequently:true}),node,art.strokes??[],composite.getContext('2d',{willReadFrequently:true}));

@@ -1,5 +1,7 @@
+import {dumplingGame,woodGame,appleGame,woodAwards,awardArt} from './festival-games.js';
+import {buildTrail,trailNavArt} from './trail.js';
 import {brandMark,brandName,englishTitle,motto,finale,finaleLine,playOpening} from './brand.js';
-import {feedback,clearFeedback,soundEnabled,setSoundEnabled,playSound} from './feedback.js';
+import {feedback,clearFeedback,soundEnabled,setSoundEnabled,playSound,musicScene,musicEnabled,setMusicEnabled,vibrationEnabled,setVibration} from './feedback.js';
 import {calendar,groups,START,END,SPRING,dayNumber,dateLabel,badgesFor,weekdays} from './calendar.js';
 import {colors,plantArt} from './art.js';
 import {iconMarkup as icon,make,canvas,artwork,keepsake,groupAlbum,yearPoster,renovationOverview,certificate,playSequence,loadImage} from './media.js';
@@ -15,13 +17,13 @@ const dialogTitle=document.querySelector('#dialog-title');
 const dialogBody=document.querySelector('#dialog-body');
 const closeButton=document.querySelector('#close-dialog');
 closeButton.innerHTML=icon('close');
-const tabs=[['calendar','calendar','消寒日历'],['collection','gift','我的收藏'],['progress','chart','我的进度']];
+const tabs=[['calendar','calendar','消寒地图'],['collection','gift','我的收藏'],['settings','chart','设置']];
 const weeks='日一二三四五六';
 let state,screen='loading',tab='calendar',activeTestDay=1,controller,renderVersion=0,saveBusy=false,enterBusy=false,lastFocus,modalVersion=0,stopSequence,refreshing=false;
 const recordCache=new Map();
 
 if(isTest){
-  try{const saved=Number(sessionStorage.getItem('spring:try:day'));if(saved>=1&&saved<=81)activeTestDay=saved;}catch{}
+  try{const requested=Number(new URLSearchParams(location.search).get('day'));const saved=requested||Number(sessionStorage.getItem('spring:try:day'));if(Number.isInteger(saved)&&saved>=1&&saved<=81)activeTestDay=saved;}catch{}
 }
 
 function button(label,{glyph='',className='',handler,after=false}={}) {
@@ -45,8 +47,11 @@ async function api(route,body){
   if(!response.ok){const error=new Error(data.message||'服务暂时不可用。');error.status=response.status;throw error;}
   return data;
 }
+let stateReceivedAt=0;
 async function readState(){
-  return api(isTest?`state?day=${activeTestDay}`:'state');
+  const current=await api(isTest?`state?day=${activeTestDay}`:'state');
+  stateReceivedAt=performance.now();
+  return current;
 }
 async function getRecord(day) {
   if(!recordCache.has(day)) {
@@ -56,6 +61,8 @@ async function getRecord(day) {
 }
 function clearGame() {controller?.destroy?.();controller=undefined;}
 function setScreen(name){clearGame();clearFeedback();screen=name;const version=++renderVersion;
+  document.body.dataset.screen=name;
+  if(name!=='game')musicScene(state?.activeDay>=46?'spring':'winter');
   document.body.dataset.season = !state||state.activeDay<28?'winter':state.activeDay<55?'thaw':'spring';main.removeAttribute('aria-busy');drawShell();main.replaceChildren();return version;}
 
 function drawShell(){
@@ -177,12 +184,48 @@ async function selectDay(day){
 function goHome(next=tab){
   tab=next;
   setScreen('home');
-  if(isTest)main.append(tryControls());
-  main.append(dashboard(),navigation());
-  if(tab==='calendar')main.append(calendarPanel());
+  document.body.dataset.home=tab;
+  if(tab==='calendar'){
+    const hud=make('header','trail-hud');
+    const active=calendar[clampDay(state.activeDay)-1];
+    const count=state.records.length;
+    hud.append(make('strong','','九九消寒'),make('span','trail-phase',groups[active.group].nine),make('span','trail-progress',`${count} / 81`));
+    hud.append(button(musicEnabled()?'音乐开':'音乐关',{className:'trail-music',handler:event=>{
+      setMusicEnabled(!musicEnabled());event.currentTarget.textContent=musicEnabled()?'音乐开':'音乐关';
+    }}));
+    main.append(hud);
+    if(isTest)main.append(tryControls());
+    if(!isTest&&state.activeDay<=0)main.append(make('p','trail-notice','12 月 22 日冬至，第一站开启'));
+    if(!isTest&&state.activeDay>=1&&state.activeDay<=81&&!has(state.activeDay))main.append(make('p','trail-notice','今天的春日旅程已开启'));
+    if(count===81)main.append(make('p','trail-notice','九九消寒，光明已抵达。'));
+    main.append(buildTrail({calendar,groups,state,isTest,has,onDay(day,done){
+      if(done&&!(day.type==='wood'&&(isTest||day.day===state.activeDay)))showRecord(day.day);
+      else startGame(day.day);
+    },onLocked(day,locked){showSimpleDialog(day.title,locked?`${dateLabel(day.date)}开启，届时再来探索吧。`:'这一天已经过去，后面的旅程仍会照常开启。');}}));
+    main.append(navigation());
+    return;
+  }
+  main.append(dashboard());
   if(tab==='collection')main.append(collectionPanel());
-  if(tab==='progress')main.append(progressPanel());
+  if(tab==='progress'){main.append(progressPanel(),calendarPanel());}
+  if(tab==='settings')main.append(settingsPanel());
+  main.append(navigation());
   moveTop();
+}
+function clampDay(day){return Math.min(81,Math.max(1,day));}
+function settingsPanel(inGame=false){
+  const section=make('section','calendar-panel settings-panel');
+  section.append(make('h2','','设置'));
+  for(const [label,get,set] of [['背景音乐',musicEnabled,setMusicEnabled],['游戏音效',soundEnabled,setSoundEnabled],['震动反馈',vibrationEnabled,setVibration]]){
+    const row=make('label','settings-row'),toggle=make('input');
+    toggle.type='checkbox';toggle.checked=get();toggle.addEventListener('change',()=>set(toggle.checked));
+    row.append(make('strong','',label),toggle);section.append(row);
+  }
+  if(inGame)return section;
+  section.append(button('查看我的进度',{className:'primary',handler:()=>goHome('progress')}),
+    button('分享游戏',{className:'outline-button',handler:showShare}));
+  const alternate=make('a','light-link',isTest?'回正式活动':'开放试玩');alternate.href=isTest?'/':'/try';section.append(alternate);
+  return section;
 }
 function dashboard(){
   const d=state.activeDay;
@@ -202,7 +245,7 @@ function dashboard(){
   summary.innerHTML=`<div class="summary-top"><span>${icon('plant')} 我的消寒进度</span><strong><b>${count}</b> / 81</strong></div><progress aria-label="已打卡天数" max="81" value="${count}"></progress><div class="summary-meta"><span>${icon('clock')} <span></span></span></div>`;
   summary.querySelector('.summary-meta span span').textContent=before?`距离冬至 ${1-d} 天`:springDays?`距离立春 ${springDays} 天`:ended?'81 天旅程已结束':'立春已到 · 春意渐浓';
   if(active){
-    const action=button(has(d)?'查看今日作品':'开始今日小游戏',{glyph:has(d)?'image':'right',after:true,className:'primary small',handler:()=>has(d)?showRecord(d):startGame(d)});
+    const action=button(active.type==='wood'?'继续敲木鱼':has(d)?'查看今日作品':'开始今日小游戏',{glyph:has(d)?'image':'right',after:true,className:'primary small',handler:()=>has(d)&&active.type!=='wood'?showRecord(d):startGame(d)});
     summary.append(action);
   }else if(ended&&has(81))summary.append(button('查看春日纪念证书',{glyph:'medal',className:'primary small',handler:showCertificate}));
   section.append(feature,summary);
@@ -210,8 +253,9 @@ function dashboard(){
 }
 function navigation(){
   const nav=make('nav','tabs');nav.setAttribute('aria-label','游戏主导航');
-  for(const [key,glyph,label] of tabs){
-    const control=button(label,{glyph,className:'tab-button',handler:()=>goHome(key)});
+  for(const [index,[key,,label]] of tabs.entries()){
+    const control=button(label,{className:'tab-button',handler:()=>{playSound('tap');goHome(key);}});
+    control.prepend(trailNavArt(index));
     if(key===tab)control.setAttribute('aria-current','page');nav.append(control);
   }
   return nav;
@@ -256,7 +300,7 @@ function collectionPanel(){
   const section=make('section','calendar-panel');
   const heading=make('div','panel-heading');heading.innerHTML='<div><h2>我的收藏</h2><p>留住那些已经点亮的小日子。</p></div>';
   section.append(heading);
-  if(!state.records.length){section.append(empty('gift','还没有作品','每点亮一天，收藏里就会多一张纪念卡。'));return section;}
+  if(!state.records.length&&state.wood<100){section.append(empty('gift','还没有作品','每点亮一天，收藏里就会多一张纪念卡。'));return section;}
   const list=make('div','collection-grid');
   const shown=state.records.toReversed?.()??[...state.records].reverse();
   for(const record of shown){
@@ -267,6 +311,15 @@ function collectionPanel(){
     card.append(thumb,copy);card.addEventListener('click',()=>showRecord(day.day));list.append(card);
   }
   section.append(list);
+  if(state.wood>=100){
+    const medals=make('div','badges wood-collection');
+    woodAwards.slice(0,Math.floor(state.wood/100)).forEach((name,index)=>{
+      const badge=make('div','badge-card earned'),image=canvas(90);
+      awardArt(image.getContext('2d'),index,45,43,82);
+      badge.append(image,make('strong','',name),make('small','',`${(index+1)*100} 下`));medals.append(badge);
+    });
+    section.append(make('h3','','敲木鱼称号'),medals);
+  }
   const special=make('div','output-actions');
   if(has(45))special.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   if(has(9))special.append(button('保存新年海报',{glyph:'download',className:'outline-button',handler:showPoster}));
@@ -304,8 +357,34 @@ function progressPanel(){
   return section;
 }
 
+const woodKey='spring:wood:'+(isTest?'trial':'2026-12-23');
+let woodQueued=0,woodSent=0,woodFlight=null,woodTimer;
+function rememberWood(count){
+  woodQueued=Math.max(count,woodQueued);
+  try{localStorage.setItem(woodKey,String(woodQueued));}catch{}
+  if(woodSent===0&&!woodFlight){flushWood().catch(()=>{});return;}
+  if(!woodTimer){
+    woodTimer=setTimeout(()=>{woodTimer=undefined;flushWood().catch(()=>{});},300);
+  }
+}
+async function flushWood(){
+  if(woodFlight)await woodFlight;
+  if(woodSent>=woodQueued)return;
+  const count=woodQueued;
+  woodFlight=fetch(apiPath+'wood',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({count})})
+    .then(async response=>{
+      if(!response.ok)throw new Error('敲击进度暂未同步，请稍后重试。');
+      woodSent=Math.max(count,woodSent);
+      if(state)state.wood=(await response.json()).count;
+      recordCache.delete(2);
+    }).finally(()=>{woodFlight=null;});
+  return woodFlight;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushWood().catch(()=>{});});
+window.addEventListener('pagehide',()=>flushWood().catch(()=>{}));
+
 async function startGame(dayIndex,replay=false){
-  if(has(dayIndex)&&!(isTest&&replay)){showRecord(dayIndex);return;}
+  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(isTest&&replay)){showRecord(dayIndex);return;}
   if(isTest&&dayIndex!==activeTestDay){
     try{
       const prior=activeTestDay;activeTestDay=dayIndex;
@@ -316,18 +395,32 @@ async function startGame(dayIndex,replay=false){
   if(dayIndex!==state.activeDay||screen==='game')return;
   const day=calendar[dayIndex-1];
   const version=setScreen('game');
+  const special={dumpling:dumplingGame,wood:woodGame,apple:appleGame}[day.type];
+  document.body.dataset.game=day.type;
+  musicScene(special?day.type:day.group<5?'winter':'spring');
   const article=make('section',day.type==='decorate'?'daily-panel renovation-panel':'daily-panel');
   const header=make('div','game-header');
-  const back=button('回消寒日历',{glyph:'left',className:'quiet-button',handler:()=>goHome('calendar')});
+  const back=button('回消寒日历',{glyph:'left',className:'quiet-button',handler:()=>{if(day.type==='wood')flushWood().catch(()=>{});goHome('calendar');}});
+  if(special){
+    back.setAttribute('aria-label','回消寒地图');
+    header.append(button('设置',{className:'game-settings quiet-button',handler:()=>{openDialog('设置');dialogBody.append(settingsPanel(true));}}));
+  }
   header.append(back);
   const facts=make('p','daily-kicker',`${dateLabel(day.date)} · ${groups[day.group].nine}${day.festival||day.term?' · '+(day.festival||day.term):''}`);
   const title=make('h1','',day.title);
+  if(day.type==='dumpling'||day.type==='apple'){
+    const crest=make('span','festival-crest');
+    crest.innerHTML=day.type==='dumpling'
+      ? '<svg viewBox="0 0 48 45" aria-hidden="true"><path d="M13 34 7 23C-2 13 10 5 17 8 23-2 37 1 40 9 51 11 48 23 39 23L35 35Z" fill="#fff6e8" stroke="#9c5a4d" stroke-width="3"/><path d="M15 26q9 3 21-2" fill="none" stroke="#e6bbad" stroke-width="3"/></svg>'
+      : '<svg viewBox="0 0 48 45" aria-hidden="true"><path d="M22 25Q4 28 5 9L14 13 18 5Q30 6 26 24Q33 11 44 15L41 22 47 28Q41 39 25 31Z" fill="#619375"/><path d="m20 25 17-7m-17 7-8-12" stroke="#437458" stroke-width="2"/><circle cx="20" cy="28" r="6" fill="#d95154"/><circle cx="29" cy="30" r="6" fill="#eb776b"/></svg>';
+    title.append(crest);
+  }
   const explanation=make('p','daily-instruction',day.type==='plant'?plantHint(day.index):day.hint);
   header.append(facts,title,explanation);article.append(header);
   const play=make('div',`game-content type-${day.type}`);
   const footer=make('div','game-footer');
   const status=make('p','inline-error');status.role='status';status.dataset.status='';status.hidden=true;
-  const finish=button(day.type==='paint'?'完成作品并打卡':'完成今日打卡',{glyph:'check',className:'primary',handler:()=>finishGame(day,version,finish,replay)});
+  const finish=button(day.type==='wood'?(has(2)?'返回消寒地图':'结束今日打卡'):day.type==='paint'?'完成作品并打卡':'完成今日打卡',{glyph:'check',className:'primary',handler:()=>finishGame(day,version,finish,replay)});
   finish.disabled=true;
   if(day.type==='paint'){
     const exportNow=button('保存当前画面',{glyph:'download',className:'outline-button',handler:async()=>{
@@ -338,8 +431,28 @@ async function startGame(dayIndex,replay=false){
   if(day.day===45)footer.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation(controller.data())}));
   footer.append(finish);article.append(play,status,footer);main.append(article);
   saveBusy=false;
-  controller=mountGame(play,day,{plant:state.plant,ready:value=>{if(!saveBusy)finish.disabled=!value;},
-    preview:(src,title)=>{const result=openDialog(title);const image=make('img','dialog-art');image.src=src;image.alt=title;dialogBody.append(image);return result;}});
+  const options={plant:state.plant,ready:value=>{if(!saveBusy){finish.disabled=!value; if(special&&day.type!=='wood')finish.hidden=!value;}},
+    preview:(src,title)=>{const result=openDialog(title);const image=make('img','dialog-art');image.src=src;image.alt=title;dialogBody.append(image);return result;}};
+  if(special&&day.type!=='wood')finish.hidden=true;
+  if(day.type==='wood'){
+    let local=0;try{local=Number(localStorage.getItem(woodKey))||0;}catch{}
+    options.count=Math.max(state.wood??0,local);
+    woodSent=state.wood??0;woodQueued=options.count;
+    if(woodQueued>woodSent)rememberWood(woodQueued);
+    options.progress=rememberWood;
+  }
+  controller=special?special(play,options):mountGame(play,day,options);
+  if(day.type==='wood'&&!isTest){
+    const deadline=Date.parse('2026-12-24T00:00:00+08:00');
+    const untilMidnight=Math.max(0,deadline-state.serverNow-(performance.now()-stateReceivedAt));
+    const mounted=controller;
+    const timer=setTimeout(()=>{
+      play.inert=true;
+      setStatus('新的一天到来啦，正在保存并返回地图。');
+      syncDate();
+    },untilMidnight+50);
+    controller={...mounted,destroy(){clearTimeout(timer);mounted.destroy();}};
+  }
   moveTop();
 }
 
@@ -349,8 +462,13 @@ async function finishGame(day,version,finish,replay){
   finish.disabled=true;setStatus('');
   const old=state.records;
   const art=controller.data();
-  if(replay){saveBusy=false;showSuccess(day,{art},false);return;}
+  if(replay&&day.type!=='wood'){saveBusy=false;showSuccess(day,{art},false);return;}
   try{
+    if(day.type==='wood'){
+      await flushWood();
+      await flushWood();
+      if(has(2)){goHome('calendar');return;}
+    }
     const outcome=await api('checkin',{day:day.day,art});
     if(renderVersion!==version)return;
     state=await readState();
@@ -537,7 +655,12 @@ async function syncDate(){
     const changed=state.records.length!==update.records.length;
     state=update;
     if((previous!==state.today||changed)&&screen==='home')goHome();
-    else if(previous!==state.today&&screen==='game')setStatus('北京时间已经跨日，今天的新游戏在消寒日历里。');
+    else if(previous!==state.today&&screen==='game'){
+      if(document.body.dataset.game==='wood'){
+        goHome('calendar');
+        showSimpleDialog('新的一天到来啦','去看看新的春日旅程吧。');
+      }else setStatus('北京时间已经跨日，今天的新游戏在消寒日历里。');
+    }
   }catch{}finally{refreshing=false;}
 }
 playOpening({sound:()=>playSound('opening')});

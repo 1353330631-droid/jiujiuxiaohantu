@@ -7,6 +7,9 @@ const recent=new Map();
 // Each note is start frequency, end frequency, delay, duration and oscillator shape.
 const sounds={
   opening:[[392,392,0,.28,'sine'],[523,523,.14,.32,'triangle'],[659,659,.29,.38,'sine'],[784,784,.45,.45,'sine']],
+  wood:[[287,124,0,.11,'triangle'],[816,495,0,.064,'sine']],
+  tap:[[420,500,0,.087,'sine']],
+  bite:[[388,160,0,.105,'triangle'],[740,450,.022,.06,'sine']],
   brush:[[380,510,0,.09,'triangle']],
   fill:[[340,605,0,.14,'sine'],[645,760,.075,.13,'sine']],
   erase:[[400,226,0,.12,'triangle']],
@@ -48,8 +51,8 @@ export function setSoundEnabled(next){
   if(enabled){unlockSound();playSound('reset');}
 }
 
-function unlockSound(){
-  if(!enabled)return;
+function unlockSound(force=false){
+  if(!enabled&&force!==true)return;
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio)return;
   try {
@@ -130,3 +133,64 @@ export function feedback(name,anchor,point,label){
   playSound(name);
   showEffect(name,anchor,point,label);
 }
+
+const melodies={
+  winter:[60,64,67,64,62,65,69,65,60,64,67,72,69,67,64,62],
+  spring:[67,69,72,76,74,72,69,67,65,69,72,74,76,74,72,69],
+  dumpling:[65,69,72,69,67,71,74,71,65,69,72,77,74,72,69,67],
+  wood:[55,62,67,69,62,60,57,62],
+  apple:[72,76,79,76,74,77,81,77,76,79,84,79,77,74,72,67],
+};
+function preference(key){try{return localStorage.getItem('spring:'+key)!=='off';}catch{return true;}}
+let musicOn=preference('music'), hapticsOn=preference('haptics'), melody='winter', loop, musicGain, note=0;
+function writePreference(key,enabled){try{localStorage.setItem('spring:'+key,enabled?'on':'off');}catch{}}
+export function musicEnabled(){return musicOn;}
+export function vibrationEnabled(){return hapticsOn;}
+export function setVibration(enabled){hapticsOn=enabled;writePreference('haptics',enabled);}
+export function vibe(duration=14){if(hapticsOn&&typeof navigator.vibrate==='function')navigator.vibrate(duration);}
+export function setMusicEnabled(enabled){musicOn=enabled;writePreference('music',enabled);enableMusic();}
+export function musicScene(scene){
+  if(scene===melody)return;
+  melody=scene;
+  stopMusic();
+  enableMusic();
+}
+function stopMusic(){
+  clearInterval(loop);loop=undefined;
+  if(!musicGain)return;
+  const gain=musicGain;musicGain=undefined;
+  gain.gain.setTargetAtTime(.0001,audio.currentTime,.11);
+  setTimeout(()=>gain.disconnect(),500);
+}
+function enableMusic(){
+  if(!musicOn||document.hidden){stopMusic();return;}
+  if(loop||audio?.state!=='running')return;
+  note=0;musicGain=audio.createGain();musicGain.gain.value=.001;
+  musicGain.connect(audio.destination);
+  musicGain.gain.setTargetAtTime(.17,audio.currentTime,.25);
+  const pattern=melodies[melody]||melodies.winter;
+  const interval=melody==='wood'?950:420;
+  const strike=()=>{
+    if(audio.state!=='running')return;
+    const osc=audio.createOscillator(),gain=audio.createGain();
+    const t=audio.currentTime+.025;
+    osc.type=note%4===0?'triangle':'sine';
+    osc.frequency.value=440*2**((pattern[note++%pattern.length]-69)/12);
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(.16,t+.026);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+interval/1120);
+    osc.connect(gain);gain.connect(musicGain);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
+    osc.start(t);osc.stop(t+interval/1000);
+  };
+  strike();loop=setInterval(strike,interval);
+}
+function wakeMusic(){
+  unlockSound(true);
+  if(resuming)resuming.then(enableMusic);
+  else enableMusic();
+}
+document.addEventListener('pointerdown',wakeMusic,{passive:true});
+document.addEventListener('keydown',wakeMusic,{passive:true});
+document.addEventListener('visibilitychange',enableMusic);
+window.addEventListener('pagehide',stopMusic);
