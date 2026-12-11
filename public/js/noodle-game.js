@@ -1,6 +1,6 @@
 import {artwork,centered,crop,plateFor} from './noodle-source.js';
 import {make} from './media.js';
-import {FLAVORS,cup,lid,packet,HAT} from './noodle-art.js';
+import {FLAVORS,cup,lid,packet,HAT,KITCHEN_SINK,KITCHEN_STOVE} from './noodle-art.js';
 import {playSound,playLoopSound,stopLoopSound,preloadNoodleAudio,setNoodleAudio,setNoodleBoilLevel,wakeAudio} from './feedback.js';
 
 const SVG='http://www.w3.org/2000/svg';
@@ -76,7 +76,7 @@ export function noodleGame(root,{back,complete}){
   let fillLevel=0,remaining=timings.boil,kettleAt=kettleHome,drag=null,elapsed=0,last=performance.now(),second=-1;
   let raf=0,paused=false,loop='',muted=false,destroyed=false,saved=false,saving=false,completedFlavor=-1;
   let parts=new Map(),sceneMarkup=new Map(),packetDrain=0, pourOrigin=pourPosition;
-  const preloadNames=['prep-plate','sink-unit','stove-unit','back','fresh-kettle','fresh-fork','fresh-packet-0','fresh-packet-1','eating-reference',...FLAVORS.map((_,i)=>'fresh-cup-'+i)];
+  const preloadNames=['prep-plate','back','fresh-kettle','fresh-fork','eating-reference',...FLAVORS.map((_,i)=>'fresh-cup-'+i)];
   for(const name of preloadNames){
     const image=new Image();image.src='/assets/noodles/original/'+name+'.webp';
     image.decode().catch(()=>{});
@@ -200,20 +200,24 @@ export function noodleGame(root,{back,complete}){
       <g transform="translate(${steeping?-43:-26} 0) scale(${steeping?1:.74})"><circle r="12" fill="#ffe7cc" stroke="#ac563c" stroke-width="3"/><path d="M0-7v7h5m-3-15h-4" fill="none" stroke="#ac563c" stroke-width="2.3" stroke-linecap="round"/></g>`+
       text(steeping?15:11,steeping?13:8,'',steeping?'noodle-photo-time steep':'noodle-photo-time')):'';
     const tapShape='<path d="M39 242v-47q0-31 23-32 17-1 22 23l-13 6q-3-16-10-14-8 2-8 17v47Z" fill="transparent"/>';
-    const fixtures=group('sink',0,0,`<defs><clipPath id="noodle-sink-contour"><rect width="166" height="282"/></clipPath></defs>
-      <g clip-path="url(#noodle-sink-contour)">${crop('sink-unit')}</g>`)+group('stove',0,0,crop('stove-unit'))+
+    const fixtures=group('sink',0,0,KITCHEN_SINK)+group('stove',0,0,KITCHEN_STOVE)+
       (['tap','stopTap'].includes(state)?target('tap',0,0,tapShape,'水龙头'):'')+
       group('flame',322,232,`<g class="noodle-flame">${[-23,-11,0,11,23].map((x,i)=>`<path transform="translate(${x} 0)" d="M0 5C-8 4-7-3-1 ${-9-i%2*3} 5-4 8 3 0 5Z" fill="#6cd7fa" stroke="#389cc8" stroke-width="1.8"/>`).join('')}</g>`);
     const knob=['ignite','boil','alert'].includes(state)?target('knob',325,262,
       '<circle r="20" fill="transparent"/><circle r="13" fill="none" stroke="#ffd77f" stroke-width="2" opacity=".8"/>','燃气灶开关'):'';
+    const pourArt=group('pour-water',0,0,`<defs>
+      <linearGradient id="noodle-hot-water" x2="1" y2="0"><stop stop-color="#67b3da" stop-opacity=".84"/>
+      <stop offset=".45" stop-color="#a5e3f2" stop-opacity=".93"/><stop offset="1" stop-color="#78c7e5" stop-opacity=".84"/></linearGradient>
+      </defs><path data-jet-edge fill="none" stroke="#65aed4" stroke-opacity=".7" stroke-linecap="round"/>
+      <path data-jet-body fill="none" stroke="url(#noodle-hot-water)" stroke-linecap="round"/>
+      <path data-jet-glint fill="none" stroke="#e8fdff" stroke-width="2.5" stroke-opacity=".84" stroke-linecap="round" stroke-dasharray="9 11 3 12"/>
+      <g data-drips>${[0,1,2].map(()=>'<ellipse cx="0" cy="0" rx="2.4" ry="3.7" fill="#b7eafb" stroke="#72bddc" stroke-width="1"/>').join('')}</g>`);
     const stream=group('stream',0,0,'<path d="" class="noodle-stream-edge"/><path d="" class="noodle-stream"/>');
     const kettle=cue('kettle',kettleAt.x,kettleAt.y,
       centered('fresh-kettle',0,0,87,88)+group('kettle-mouth',1,-31,'<ellipse rx="19" ry="5.2" fill="#a94337" stroke="#fbceb1" stroke-width="2"/><ellipse cy="1" rx="14" ry="2.3" fill="#a8d7e0"/>')+
       '<rect data-water x="1" y="24" width="6" height="0" rx="2.5" fill="#75c8ec" opacity=".72"/>',
       '水壶',['sink','stove','pourStart'].includes(state));
     const kettleSteam=group('kSteam',196,200,'<path class="noodle-steam" d="M-8 8q-15-10-4-22t-2-23m20 45q-8-13 1-24t1-18"/>');
-    const hue=[0,72,35,190,330][FLAVORS.indexOf(f)];
-    const packetColors=group('packet-colors',0,0,`<defs>${[hue,Math.round(hue*.28)].map((angle,i)=>`<filter id="noodle-packet-${i}" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="${angle}"/></filter>`).join('')}</defs>`);
     const step=group('recipe-step',195,134,`<rect x="-53" y="-17" width="106" height="34" rx="14" fill="#fff0ce"/>${text(0,9,stage()[0],'noodle-recipe-step')}`);
     const bowlY=bowlPosition(state);
     const bowlScale=state==='show'?1.65:kitchenCat?1.03:1.27;
@@ -231,7 +235,11 @@ export function noodleGame(root,{back,complete}){
       </g>${lift?'<ellipse cx="0" cy="-57" rx="103" ry="46" fill="transparent"/>':''}`;
     const bowl=group('cup-shadow',cupX,bowlY+70,ell(0,0,86*bowlScale,14,'#bd706949'))+group('cup',cupX,bowlY,bowlBody)+
       (lift?target('lid',197,bowlY,lidPlate,'泡面盖',outline):closed?group('lid',197,bowlY,lidPlate):'')+
-      group('ripples',waterLanding.x,waterLanding.y,'<ellipse rx="1" ry="1" fill="none" stroke="#fff1cb" stroke-width="1.5"/>')+
+      (state==='pour'?group('ripples',waterLanding.x,waterLanding.y,`<defs><clipPath id="noodle-water-surface">
+      <ellipse cx="${cupX-7*bowlScale-waterLanding.x}" cy="${bowlY-25*bowlHeight-waterLanding.y}" rx="${65*bowlScale}" ry="${21*bowlHeight}"/></clipPath></defs>
+      <g clip-path="url(#noodle-water-surface)"><ellipse data-ring fill="none" stroke="#e5fbf9" stroke-width="1.6"/>
+      <ellipse data-ring fill="none" stroke="#a0d9e7" stroke-width="1.4"/>
+      ${Array.from({length:5},()=>'<ellipse data-splash rx="2.1" ry="3.4" fill="#d5f8ff" stroke="#86c9df" stroke-width="1"/>').join('')}</g>`):'')+
       group('steam',190,bowlY-66,'<path class="noodle-steam" d="M-45 14q-16-12-3-25t-3-21m47 43q-16-15-1-33t-2-25m46 58q-14-18 0-30t2-20"/>');
     const items=drawItems(f);
     const seasoningGuide=state==='season'&&activePacket!==null
@@ -252,15 +260,11 @@ export function noodleGame(root,{back,complete}){
     const waitLabel=steeping?group('wait-tag',196,574,'<rect x="-55" y="-16" width="110" height="33" rx="16" fill="#fff1cf" stroke="#df9c5d" stroke-width="2.5"/>'+text(0,6,'焖 5 秒','noodle-item-label')):'';
     const waterGuide=fillingWater?group('water-guide',195,330,'<rect x="-123" y="-15" width="246" height="29" rx="14" fill="#fff1cf" stroke="#e2a467" stroke-width="2"/>'+text(0,5,'① 接满水　→　② 烧开 5 秒','noodle-item-label')):'';
     const forward=state==='pour'||state==='pourStart';
-    return fixtures+packetColors+step+waterGuide+(forward?'':kettle+stream+kettleSteam)+knob+girl+bowl+
-      (forward?kettleSteam+stream+kettle:'')+items+seasoningGuide+shine+celebration+arrow+hand+absoluteClock+guideLabel+waitLabel;
-  }
-  function packetSprite(f,i,w,h){
-    if(i===2)return packet(f,i);
-    return `<g filter="url(#noodle-packet-${i})">${centered('fresh-packet-'+i,0,0,w*.92,h)}</g>`;
+    return fixtures+step+waterGuide+(forward?'':kettle+stream+kettleSteam)+knob+girl+bowl+
+      (forward?kettleSteam+pourArt+kettle:'')+items+seasoningGuide+shine+celebration+arrow+hand+absoluteClock+guideLabel+waitLabel;
   }
   function drawItems(f){
-    const packetArt=i=>packetSprite(f,i,89,84);
+    const packetArt=(i,torn=false)=>packet(f,i,torn);
     const looseFork=centered('fresh-fork',0,0,36,86);
     const fixedFork=`<g transform="rotate(90)">${looseFork}</g>`;
     if(state==='take'){
@@ -272,7 +276,7 @@ export function noodleGame(root,{back,complete}){
       const rows=packageLocations.map(([x,y],i)=>seasoned.has(i)||i===activePacket?'':target('packet'+i,x,y,
         `<g transform="scale(.83)">${packetArt(i)}</g>${text(0,42,f.packets[i],'noodle-tiny')}`,f.packets[i],activePacket===null?outline:'')).join('');
       const current=activePacket===null?'':target('season',218,355,
-        `<g data-squeeze transform="rotate(-22) scale(1.12)">${packetArt(activePacket)}${opened?'<path d="M-24 30l9-8 10 8 11-8 10 8" fill="none" stroke="#fff6db" stroke-width="3"/>':''}</g>`,
+        `<g data-squeeze transform="rotate(-22) scale(1.12)">${packetArt(activePacket,opened)}</g>`,
         f.packets[activePacket],outline);
       return group('fork',forkLeft.x,forkLeft.y,`<g transform="rotate(25) scale(.9)">${looseFork}</g>`)+rows+current+
         group('oil',0,0,'<path d="M225 363q5 11-22 10" fill="none" stroke-linecap="round"/>')+
@@ -299,6 +303,38 @@ export function noodleGame(root,{back,complete}){
   }
   function visible(id,yes){const node=part(id);if(node)node.style.display=yes?'':'none';}
   function streamPath(d){for(const path of part('stream')?.children||[])path.setAttribute('d',d);}
+  function drawPour(x,y,p){
+    const water=part('pour-water');
+    const strength=ease(clamp((p-.055)/.15,0,1))*ease(clamp((.91-p)/.18,0,1));
+    const curve=`M${x} ${y} C${x-22} ${y+12} ${waterLanding.x+11+Math.sin(elapsed*.022)*2} ${waterLanding.y-32} ${waterLanding.x} ${waterLanding.y}`;
+    for(const path of water.querySelectorAll(':scope > path')){
+      path.setAttribute('d',strength>.02?curve:'');
+    }
+    water.querySelector('[data-jet-edge]').setAttribute('stroke-width',2+strength*13);
+    water.querySelector('[data-jet-body]').setAttribute('stroke-width',1+strength*11);
+    const glint=water.querySelector('[data-jet-glint]');
+    glint.setAttribute('stroke-dashoffset',-elapsed*.083);
+    glint.setAttribute('opacity',strength);
+    [...water.querySelector('[data-drips]').children].forEach((drop,i)=>{
+      const fall=clamp((p-.79-i*.035)/.18,0,1);
+      drop.setAttribute('opacity',fall>0&&fall<1?Math.sin(Math.PI*fall)*.93:0);
+      drop.setAttribute('cx',x+(waterLanding.x-x)*fall);
+      drop.setAttribute('cy',y+(waterLanding.y-y)*fall*fall);
+    });
+    const ripples=part('ripples');
+    ripples.querySelectorAll('[data-ring]').forEach((ring,i)=>{
+      const wave=(elapsed/470+i*.48)%1;
+      ring.setAttribute('rx',5+wave*31);
+      ring.setAttribute('ry',2+wave*11);
+      ring.setAttribute('opacity',(1-wave)*strength*.9);
+    });
+    ripples.querySelectorAll('[data-splash]').forEach((drop,i)=>{
+      const flight=(elapsed/405+i*.24)%1;
+      drop.setAttribute('cx',(i-2)*11*flight);
+      drop.setAttribute('cy',-12*Math.sin(Math.PI*flight)+flight*(i%2?6:1));
+      drop.setAttribute('opacity',strength*(1-flight));
+    });
+  }
   function display(){
     if(state==='select'||state==='failure')return;
     const progress=drag?.kind==='lid'?drag.amount:0;
@@ -329,29 +365,22 @@ export function noodleGame(root,{back,complete}){
     }
     const mouth=part('kettle')?.querySelector('[data-part=kettle-mouth]');
     if(mouth)mouth.style.display=['tap','fill','stopTap'].includes(state)?'':'none';
-    if(openedTap)streamPath('M78 187Q86 210 94 231');
+    if(openedTap)streamPath('M80 193Q88 210 94 231');
     else if(state==='pour'){
       const settleTilt=ease(clamp(p/.16,0,1)), untilt=ease(clamp((1-p)/.17,0,1));
       const angle=-43*settleTilt*untilt;
-      const x=pourOrigin.x+(pourPosition.x-pourOrigin.x)*settleTilt;
-      const y=pourOrigin.y+(pourPosition.y-pourOrigin.y)*settleTilt;
+      const returnHome=ease(clamp((p-.92)/.08,0,1));
+      const x=(pourOrigin.x+(pourPosition.x-pourOrigin.x)*settleTilt)*(1-returnHome)+kettleHome.x*returnHome;
+      const y=(pourOrigin.y+(pourPosition.y-pourOrigin.y)*settleTilt)*(1-returnHome)+kettleHome.y*returnHome;
       transform('kettle',x,y,angle);
       transform('kSteam',x+8,y-36);
       const rad=angle*Math.PI/180;
       const startX=x+spout.x*Math.cos(rad)-spout.y*Math.sin(rad);
       const startY=y+spout.x*Math.sin(rad)+spout.y*Math.cos(rad);
-      streamPath(angle<-25?`M${startX} ${startY}Q${startX-12} ${(startY+waterLanding.y)/2} ${waterLanding.x} ${waterLanding.y}`:'');
+      drawPour(startX,startY,p);
       const bowl=part('cup')?.querySelector('[data-broth]');
       if(bowl){bowl.setAttribute('ry',4+17*p);bowl.setAttribute('opacity',.25+p*.7);}
     }else streamPath('');
-    visible('ripples',state==='pour'&&p>.12&&p<.86);
-    if(state==='pour'){
-      const ripple=part('ripples')?.firstElementChild;
-      const wave=(elapsed%535)/535;
-      ripple?.setAttribute('rx',5+wave*24);
-      ripple?.setAttribute('ry',2+wave*8);
-      ripple?.setAttribute('opacity',.8*(1-wave));
-    }
     if(drag?.kind==='move'){
       transform(drag.id,drag.point.x,drag.point.y,drag.id==='fork'?19:0);
     }

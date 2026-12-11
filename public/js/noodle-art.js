@@ -44,13 +44,58 @@ export function lid(f){
   <path d="M-59-32q16-12 44-13" fill="none" stroke="#fffdf4" stroke-width="3.5" stroke-linecap="round"/>
   <g transform="translate(-7 -27) scale(.66)">${toppings(f.garnish)}</g>`;
 }
-export function packet(f,id){
-  const fills=[f.color,'#f3c879','#aacc86'];
-  return `<path d="M-32-41h63l5 7-3 7 3 51-5 7H-32l-5-7 3-49-3-9Z" fill="${fills[id]}" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M-33-28h65M-33 21h65" stroke="#fff3dc" stroke-opacity=".8" stroke-width="3.9" stroke-dasharray="4 3"/>
-  <ellipse cx="0" cy="-4" rx="21" ry="19" fill="#fff2d6" opacity=".83"/>
-  <g transform="scale(.46)">${id===2?toppings(f.garnish):id===1?'<path d="M0-30C-15-8-23 6-14 14-7 24 8 24 15 14 24 5 13-12 0-30Z" fill="#e7934d"/>':'<path d="M-25 12Q-20-3-15 0-6-22 5-9 14-7 22 12Z" fill="#de9b64"/>'}</g>`;
+export function packet(f,id,opened=false){
+  const wrapper=[f.color,'#efb946',f.garnish==='greens'?'#83a74f':'#9ab45b'][id];
+  const edge=[f.dark,'#9b641e','#576b36'][id];
+  const bottom=opened?'Q16 39 8 29Q1 16-12 29L-18 39H-32':'L32 40l-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4H-32';
+  const food= [
+    `<path d="M-24 0h48q-4 17-24 17T-24 0Z" fill="#fff9e3" stroke="${edge}" stroke-width="2"/>
+      <ellipse cy="-1" rx="23" ry="8" fill="${f.broth}" stroke="${edge}" stroke-width="2"/>
+      <path d="M-12 0Q0-6 12-1M-8-12q-6-5 1-10m9 11q-5-6 1-10" fill="none" stroke="#fff4cf" stroke-width="2.5"/>
+      <g transform="translate(5 -2) scale(.42)">${toppings(f.garnish)}</g>`,
+    `<path d="M0-22C-6-13-17-3-17 5a17 17 0 0 0 34 0C17-3 7-13 0-22Z" fill="${f.broth}" stroke="#b16c20" stroke-width="2.5"/>
+      <path d="M-6-9q-12 13-4 18" stroke="#fff8ce" stroke-width="4" fill="none"/><circle cx="7" cy="9" r="3" fill="#ffdb72"/>`,
+    `<path d="M-27 0q0-10 13-10 6-11 14-5 7-6 15 5 12-1 13 10 0 13-28 13T-27 0Z" fill="#819f42" stroke="#596d31" stroke-width="2"/>
+      <g transform="translate(0 -2) scale(.73)" stroke="#5d472d" stroke-width="1.1">${toppings(f.garnish)}</g>
+      <ellipse cx="-13" cy="9" rx="6" ry="4" fill="#ffd671"/><ellipse cx="17" cy="7" rx="5" ry="4" fill="#f0955b"/>`
+  ][id];
+  return `<g data-packet-art="${id}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-34-37l3-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4 5-4 5 4-3 10 4 56${bottom}l-5-4 3-59Z" fill="${wrapper}" stroke="${edge}" stroke-width="3.4"/>
+    <path d="M-29-29H29M-29-24H30M-29 24h58" fill="none" stroke="#fff0cc" stroke-width="2.7" opacity=".77"/>
+    <path d="M-26-18l-2 31m54-30 2 31" stroke="#fff8dc" stroke-width="2.8" opacity=".55"/>
+    <ellipse cy="-1" rx="25" ry="21" fill="#fff1cf" stroke="${edge}" stroke-width="1.6"/>
+    ${food}
+    ${opened?'<path d="M-18 38q17-23 26-9l6 5q-16-6-27 5Z" fill="#fff1ce" stroke-width="1.2" stroke="#b47759"/>':''}
+    <circle cx="-27" cy="-19" r="2" fill="#fff9e4"/>
+  </g>`;
 }
+
+export const KITCHEN_SINK=`
+  <path d="M15 256q-3 1-5 10l-3 8q-3 9 9 10h133q12-1 10-10l-5-13q-2-5-8-5Z" fill="#bb846c" opacity=".28" transform="translate(1 3)"/>
+  <path d="M19 251h125q7 0 9 6l7 18q2 6-5 7H13q-9 0-6-7l7-19q1-5 5-5Z" fill="#eee0db" stroke="#a2827b" stroke-width="3"/>
+  <path d="M24 257h115q4 0 6 4l5 11q1 4-4 4H21q-5 0-4-4l4-11q1-4 3-4Z" fill="#aa9291" stroke="#c8b4ad" stroke-width="2"/>
+  <path d="M30 259h104l-9 12H40Z" fill="#c5adab"/>
+  <path d="M19 254h121M14 278h138" stroke="#fff1e6" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="84" cy="269" rx="8" ry="3.7" fill="#846d6a" stroke="#ead5c9" stroke-width="1.6"/>
+  <path d="M81 269h6" stroke="#d7bdb3" stroke-width="1.5" stroke-linecap="round"/>
+  <ellipse cx="46" cy="253" rx="15" ry="5" fill="#8d7a7d" stroke="#80676d" stroke-width="2"/>
+  <path d="M45 247v-54c0-31 29-33 34-6" fill="none" stroke="#786b7f" stroke-width="14" stroke-linecap="round"/>
+  <path d="M45 246v-53c0-31 29-33 34-6" fill="none" stroke="#bcb5c4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42 210v-19q1-16 13-19" fill="none" stroke="#ebe2df" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M71 185l13-3 3 8-14 4Z" fill="#a3bfda" stroke="#796c7f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M44 234h15v-7" fill="none" stroke="#786b7f" stroke-width="7" stroke-linecap="round"/>
+  <path d="M44 233h14v-6" fill="none" stroke="#d6ccd1" stroke-width="3" stroke-linecap="round"/>`;
+
+export const KITCHEN_STOVE=`
+  <path d="M260 269h116l5 7H255Z" fill="#a76d56" opacity=".29"/>
+  <path d="M267 230h104q6 0 8 10l5 18v6q0 8-9 8H264q-9 0-9-8v-7l6-20q2-7 6-7Z" fill="#c5ada9" stroke="#8f7376" stroke-width="3"/>
+  <path d="M267 229h104q6 1 8 10l4 13q1 4-6 4H263q-7 0-5-5l4-15q2-6 5-7Z" fill="#e7d4cc" stroke="#fff0e5" stroke-width="2"/>
+  <ellipse cx="322" cy="234" rx="27" ry="12" fill="#a58f87" stroke="#806c71" stroke-width="2.8"/>
+  <ellipse cx="322" cy="234" rx="16" ry="6" fill="#716169" stroke="#d3b4a1" stroke-width="2.8"/>
+  <path d="M288 241l6-13 15 2m47 11-6-13-15 2m-46 11 15 2m50-2-15 2" fill="none" stroke="#665b70" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M288 239l6-11m61 11-5-11" fill="none" stroke="#aaa0ad" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="325" cy="263" r="8" fill="#f5ddce" stroke="#7f6573" stroke-width="2.1"/>
+  <path d="M325 259v7" stroke="#d77b60" stroke-width="4" stroke-linecap="round"/>`;
 export const FORK=`<path d="M-6-37v26c0 8 5 10 6 16l-2 36q3 5 8 0L5 5c1-5 6-8 6-16v-26M0-38v22m5-22v22" fill="none" stroke="#9b7767" stroke-width="3.7" stroke-linecap="round"/><path d="M-5-35v25Q-5-4 1 0h3q6-4 6-10v-25M1 6l-1 32" fill="none" stroke="#fff5df" stroke-width="2.2" stroke-linecap="round"/>`;
 export const SINK=`<ellipse cx="0" cy="16" rx="72" ry="27" fill="#88aab0" opacity=".25"/>
 <path d="M-67-7h134L51 36q-51 15-102 0Z" fill="#8fbdc7" stroke="#688b95" stroke-width="3"/>

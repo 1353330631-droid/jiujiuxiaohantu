@@ -1145,7 +1145,7 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .noodle-game[data-stage=select]::before{content:none}
 .noodle-game[data-stage=open] .noodle-notice{right:2.4%;top:42%}
 .noodle-game[data-stage=season] .noodle-notice{right:2.4%;top:49%}
-.noodle-board :is([data-part=oil],[data-part=flakes],[data-part=stream],[data-part=steam],[data-part=kSteam],[data-part=cat]){pointer-events:none}
+.noodle-board :is([data-part=oil],[data-part=flakes],[data-part=stream],[data-part=pour-water],[data-part=steam],[data-part=kSteam],[data-part=cat]){pointer-events:none}
 .noodle-season-guide{fill:none;stroke:#ffc14d;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 5;filter:drop-shadow(1px 1px #fff6d9) drop-shadow(-1px -1px #fff6d9)}
 .noodle-game.noodle-source-mode{background:#f0bd9c}
 .noodle-game.noodle-source-mode[data-stage=select]{background:#c4dced}
