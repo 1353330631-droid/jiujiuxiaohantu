@@ -2,7 +2,7 @@ import {createApi,apiError} from './api.js';
 
 export const mime = {
   html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8',
-  webp:'image/webp', png:'image/png', woff:'font/woff', txt:'text/plain; charset=utf-8',
+  webp:'image/webp', svg:'image/svg+xml', png:'image/png', woff:'font/woff', txt:'text/plain; charset=utf-8',
 };
 const security={
   'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",

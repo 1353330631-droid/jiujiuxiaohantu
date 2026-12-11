@@ -6,6 +6,7 @@ const recent=new Map();
 
 // Each note is start frequency, end frequency, delay, duration and oscillator shape.
 const sounds={
+  opening:[[392,392,0,.28,'sine'],[523,523,.14,.32,'triangle'],[659,659,.29,.38,'sine'],[784,784,.45,.45,'sine']],
   brush:[[380,510,0,.09,'triangle']],
   fill:[[340,605,0,.14,'sine'],[645,760,.075,.13,'sine']],
   erase:[[400,226,0,.12,'triangle']],
@@ -63,7 +64,7 @@ function unlockSound(){
 }
 for(const event of ['pointerdown','touchend','keydown'])document.addEventListener(event,unlockSound,{capture:true,passive:true});
 
-function playSound(name){
+export function playSound(name){
   if(!enabled||!sounds[name])return;
   unlockSound();
   if(!audio)return;

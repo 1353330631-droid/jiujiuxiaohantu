@@ -44,5 +44,5 @@ export function start({port=3000,host='0.0.0.0',database='data/spring.sqlite',pu
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const server=start({port:Number(process.env.PORT??3000),database:process.env.SPRING_DB||'data/spring.sqlite',publicUrl:process.env.PUBLIC_URL});
-  server.on('listening',()=>console.log(`九九消寒启动于端口 ${server.address().port}`));
+  server.on('listening',()=>console.log(`九九消寒，光明加载中 · 端口 ${server.address().port}`));
 }

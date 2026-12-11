@@ -1,4 +1,5 @@
-import {feedback,clearFeedback,soundEnabled,setSoundEnabled} from './feedback.js';
+import {brandMark,brandName,englishTitle,motto,finale,finaleLine,playOpening} from './brand.js';
+import {feedback,clearFeedback,soundEnabled,setSoundEnabled,playSound} from './feedback.js';
 import {calendar,groups,START,END,SPRING,dayNumber,dateLabel,badgesFor,weekdays} from './calendar.js';
 import {colors,plantArt} from './art.js';
 import {iconMarkup as icon,make,canvas,artwork,keepsake,groupAlbum,yearPoster,renovationOverview,certificate,playSequence,loadImage} from './media.js';
@@ -60,7 +61,7 @@ function setScreen(name){clearGame();clearFeedback();screen=name;const version=+
 function drawShell(){
   header.replaceChildren();
   const brand=make('a','wordmark');brand.href=isTest?'/try':'/';
-  brand.innerHTML=`<span class="brand-logo">${icon('plant')}</span><span><strong>九九消寒</strong><small>SPRING IS LOADING</small></span>`;
+  brand.innerHTML=`<span class="brand-logo">${icon('plant')}</span><span><strong>九九消寒</strong><small>${englishTitle}</small></span>`;
   brand.addEventListener('click',event=>{if(state?.profile){event.preventDefault();goHome();}});
   header.append(brand);
   const actions=make('div','header-actions');
@@ -94,9 +95,9 @@ function showIntro(){
   hero.innerHTML=`
   <div class="intro-copy">
     <div class="season-label">${icon('snow')} <span>2026 — 2027 冬春日历</span></div>
-    <h1>九九消寒<span>春日加载中</span></h1>
-    <p class="english-title">SPRING IS LOADING</p>
-    <p class="tagline">一天一格，慢慢等春来。</p>
+    <h1 class="brand-heading">${brandMark()}</h1>
+    <p class="english-title">${englishTitle}</p>
+    <p class="tagline">${motto}</p>
     <form class="journey-form">
       <label for="nickname">你的昵称 <span>选填</span></label>
       <input id="nickname" name="nickname" type="text" maxlength="16" autocomplete="nickname" placeholder="给自己起一个春日名字">
@@ -194,8 +195,8 @@ function dashboard(){
   const group=active?groups[active.group]:null;
   const section=make('section','dashboard');
   const feature=make('div','dashboard-art');
-  feature.innerHTML=`<div class="banner-copy"><p class="banner-date">${icon('calendar')} ${date}</p><h1>九九消寒 <span>·</span> 春日加载中</h1><p class="banner-caption"></p><span class="banner-chip"></span></div><img src="/assets/seasons.webp?v=4" alt="" width="1100" height="733">`;
-  feature.querySelector('.banner-caption').textContent=before?'一天一格，慢慢等春来。':ended?'冬日已过去，春日花园还在等你。':group.note;
+  feature.innerHTML=`<div class="banner-copy"><p class="banner-date">${icon('calendar')} ${date}</p><h1 class="brand-heading">${brandMark(count)}</h1><p class="banner-caption"></p><span class="banner-chip"></span></div><img src="/assets/seasons.webp?v=4" alt="" width="1100" height="733">`;
+  feature.querySelector('.banner-caption').textContent=count===81?finaleLine:before?motto:ended?'冬日已过去，春日花园还在等你。':group.note;
   feature.querySelector('.banner-chip').textContent=before?'冬至 · 即将开启':ended?'春日已至':`${group.nine} · ${active.festival||active.term||group.name}`;
   const summary=make('div','summary-card');
   summary.innerHTML=`<div class="summary-top"><span>${icon('plant')} 我的消寒进度</span><strong><b>${count}</b> / 81</strong></div><progress aria-label="已打卡天数" max="81" value="${count}"></progress><div class="summary-meta"><span>${icon('clock')} <span></span></span></div>`;
@@ -471,7 +472,7 @@ function showCertificate(){
 }
 async function animateReward(day,earned){
   const final=day.day===81;
-  const id=openDialog(final?'九九消寒，春日已至。':day.day===9?'新年正在加载':groups[day.group].badge);
+  const id=openDialog(final?finale:day.day===9?'新年正在加载':groups[day.group].badge);
   dialogBody.append(make('p','dialog-copy',final?'每一格点亮的日子，都在这里长成花。':'一段冬日旅程，变成一份纪念。'));
   let images=[];
   if(day.group===0||day.group===1){
@@ -498,14 +499,14 @@ async function animateReward(day,earned){
   }});
 }
 async function showShare(){
-  const id=openDialog('扫码打开游戏');
+  const id=openDialog(brandName);
   const address=new URL(isTest?'/try':'/',location.href).href;
   dialogBody.append(make('p','dialog-copy','正在生成二维码…'));
   try{
     const {toDataURL}=await import('/assets/qr.js');
     const image=make('img','share-qr');
     image.src=await toDataURL(address,{width:300,margin:3,color:{dark:'#35433b',light:'#ffffff'}});
-    image.alt='九九消寒游戏二维码';
+    image.alt=brandName+'游戏二维码';
     if(id!==modalVersion)return;
     dialogBody.replaceChildren(image,make('p','dialog-copy','微信扫一扫，和朋友一起等春天。'));
     const url=make('p','share-url',address);dialogBody.append(url);
@@ -539,6 +540,7 @@ async function syncDate(){
     else if(previous!==state.today&&screen==='game')setStatus('北京时间已经跨日，今天的新游戏在消寒日历里。');
   }catch{}finally{refreshing=false;}
 }
+playOpening({sound:()=>playSound('opening')});
 initialize();
 if(!isTest){
   setInterval(syncDate,30000);

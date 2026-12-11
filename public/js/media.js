@@ -1,3 +1,4 @@
+import {brandName,englishTitle,motto,finale,finaleLine} from './brand.js';
 import {paper,ink,colors,palette,background,rect,oval,path,text,symbol,positioned,paintBase,bossArt,decorationBase,decorPieces,spotArt,plantArt,garden,pictureThemes,matchThemes,connectThemes,catchThemes} from './art.js';
 import {paintLayers} from './paint.js';
 import {memoryImage,renovationRooms,roomImage,propImage,spotImage,sceneImage,drawRenovation,createSpotPair} from './scenes.js';
@@ -110,14 +111,14 @@ function drawQuote(ctx,value,x,y,width,size=22) {
 }
 export async function keepsake(day,record) {
   await document.fonts.ready;
-  const {node,ctx}=exportFrame(760,1000,`九九消寒 · ${groups[day.group].nine}   ${dateLabel(day.date)}`,day.title,'一天一格，慢慢等春来。');
+  const {node,ctx}=exportFrame(760,1000,`${brandName} · ${dateLabel(day.date)}`,day.title,motto);
   ctx.drawImage(await artwork(day,record.art),63,178,634,634);
   drawQuote(ctx,day.quote,380,849,620,21);
   return node;
 }
 export async function yearPoster(loadRecord,records) {
   await document.fonts.ready;
-  const {node,ctx}=exportFrame(800,1620,'SPRING IS LOADING','NEW YEAR LOADING…','愿新的一年，日子和心情都有颜色。');
+  const {node,ctx}=exportFrame(800,1620,englishTitle,'NEW YEAR LOADING…','愿新的一年，日子和心情都有颜色。');
   for(const [index,day] of [7,8,9].entries()){
     const y=176+index*452;
     if(records.some(item=>item.day===day)) {
@@ -132,7 +133,7 @@ export async function yearPoster(loadRecord,records) {
 }
 export async function groupAlbum(group,loadRecord,records) {
   const metadata=groups[group];
-  const {node,ctx}=exportFrame(840,1050,`九九消寒 · ${metadata.nine}`,metadata.name,metadata.badge);
+  const {node,ctx}=exportFrame(840,1050,brandName,metadata.name,metadata.badge);
   const complete=new Set(records.map(item=>item.day));
   for(let j=0;j<9;j++){
     const day=group*9+j+1;
@@ -144,7 +145,7 @@ export async function groupAlbum(group,loadRecord,records) {
 }
 export async function renovationOverview(loadRecord,records,draft) {
   await document.fonts.ready;
-  const {node,ctx}=exportFrame(900,1110,'九九消寒 · 五九','新春装修全景','把九天的布置，装进同一个新年。');
+  const {node,ctx}=exportFrame(900,1110,brandName,'新春装修全景','把九天的布置，装进同一个新年。');
   const completed=new Set(records.map(record=>record.day));
   const cells=await Promise.all(renovationRooms.map(async (room,index)=>{
     const day=37+index;
@@ -167,7 +168,7 @@ export async function certificate(profile,records,seed=0) {
   await document.fonts.ready;
   const earned=badgesFor(records).filter(item=>item.earned).length;
   const full=records.length===81;
-  const {node,ctx}=exportFrame(840,1160,'SPRING IS LOADING','九九消寒，春日已至。','走过漫长冬日，愿所有美好生根发芽。');
+  const {node,ctx}=exportFrame(840,1160,englishTitle,finale,finaleLine);
   text(ctx,`${profile.nickname} 的春日纪念证书`,420,200,{size:27,weight:650,align:'center'});
   const meadow=canvas();garden(meadow.getContext('2d'),records.length,seed,1,records.map(item=>item.day));
   ctx.drawImage(meadow,70,249,700,485);
