@@ -1,3 +1,4 @@
+import {DESCENT_TARGET} from '../public/js/descent-model.js';
 import {JUMP_TARGET} from '../public/js/jump-physics.js';
 import {validChristmasArt} from '../public/js/christmas-design.js';
 import {roomItemCount} from '../public/js/scenes.js';
@@ -58,6 +59,7 @@ function checkedArt(day,art) {
   if (!art || typeof art!=='object') return null;
   const count = art.count;
   if(day.type==='dumpling')return count===9?{count}:null;
+  if(day.type==='descent')return art.descent===1&&Number.isSafeInteger(count)&&count>=DESCENT_TARGET?{descent:1,count}:null;
   if(day.type==='jump')return art.jump===1&&Number.isSafeInteger(count)&&count>=JUMP_TARGET?{jump:1,count}:null;
   if(day.type==='christmas'){
     if(!validChristmasArt(art)||!art.lit||!art.pieces.length)return null;

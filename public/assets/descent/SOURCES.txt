@@ -1,0 +1,3 @@
+Aviator, canopy, and seated pose: original generated artwork, based on the supplied visual direction. The standing canopy and pilot are separate textures. Tilt, impact expressions, crossfade into seated pose, and particles are rendered at runtime.
+Hills, village, clouds, interface icons, obstacles and pickup SVGs: original vectors created for this project. Speaker icon reuses the project's Jump Blocks asset.
+Display font: ZCOOL KuaiLe from Google Fonts, subsetted under the SIL Open Font License 1.1 (see OFL.txt).

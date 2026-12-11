@@ -1,0 +1,4 @@
+Original audio created for 降落小冒险. No third-party recordings or samples.
+descent.mp3: 32-bar, 108 BPM light bell, plucked-key, soft chord and bass arrangement (about 71 seconds).
+wind.wav: periodic, layered band-limited noise synthesized to resemble light air movement. Game speed modulates gain and playback rate.
+button, near, heal, shield, block, expire, star, hit, low, over and swoosh: separately synthesized game cues.

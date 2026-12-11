@@ -41,6 +41,7 @@ function savedVolume(key){
 }
 let christmasDucked=false;
 let jumpMuted=false,jumpDucked=false,jumpGain;
+let descentMuted=false,descentDucked=false,descentGain;
 let sfxVolume=savedVolume('effects'),musicVolume=savedVolume('music');
 export function volumeLevel(kind){return kind==='music'?musicVolume:sfxVolume;}
 export function setVolumeLevel(kind,level){
@@ -121,9 +122,11 @@ if(!useMediaMusic){loadAudio('opening');loadAudio('winter');}
 const recordedEffects=new Set(['kitchen/drop','apple/bite']);
 const christmasEffect=name=>name.startsWith('christmas/');
 const jumpEffect=name=>name.startsWith('jump/');
-const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name);
+const descentEffect=name=>name.startsWith('descent/');
+const sceneEffectMuted=name=>(jumpEffect(name)&&jumpMuted)||(descentEffect(name)&&descentMuted);
+const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name);
 function playNativeEffect(name,preview){
-  if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview)||(jumpEffect(name)&&jumpMuted))return;
+  if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview)||sceneEffectMuted(name))return;
   nativeEffect??=new Audio();
   nativeEffectPreview=preview;
   nativeEffect.volume=sfxVolume;
@@ -134,7 +137,7 @@ function playNativeEffect(name,preview){
 }
 
 export function playSound(name,{preview=false}={}){
-  if((!enabled&&!preview)||sfxVolume===0||document.hidden||(jumpEffect(name)&&jumpMuted)||(!effects[name]&&!standaloneEffect(name)))return;
+  if((!enabled&&!preview)||sfxVolume===0||document.hidden||sceneEffectMuted(name)||(!effects[name]&&!standaloneEffect(name)))return;
   if(navigator.userActivation && !navigator.userActivation.hasBeenActive && !audio)return;
   unlockSound();
   const now=performance.now();
@@ -146,20 +149,21 @@ export function playSound(name,{preview=false}={}){
     return;
   }
   Promise.all([decodedAudio(standaloneEffect(name)?name:'effects'),resuming]).then(([buffer])=>{
-    if((!enabled&&!preview)||document.hidden||performance.now()-now>480||(jumpEffect(name)&&jumpMuted))return;
+    if((!enabled&&!preview)||document.hidden||performance.now()-now>480||sceneEffectMuted(name))return;
     if(audio.state!=='running'){playNativeEffect(name,preview);return;}
     const source=audio.createBufferSource();
     source.buffer=buffer;
     const previewGain=preview?audio.createGain():null;
     if(previewGain){previewGain.gain.value=.56*sfxVolume;previewGain.connect(audio.destination);}
     if(jumpEffect(name)&&!jumpGain){jumpGain=audio.createGain();jumpGain.connect(output);}
-    source.connect(previewGain||(jumpEffect(name)?jumpGain:output));
+    if(descentEffect(name)&&!descentGain){descentGain=audio.createGain();descentGain.connect(output);}
+    source.connect(previewGain||(jumpEffect(name)?jumpGain:descentEffect(name)?descentGain:output));
     source.onended=()=>{source.disconnect();previewGain?.disconnect();};
     if(standaloneEffect(name))source.start();
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480)playNativeEffect(name,preview);});
 }
-const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience']);
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind']);
 let loopTrack,loopMedia;
 let loopVersion=0;
 let loopWanted;
@@ -175,6 +179,7 @@ export function preloadKitchenSounds(){preloadEffects(['kitchen/rolling','kitche
 export function preloadChristmasSounds(){
   preloadEffects(['select','switch','light-low','light-mid','light-high','shine','celebrate','move','ambience','chime','wire','glass','gold','candy','ice','bell','silk','leaf','biscuit','cloth','paper','ornament','felt','wreath','heart','wrap','drum','metal','angel'].map(name=>'christmas/'+name));
 }
+export function preloadDescentAudio(){preloadEffects(['button','swoosh','near','heal','shield','block','expire','star','hit','low','over','wind'].map(name=>'descent/'+name));}
 export function preloadJumpAudio(){preloadEffects(['bounce','land','perfect','slide','warning','fall','weekend','button'].map(name=>'jump/'+name));}
 export function preloadAppleSounds(){preloadEffects(['apple/peel','apple/bite']);}
 export function stopLoopSound(immediate=false){
@@ -190,6 +195,17 @@ export function stopLoopSound(immediate=false){
   else gain.gain.setTargetAtTime(0,now,.018);
   source.stop(now+(immediate?0:.075));
 }
+export function setDescentWind(speed){
+  const amount=Math.max(0,Math.min(1,(speed-96)/96));
+  if(loopWanted!=='descent/wind')return;
+  if(loopTrack){
+    loopTrack.gain.gain.setTargetAtTime(.42+amount*.4,audio.currentTime,.24);
+    loopTrack.source.playbackRate.setTargetAtTime(.93+amount*.16,audio.currentTime,.25);
+  }else if(loopMedia){
+    loopMedia.volume=sfxVolume*(.42+amount*.4);
+    loopMedia.playbackRate=.93+amount*.16;
+  }
+}
 export function playLoopSound(name){
   if(!loopEffects.has(name)||!enabled||sfxVolume===0||document.hidden||!foreground)return;
   if(loopWanted===name)return;
@@ -201,7 +217,8 @@ export function playLoopSound(name){
     if(version!==loopVersion)return;
     loopMedia??=new Audio();
     loopMedia.loop=true;
-    loopMedia.volume=sfxVolume;
+    loopMedia.playbackRate=1;
+    loopMedia.volume=sfxVolume*(name==='descent/wind'?.42:1);
     const url=new URL('/assets/audio/'+name+'.wav',location.href).href;
     if(loopMedia.src!==url)loopMedia.src=url;
     Promise.resolve(loopMedia.play()).catch(()=>{
@@ -223,7 +240,7 @@ export function playLoopSound(name){
     source.connect(gain);
     gain.connect(output);
     source.onended=()=>{source.disconnect();gain.disconnect();};
-    gain.gain.setTargetAtTime(1,now,.021);
+    gain.gain.setTargetAtTime(name==='descent/wind'?.42:1,now,.021);
     source.start();
     loopTrack={source,gain};
   }).catch(fallback);
@@ -268,7 +285,7 @@ export function feedback(name,anchor,point,label){
   showEffect(name,anchor,point,label);
 }
 
-const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump']);
+const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent']);
 function preference(key){try{return localStorage.getItem('spring:'+key)!=='off';}catch{return true;}}
 let musicOn=preference('music'),hapticsOn=preference('haptics');
 let melody='opening',musicTrack,wantedTrack,version=0,foreground=true,previewTimer,quietUntil=0;
@@ -332,6 +349,7 @@ function stopMusic(options){
   notifyAudio();
 }
 function sceneMusicLevel(scene){
+  if(scene==='descent')return descentMuted ? 0 : descentDucked ? .28 : 1;
   if(scene==='jump')return jumpMuted ? 0 : jumpDucked ? .43 : 1;
   return scene==='christmas'&&christmasDucked ? .36 : 1;
 }
@@ -346,13 +364,21 @@ export function setJumpAudio(muted){
   refreshJumpAudio();
 }
 export function duckJumpMusic(value){jumpDucked=Boolean(value);refreshJumpAudio();}
+export function setDescentAudio(muted,ducked=false){
+  descentMuted=Boolean(muted);
+  descentDucked=Boolean(ducked);
+  if(descentGain)descentGain.gain.setValueAtTime(descentMuted?0:1,audio.currentTime);
+  if(descentMuted&&nativeEffect?.src.includes('/audio/descent/'))nativeEffect.pause();
+  if(musicTrack?.scene==='descent')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('descent'),audio.currentTime,.09);
+  if(mediaScene==='descent')updateMediaVolume();
+}
 export function duckChristmasMusic(value){
   christmasDucked=Boolean(value);
   if(musicTrack?.scene==='christmas')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('christmas'),audio.currentTime,.18);
   if(mediaScene==='christmas')updateMediaVolume();
 }
 function updateMediaVolume(){
-  media.muted=musicVolume===0||(mediaScene==='jump'&&jumpMuted);
+  media.muted=musicVolume===0||(mediaScene==='jump'&&jumpMuted)||(mediaScene==='descent'&&descentMuted);
   media.volume=musicVolume*sceneMusicLevel(mediaScene);
 }
 function playMediaMusic(gesture=false){

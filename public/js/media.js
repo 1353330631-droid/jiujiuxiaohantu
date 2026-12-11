@@ -1,3 +1,4 @@
+import {descentArtwork} from './descent-art.js';
 import {jumpKeepsake} from './jump-art.js';
 import {christmasPoster} from './christmas-poster.js';
 import {dumplingArt,appleArt,woodenFish,mallet} from './festival-art.js';
@@ -41,7 +42,7 @@ export function loadImage(src) {
 }
 export async function artwork(day,art={}) {
   const node=canvas();const ctx=node.getContext('2d');
-  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump')&&art.strokes)day={...day,type:'paint'};
+  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent')&&art.strokes)day={...day,type:'paint'};
   if(day.type==='wood'&&!art.wood&&art.count===30)day={...day,type:'boss'};
   if(day.type==='dumpling'){
     background(ctx,'#f9ded1');oval(ctx,240,275,198,128,'#fff1db');
@@ -52,6 +53,8 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='descent'&&art.descent===1){
+    ctx.drawImage(await descentArtwork(art.count),0,0);
   }else if(day.type==='jump'&&art.jump===1){
     background(ctx,'#d7efe5');ctx.drawImage(await jumpKeepsake(art.count),38,0,404,480);
   }else if(day.type==='christmas'&&art.version===1){

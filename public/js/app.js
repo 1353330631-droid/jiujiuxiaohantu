@@ -1,3 +1,4 @@
+import {descentGame} from './descent-game.js';
 import {jumpGame} from './jump-game.js';
 import {JUMP_TARGET} from './jump-physics.js';
 import {christmasGame} from './christmas-game.js';
@@ -430,6 +431,23 @@ async function startGame(dayIndex,replay=false){
   document.body.dataset.game=day.type;
   if(day.type==='christmas'){openChristmas(day,version);return;}
   if(day.type==='jump'){openJump(day,version);return;}
+  if(day.type==='descent'){
+    musicScene('descent');
+    const stage=make('section');main.append(stage);
+    controller=descentGame(stage,{
+      back:()=>goHome('calendar'),
+      complete:async count=>{
+        if(has(day.day))return;
+        const result=await api('checkin',{day:day.day,art:{descent:1,count}});
+        if(renderVersion!==version)return;
+        const next=await readState();
+        if(renderVersion!==version)return;
+        state=next;recordCache.delete(day.day);
+        if(result.created)litDay=day.day;
+      }
+    });
+    return;
+  }
   musicScene(special?day.type:['memory','puzzle','match','connect','spot'].includes(day.type)?'puzzle':['decorate','catch'].includes(day.type)?'festival':day.group<5?'winter':'spring');
   const article=make('section',day.type==='decorate'?'daily-panel renovation-panel':'daily-panel');
   const header=make('div','game-header');
@@ -693,7 +711,7 @@ async function showRecord(dayNumber){
   if(dayNumber===45&&expectedModal===modalVersion){
     dialogBody.querySelector('.output-actions')?.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   }
-  if((isTest||(['christmas','jump'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
+  if((isTest||(['christmas','jump','descent'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
     const actions=dialogBody.querySelector('.output-actions');
     actions?.append(button('再试玩一次',{glyph:'redo',className:'outline-button',handler:()=>{closeDialog();startGame(dayNumber,true);}}));
   }
