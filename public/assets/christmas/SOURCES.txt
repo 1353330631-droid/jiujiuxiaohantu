@@ -1,0 +1,8 @@
+Tree and all 20 ornament files were isolated from the supplied Christmas
+selection reference (image 2), with transparent edges re-masked by hand.
+Room illustration was reconstructed with a generative edit of reference 2
+to remove UI, tree and ornaments, leaving the furnished room as its own layer.
+The five playable compositions, lighting, UI and export rendering are separate
+layers and do not display whole reference screenshots as a playfield.
+ZCOOL KuaiLe title subset: SIL Open Font License 1.1. The existing
+/assets/dumpling-blessing-OFL.txt is the applicable font license.

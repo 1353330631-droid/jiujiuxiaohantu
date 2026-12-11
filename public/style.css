@@ -766,3 +766,141 @@ body[data-game=apple] .daily-panel{position:relative}
 .apple-wish-holly svg{display:block;width:100%}
 @keyframes apple-wish-in{from{opacity:0;scale:.78}68%{opacity:1;scale:1.03}to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.apple-wish,.wood-award{animation:none}}
+
+@font-face{font-family:"Christmas Display";src:url("/assets/christmas/display.woff2") format("woff2");font-display:swap}
+body[data-screen=game][data-game=christmas] .site{background:#8b4b35}
+.christmas-game{
+  isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;
+  width:100%;height:100%;color:#713722;background:#f6c4a8;
+  padding:calc(env(safe-area-inset-top) + 15px) 10px calc(env(safe-area-inset-bottom) + 8px);
+}
+.christmas-room,.christmas-ambience{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.christmas-ambience{z-index:-1;pointer-events:none;overflow:hidden}
+.christmas-fire,.christmas-candle{position:absolute;left:-9%;top:31%;width:30%;height:26%;background:radial-gradient(ellipse,#ffb95180,transparent 72%);animation:christmas-flicker 2.7s ease-in-out infinite alternate}
+.christmas-candle{left:18%;top:18%;width:13%;height:13%;animation-duration:1.7s;opacity:.65}
+.christmas-window-snow{position:absolute;left:calc(76% + var(--left)*.22);top:5%;width:3px;height:3px;background:#f4fbff;border-radius:50%;animation:christmas-snow 5.3s var(--delay) linear infinite}
+@keyframes christmas-flicker{35%{opacity:.62;scale:.95}76%{opacity:.91;scale:1.11}}
+@keyframes christmas-snow{0%{opacity:0}17%{opacity:.8}81%{opacity:.66}100%{translate:-7px 110px;opacity:0}}
+.christmas-header{position:relative;display:grid;justify-items:center;z-index:2;flex:none;padding-top:8px}
+.christmas-plaque{
+  position:relative;min-width:62%;max-width:83%;padding:10px 14px 8px;text-align:center;
+  border:3px solid #fff0d4;border-radius:24px;background:linear-gradient(#ed7455,#b9392e);
+  box-shadow:0 0 0 2px #d29350,0 6px #743d2a6e,inset 0 0 0 2px #973d32;
+}
+.christmas-plaque h1,.christmas-celebration h2{
+  font-family:"Christmas Display","Spring Sans",sans-serif;font-size:clamp(28px,8.4vw,45px);
+  color:#fff3d7;letter-spacing:.02em;line-height:1.12;margin:0;text-shadow:0 2px #86372a;font-weight:400;
+}
+.christmas-title-holly,.christmas-title-bow{position:absolute;width:46px;height:46px;top:-28px;left:calc(50% - 23px);object-fit:contain}
+.christmas-title-holly{scale:1.66 .88}
+.christmas-title-bow{width:41px;left:calc(50% - 20px);top:-30px}
+.christmas-back{position:absolute;top:13px;left:0;z-index:1}
+.christmas-subtitle,.christmas-hint{
+  margin:0 auto;flex:none;text-align:center;font-weight:800;line-height:1.25;color:#7c3a29;
+  font-size:clamp(11px,3.45vw,14px);white-space:nowrap;
+}
+.christmas-subtitle{margin-top:8px;padding:4px 11px;background:#fff0d9;border:1px solid #ebc08a;border-radius:0 0 14px 14px}
+.christmas-hint{margin-bottom:4px;padding:3px 9px;background:#fff4deed;border-radius:21px;white-space:normal}
+.christmas-music-prompt{
+  position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 88px);left:50%;translate:-50%;
+  white-space:nowrap;font-size:12px!important;padding:5px 10px!important;
+}
+.christmas-game [hidden]{display:none!important}
+.christmas-board{position:relative;align-self:center;flex:1;min-height:0;width:min(100%,420px);touch-action:none;user-select:none;-webkit-user-select:none}
+.christmas-tree{position:absolute;left:15.5%;top:19%;width:69%;height:66%;object-fit:fill;filter:drop-shadow(0 7px 3px #6f51393b);pointer-events:none}
+.christmas-ring,.christmas-placed,.christmas-lights,.christmas-magic,.christmas-halo{position:absolute;inset:0;pointer-events:none}
+.christmas-ring{z-index:3}
+.christmas-game .christmas-ornament{
+  display:grid;place-items:center;padding:0;border:0;background:none;box-shadow:none;
+  border-radius:14px;pointer-events:auto;touch-action:none;
+}
+.christmas-ornament img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.christmas-ring .christmas-ornament{position:absolute;width:12%;aspect-ratio:1;translate:-50% -50%}
+.christmas-game[data-phase="0"] .christmas-ring .christmas-ornament{animation:christmas-ring-rise .6s both;pointer-events:none}
+@keyframes christmas-ring-rise{from{opacity:0;transform:translateY(8px) scale(.87)}to{opacity:1;transform:none}}
+.christmas-placed{z-index:2}
+.christmas-piece{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:auto;touch-action:none;cursor:grab}
+.christmas-piece[data-item="1"]{filter:saturate(.74) brightness(.94)}
+.is-lit .christmas-piece[data-item="1"]{filter:none}
+.christmas-piece.selected{filter:drop-shadow(0 0 5px #ffe57d)}
+.christmas-selection{position:absolute;z-index:4;aspect-ratio:1;translate:-50% -50%;border:1.5px dashed #fff9e5;box-shadow:0 0 5px #ffdf7a;pointer-events:none}
+.christmas-game .christmas-handle{
+  position:absolute;pointer-events:auto;border:1px solid #a76c40;min-width:13px;min-height:13px;
+  width:13px;height:13px;padding:0;border-radius:50%;background:#fff3d6;box-shadow:none;translate:-50% -50%;
+}
+.christmas-handle:nth-child(2),.christmas-handle:nth-child(4){left:100%}
+.christmas-handle:nth-child(3),.christmas-handle:nth-child(4){top:100%}
+.christmas-mini{position:absolute;bottom:calc(100% + 7px);left:50%;translate:-50%;display:flex;gap:3px;pointer-events:auto;white-space:nowrap}
+.christmas-mini button{padding:3px 5px!important;font-size:11px!important}
+.christmas-ghost{position:fixed;z-index:100;translate:-50% -50%;width:63px;height:63px;pointer-events:none;filter:drop-shadow(1px 6px 4px #53291764)}
+.christmas-place-spark{position:absolute;z-index:5;width:23px;pointer-events:none}
+.christmas-lights{z-index:4}
+.christmas-lights svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#b9ac55;stroke-width:1;opacity:.75}
+.christmas-lamp{position:absolute;translate:-50% -50%;width:6px;height:8px;border-radius:52%;background:#fff7bb;box-shadow:0 0 9px 2px var(--lamp);animation:christmas-light .48s var(--delay) both,christmas-breathe 3.1s calc(1.8s + var(--delay)) infinite alternate}
+.christmas-halo{opacity:0;background:radial-gradient(ellipse at 50% 52%,#ffe18692,transparent 63%)}
+.is-lit .christmas-halo{animation:christmas-light 1.2s .65s forwards}
+.christmas-star-glow{position:absolute;translate:-50% -50%;width:94px;height:94px;border-radius:50%;background:radial-gradient(#fff1aa8a,transparent 70%);animation:christmas-light .6s 1.43s both}
+.christmas-magic{z-index:5}
+.christmas-spark{position:absolute;width:18px;height:18px;animation:christmas-gold 3.8s var(--delay) infinite both;pointer-events:none}
+.christmas-celebration{position:absolute;z-index:6;top:3%;left:0;right:0;text-align:center;animation:christmas-pop .55s 2.03s both;pointer-events:none}
+.christmas-celebration img{width:43px;height:36px;object-fit:contain;display:block;margin:auto auto -7px}
+.christmas-celebration h2{font-size:clamp(39px,13vw,64px);color:#a9332c;paint-order:stroke fill;-webkit-text-stroke:5px #fff1d4;text-shadow:0 3px #ffcd74}
+@keyframes christmas-light{from{opacity:0}to{opacity:1}}
+@keyframes christmas-breathe{from{opacity:.7}to{opacity:1}}
+@keyframes christmas-gold{0%,100%{opacity:0;translate:0 9px}35%{opacity:.8}72%{opacity:.5;translate:3px -15px}}
+@keyframes christmas-pop{from{opacity:0;scale:.6}68%{opacity:1;scale:1.04}to{opacity:1;scale:1}}
+.christmas-controls{z-index:7;flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.christmas-controls:empty{display:none}
+.christmas-game button:not(.christmas-ornament,.christmas-handle){
+  border:1px solid #e8b580;border-radius:14px;padding:6px 11px;color:#833c2a;background:#fff2dd;
+  box-shadow:0 2px 0 #ba764b68;font-weight:850;touch-action:manipulation;
+}
+.christmas-game button:active{transform:translateY(1px)}
+.christmas-game button:focus-visible{outline:3px solid #2a6c53;outline-offset:2px}
+.christmas-game button:disabled{opacity:.55}
+.christmas-game .christmas-red{
+  border:2px solid #fff4d8!important;background:linear-gradient(#e97756,#bd4633)!important;color:#fff7e2!important;
+  box-shadow:0 0 0 2px #e7b057,0 4px #9a463b!important;
+  text-shadow:0 1px #743a27;
+}
+.christmas-game :is(.christmas-start,.christmas-light){min-width:53%;font-size:clamp(17px,5.6vw,24px);min-height:43px;border-radius:26px!important}
+.christmas-switches{flex:none;z-index:7;display:flex;justify-content:center;gap:6px;margin:7px auto 0;padding:4px 6px;background:#fff3db;border-radius:19px;font-size:11px}
+.christmas-switches button{padding:3px 6px!important}
+.christmas-switches button[aria-pressed=true]{background:#e6f0d6!important;color:#285c45!important;border-color:#acce9b!important}
+.christmas-shelf{width:min(100%,420px);display:flex;align-items:center;gap:4px;background:#fff0d9;padding:4px;border-radius:16px}
+.christmas-tray{position:relative;display:flex;gap:3px;flex:1;min-width:0;overflow-x:auto;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none}
+.christmas-tray .christmas-ornament{flex:0 0 calc((100% - 12px)/5);aspect-ratio:1;touch-action:pan-x;background:#ffe9ca;border:1px solid #f3d1a3}
+.christmas-tray .christmas-ornament[aria-pressed=true],.christmas-ring .christmas-ornament[aria-pressed=true]{outline:2px solid #e5ae47;outline-offset:-2px}
+.christmas-arrow{padding:2px 5px!important;font-size:20px}
+.christmas-tools{width:100%;display:flex;justify-content:center;gap:5px}
+.christmas-tools button{padding:5px 8px!important;font-size:clamp(11px,3.5vw,15px)}
+.christmas-dots{display:flex;justify-content:center;width:100%;gap:4px;margin:-3px 0}
+.christmas-game .christmas-dots button{padding:0!important;width:15px;height:13px;display:grid;place-items:center;border:0!important;background:none!important;box-shadow:none!important}
+.christmas-dots button::after{content:"";width:6px;height:6px;border-radius:50%;background:#a56843}
+.christmas-dots button[aria-current=true]::after{background:#fff3c2;outline:1px solid #95583c}
+.christmas-confirm{color:#833c2a;background:#fff4df;border:2px solid #d3a575;border-radius:18px;padding:18px}
+.christmas-confirm button{margin-right:8px}
+.christmas-confirm::backdrop{background:#633c3c80}
+.christmas-game.no-motion *{animation:none!important}
+.christmas-game.no-motion :is(.christmas-lamp,.christmas-halo,.christmas-star-glow){opacity:1}
+.christmas-game.no-motion :is(.christmas-spark,.christmas-window-snow){display:none}
+.christmas-save-state{
+  position:absolute;z-index:8;inset:auto 8px calc(env(safe-area-inset-bottom) + 114px);
+  display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none;
+}
+.christmas-save-state button{pointer-events:auto}
+.christmas-game[data-phase="4"] .christmas-save-state{bottom:calc(env(safe-area-inset-bottom) + 105px)}
+.christmas-tree{object-fit:contain}
+.christmas-guide{
+  position:absolute;left:21%;top:46%;z-index:5;pointer-events:none;
+  font-size:25px;color:#fff9e6;text-shadow:0 2px 5px #6f4a38;animation:christmas-guide 1.9s 2 ease both;
+}
+@keyframes christmas-guide{0%,100%{opacity:0;translate:0 0}26%{opacity:.93}74%{opacity:.93;translate:64px 35px}}
+.christmas-start{position:relative}
+.christmas-start-bow{position:absolute;width:27px;height:27px;left:calc(50% - 13px);top:-17px;pointer-events:none}
+.christmas-light{display:inline-flex;justify-content:center;align-items:center;gap:6px;animation:christmas-light-button 2.5s infinite alternate}
+.christmas-light svg{width:22px;height:22px}
+@keyframes christmas-light-button{to{filter:brightness(1.12)}}
+.is-lit .christmas-piece{animation:christmas-warm-sway 1.15s 1.3s ease-in-out both}
+@keyframes christmas-warm-sway{35%{transform:rotate(2deg)}68%{transform:rotate(-1.4deg)}}
+.christmas-game[data-phase="0"] .christmas-plaque{animation:christmas-pop .52s ease-out both}

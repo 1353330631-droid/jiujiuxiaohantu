@@ -1,3 +1,4 @@
+import {christmasPoster} from './christmas-poster.js';
 import {dumplingArt,appleArt,woodenFish,mallet} from './festival-art.js';
 import {brandName,englishTitle,motto,finale,finaleLine} from './brand.js';
 import {paper,ink,colors,palette,background,rect,oval,path,text,symbol,positioned,paintBase,bossArt,decorationBase,decorPieces,spotArt,plantArt,garden,pictureThemes,matchThemes,connectThemes,catchThemes} from './art.js';
@@ -39,7 +40,7 @@ export function loadImage(src) {
 }
 export async function artwork(day,art={}) {
   const node=canvas();const ctx=node.getContext('2d');
-  if((day.type==='dumpling'||day.type==='apple')&&art.strokes)day={...day,type:'paint'};
+  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas')&&art.strokes)day={...day,type:'paint'};
   if(day.type==='wood'&&!art.wood&&art.count===30)day={...day,type:'boss'};
   if(day.type==='dumpling'){
     background(ctx,'#f9ded1');oval(ctx,240,275,198,128,'#fff1db');
@@ -50,6 +51,8 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='christmas'&&art.version===1){
+    background(ctx,'#f5dfc8');ctx.drawImage(await christmasPoster(art),105,0,270,480);
   }else if(day.type==='paint'){
     paintBase(ctx,day.index);
     const brush=canvas(),composite=canvas();
@@ -122,6 +125,7 @@ function drawQuote(ctx,value,x,y,width,size=22) {
   lines.forEach((content,index)=>text(ctx,content,x,y+index*size*1.62,{size,align:'center'}));
 }
 export async function keepsake(day,record) {
+  if(day.type==='christmas'&&record.art.version===1)return christmasPoster(record.art);
   await document.fonts.ready;
   const {node,ctx}=exportFrame(760,1000,`${brandName} · ${dateLabel(day.date)}`,day.title,motto);
   ctx.drawImage(await artwork(day,record.art),63,178,634,634);

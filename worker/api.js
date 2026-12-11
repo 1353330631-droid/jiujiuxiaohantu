@@ -1,3 +1,4 @@
+import {validChristmasArt} from '../public/js/christmas-design.js';
 import {roomItemCount} from '../public/js/scenes.js';
 import {brushWidths} from '../public/js/paint.js';
 import {calendar, dayNumber, shanghaiDate, APPLE_TARGET} from '../public/js/calendar.js';
@@ -56,6 +57,10 @@ function checkedArt(day,art) {
   if (!art || typeof art!=='object') return null;
   const count = art.count;
   if(day.type==='dumpling')return count===9?{count}:null;
+  if(day.type==='christmas'){
+    if(!validChristmasArt(art)||!art.lit||!art.pieces.length)return null;
+    return {version:1,lit:true,pieces:art.pieces.map(({id,item,x,y,scale,angle})=>({id,item,x,y,scale,angle}))};
+  }
   if(day.type==='apple')return count===APPLE_TARGET?{count}:null;
   if(day.type==='wood')return integerIn(count,1,2147483647)?{count}:null;
   if (day.type==='paint') {

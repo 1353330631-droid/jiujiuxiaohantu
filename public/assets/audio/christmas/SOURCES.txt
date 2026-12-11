@@ -1,0 +1,19 @@
+Christmas music: new synthesized 86.4-second arrangement of Silent Night
+(Franz Xaver Gruber, 1818, public-domain melody); no third-party recording.
+Arrangement uses a music-box lead, soft piano arpeggios and high bell accents.
+
+ambience.wav: “Crackling Flames (loop)”, NickTayloe, CC0 1.0.
+https://freesound.org/s/813328/
+Mixed with a very quiet excerpt of “Looping Gentle Wind Ambience on an Open Desert Plain.wav”, dhallcomposer, CC0 1.0.
+https://freesound.org/s/697217/
+Both excerpts were trimmed, EQ’d, blended, and crossfaded to loop.
+
+Ornament, editing and lighting effects are original synthesized material
+studies using filtered noise, damped partials and tonal envelopes. They are
+not live recordings of the individual ornaments.
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+bell.wav: “Small Bell Ringing.wav”, se2001, CC0 1.0.
+https://freesound.org/s/503134/
+A short recorded bell excerpt with EQ and fades.

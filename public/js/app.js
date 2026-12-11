@@ -1,3 +1,5 @@
+import {christmasGame} from './christmas-game.js';
+import {christmasPoster} from './christmas-poster.js';
 import {labelArt,preloadFestival} from './festival-assets.js';
 import {dumplingGame,woodGame,appleGame,woodAwards,awardArt} from './festival-games.js';
 import {buildTrail,trailNavArt} from './trail.js';
@@ -411,7 +413,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushWood()
 window.addEventListener('pagehide',()=>flushWood().catch(()=>{}));
 
 async function startGame(dayIndex,replay=false){
-  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(isTest&&replay)){showRecord(dayIndex);return;}
+  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(replay&&(isTest||(dayIndex===4&&state.activeDay===4)))){showRecord(dayIndex);return;}
   if(isTest&&dayIndex!==activeTestDay){
     try{
       const prior=activeTestDay;activeTestDay=dayIndex;
@@ -424,6 +426,7 @@ async function startGame(dayIndex,replay=false){
   const version=setScreen('game');
   const special={dumpling:dumplingGame,wood:woodGame,apple:appleGame}[day.type];
   document.body.dataset.game=day.type;
+  if(day.type==='christmas'){openChristmas(day,version);return;}
   musicScene(special?day.type:['memory','puzzle','match','connect','spot'].includes(day.type)?'puzzle':['decorate','catch'].includes(day.type)?'festival':day.group<5?'winter':'spring');
   const article=make('section',day.type==='decorate'?'daily-panel renovation-panel':'daily-panel');
   const header=make('div','game-header');
@@ -504,6 +507,46 @@ async function startGame(dayIndex,replay=false){
     controller={...mounted,destroy(){clearTimeout(timer);mounted.destroy();}};
   }
   moveTop();
+}
+
+function openChristmas(day,version){
+  musicScene('christmas');
+  const stage=make('section');
+  main.append(stage);
+  const status=make('p','christmas-hint');
+  status.hidden=true;status.role='status';
+  const retry=button('重试打卡',{className:'christmas-red',handler:()=>checkIn()});
+  retry.hidden=true;
+  let saving=false;
+  let saved=has(day.day);
+  async function checkIn(){
+    if(saving||saved||renderVersion!==version||!controller?.data().lit)return;
+    saving=true;retry.hidden=true;status.hidden=false;status.textContent='正在保存圣诞作品…';
+    try{
+      const result=await api('checkin',{day:day.day,art:controller.data()});
+      if(renderVersion!==version)return;
+      state=await readState();
+      if(renderVersion!==version)return;
+      saved=true;recordCache.delete(day.day);
+      if(result.created)litDay=day.day;
+      status.textContent='圣诞作品已收藏 · 今日已打卡';
+    }catch(error){
+      if(renderVersion===version){status.textContent=error.message;retry.hidden=false;}
+    }finally{saving=false;}
+  }
+  controller=christmasGame(stage,{
+    back:()=>goHome('calendar'),draftKey:(isTest?'trial:':'live:')+encodeURIComponent(state.profile.nickname),
+    ready:yes=>{
+      if(yes)checkIn();
+      else{status.hidden=true;retry.hidden=true;}
+    },
+    save:async art=>{
+      if(!art.lit)return;
+      try{await saveCanvas(await christmasPoster(art),'开心过圣诞-我的圣诞树.png');}
+      catch(error){showSimpleDialog('暂时无法保存',error.message);}
+    }
+  });
+  const stateBar=make('div','christmas-save-state');stateBar.append(status,retry);stage.append(stateBar);
 }
 
 async function finishGame(day,version,finish,replay,stayInScene=false){
@@ -629,7 +672,7 @@ async function showRecord(dayNumber){
   if(dayNumber===45&&expectedModal===modalVersion){
     dialogBody.querySelector('.output-actions')?.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   }
-  if(isTest&&expectedModal===modalVersion){
+  if((isTest||(day.type==='christmas'&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
     const actions=dialogBody.querySelector('.output-actions');
     actions?.append(button('再试玩一次',{glyph:'redo',className:'outline-button',handler:()=>{closeDialog();startGame(dayNumber,true);}}));
   }

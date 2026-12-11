@@ -39,6 +39,7 @@ function savedVolume(key){
   }catch{}
   return 1;
 }
+let christmasDucked=false;
 let sfxVolume=savedVolume('effects'),musicVolume=savedVolume('music');
 export function volumeLevel(kind){return kind==='music'?musicVolume:sfxVolume;}
 export function setVolumeLevel(kind,level){
@@ -46,7 +47,7 @@ export function setVolumeLevel(kind,level){
   level=Math.min(1,Math.max(0,level));
   if(kind==='music'){
     musicVolume=level;
-    if(musicTrack)musicTrack.gain.gain.setTargetAtTime(.44*level,audio.currentTime,.07);
+    if(musicTrack)musicTrack.gain.gain.setTargetAtTime(.44*level*christmasMusicLevel(musicTrack.scene),audio.currentTime,.07);
     if(media)updateMediaVolume();
     notifyAudio();
   }else{
@@ -94,7 +95,9 @@ const assets=new Map();
 const appleMusic='/assets/audio/apple.mp3?v=soft-bells';
 function loadAudio(key){
   if(!assets.has(key)){
-    const asset={file:fetch(key==='apple'?appleMusic:'/assets/audio/'+key+(key==='effects'||(key.startsWith('kitchen/')||key.startsWith('apple/'))?'.wav':'.mp3')).then(response=>{
+    const extension=key==='effects'||key.includes('/') ? '.wav' : '.mp3';
+    const url=key==='apple' ? appleMusic : '/assets/audio/'+key+extension;
+    const asset={file:fetch(url).then(response=>{
       if(!response.ok)throw new Error('音频加载失败');
       return response.arrayBuffer();
     })};
@@ -115,19 +118,21 @@ loadAudio('effects');
 if(!useMediaMusic){loadAudio('opening');loadAudio('winter');}
 
 const recordedEffects=new Set(['kitchen/drop','apple/bite']);
+const christmasEffect=name=>name.startsWith('christmas/');
+const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name);
 function playNativeEffect(name,preview){
   if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview))return;
   nativeEffect??=new Audio();
   nativeEffectPreview=preview;
   nativeEffect.volume=sfxVolume;
-  const url=new URL('/assets/audio/'+(recordedEffects.has(name)?name:'fx/'+name)+'.wav',location.href).href;
+  const url=new URL('/assets/audio/'+(standaloneEffect(name)?name:'fx/'+name)+'.wav',location.href).href;
   if(nativeEffect.src!==url)nativeEffect.src=url;
   else nativeEffect.currentTime=0;
   nativeEffect.play().catch(()=>{});
 }
 
 export function playSound(name,{preview=false}={}){
-  if((!enabled&&!preview)||sfxVolume===0||document.hidden||(!effects[name]&&!recordedEffects.has(name)))return;
+  if((!enabled&&!preview)||sfxVolume===0||document.hidden||(!effects[name]&&!standaloneEffect(name)))return;
   if(navigator.userActivation && !navigator.userActivation.hasBeenActive && !audio)return;
   unlockSound();
   const now=performance.now();
@@ -138,7 +143,7 @@ export function playSound(name,{preview=false}={}){
     playNativeEffect(name,preview);
     return;
   }
-  Promise.all([decodedAudio(recordedEffects.has(name)?name:'effects'),resuming]).then(([buffer])=>{
+  Promise.all([decodedAudio(standaloneEffect(name)?name:'effects'),resuming]).then(([buffer])=>{
     if((!enabled&&!preview)||document.hidden||performance.now()-now>480)return;
     if(audio.state!=='running'){playNativeEffect(name,preview);return;}
     const source=audio.createBufferSource();
@@ -147,11 +152,11 @@ export function playSound(name,{preview=false}={}){
     if(previewGain){previewGain.gain.value=.56*sfxVolume;previewGain.connect(audio.destination);}
     source.connect(previewGain||output);
     source.onended=()=>{source.disconnect();previewGain?.disconnect();};
-    if(recordedEffects.has(name))source.start();
+    if(standaloneEffect(name))source.start();
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480)playNativeEffect(name,preview);});
 }
-const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel']);
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience']);
 let loopTrack,loopMedia;
 let loopVersion=0;
 let loopWanted;
@@ -164,6 +169,9 @@ function preloadEffects(names){
   }
 }
 export function preloadKitchenSounds(){preloadEffects(['kitchen/rolling','kitchen/stir','kitchen/boil','kitchen/drop']);}
+export function preloadChristmasSounds(){
+  preloadEffects(['select','switch','light-low','light-mid','light-high','shine','celebrate','move','ambience','chime','wire','glass','gold','candy','ice','bell','silk','leaf','biscuit','cloth','paper','ornament','felt','wreath','heart','wrap','drum','metal','angel'].map(name=>'christmas/'+name));
+}
 export function preloadAppleSounds(){preloadEffects(['apple/peel','apple/bite']);}
 export function stopLoopSound(immediate=false){
   loopVersion++;
@@ -256,7 +264,7 @@ export function feedback(name,anchor,point,label){
   showEffect(name,anchor,point,label);
 }
 
-const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival']);
+const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas']);
 function preference(key){try{return localStorage.getItem('spring:'+key)!=='off';}catch{return true;}}
 let musicOn=preference('music'),hapticsOn=preference('haptics');
 let melody='opening',musicTrack,wantedTrack,version=0,foreground=true,previewTimer,quietUntil=0;
@@ -319,9 +327,15 @@ function stopMusic(options){
   if(media){mediaStarted=false;mediaPending=undefined;media.pause();}
   notifyAudio();
 }
+function christmasMusicLevel(scene){return scene==='christmas'&&christmasDucked ? .36 : 1;}
+export function duckChristmasMusic(value){
+  christmasDucked=Boolean(value);
+  if(musicTrack?.scene==='christmas')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*christmasMusicLevel('christmas'),audio.currentTime,.18);
+  if(mediaScene==='christmas')updateMediaVolume();
+}
 function updateMediaVolume(){
   media.muted=musicVolume===0;
-  media.volume=musicVolume;
+  media.volume=musicVolume*christmasMusicLevel(mediaScene);
 }
 function playMediaMusic(gesture=false){
   if((!musicOn&&!previewScene)||document.hidden||!foreground){
@@ -398,14 +412,14 @@ function enableMusic(){
     const offset=preview?0:pausedAt.get(scene)||0;
     if(!preview)pausedAt.delete(scene);
     source.start(when,offset);
-    gain.gain.setTargetAtTime(.44*musicVolume,when,.15);
+    gain.gain.setTargetAtTime(.44*musicVolume*christmasMusicLevel(scene),when,.15);
     musicTrack={scene,source,gain,start:when,offset,preview};
     notifyAudio();
   }).catch(()=>{
     if(request===version){wantedTrack=undefined;notifyAudio();}
   });
 }
-function wakeAudio(force=false){
+export function wakeAudio(force=false){
   if(!musicOn&&!enabled&&force!==true)return;
   if(force){
     requestPlaybackSession();

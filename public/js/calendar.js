@@ -85,6 +85,7 @@ const typeInfo = {
   paint:['用画笔绘画，或用填色工具点满封闭区域。',1,'绘制至少一笔'],
   dumpling:['擀皮、做馅、包好，再煮一盘饺子。',9,'煮熟并盛出九个饺子'],
   wood:['轻轻敲，慢慢放松。',1,'至少敲击一次'],
+  christmas:['自由装饰圣诞树，再亲手点亮。',1,'点亮圣诞树'],
   apple:['接满十个苹果，削皮吃完后把果核送进厨余桶。',APPLE_TARGET,'完成四个步骤'],
   boss:['点一点绷着脸的卡通小老板，放走一点烦恼。',30,'点击 30 次'],
   puzzle:['点选两块交换位置，或把一块拖到另一块上。',9,'9 块碎片归位'],
@@ -102,8 +103,8 @@ export const calendar = names.flatMap((group, groupIndex) => group.map((title, i
   const date = dateFor(day);
   const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
   const [festival,term,occasion] = observances[date] ?? ['','',''];
-  const type = ['dumpling','wood','apple'][day-1] ?? groups[groupIndex].type;
-  title = ['包饺子小厨房','敲木鱼','皆平安'][day-1] ?? title;
+  const type = ['dumpling','wood','apple','christmas'][day-1] ?? groups[groupIndex].type;
+  title = ['包饺子小厨房','敲木鱼','皆平安','开心过圣诞'][day-1] ?? title;
   const [hint,defaultTarget,condition] = typeInfo[type];
   const target = type === 'match' ? 18 + index : type === 'catch' ? 12 + Math.floor(index / 2)
     : type === 'plant' ? [1,3,1,5,3,1,4,3,1][index] : defaultTarget;
@@ -113,7 +114,7 @@ export const calendar = names.flatMap((group, groupIndex) => group.map((title, i
     folklore:date==='2027-01-30'?'扫尘、糖瓜':date==='2027-01-31'?'扫尘、灶糖':'',
     art:type==='puzzle'?`./assets/puzzle-${index+1}.webp?v=4`:type==='memory'?`./assets/memory-${index+1}-1.webp?v=4`
       :type==='decorate'?`./assets/rooms-${index+1}.webp?v=4`:type==='spot'?`./assets/spot-${index+1}.webp?v=4`:`${type}/${index+1}`,
-    hint,target,condition,quote:day===1?'冬至快乐，愿你三餐温暖，岁岁团圆。':day===3?'愿你岁岁平安，日日欢喜。':quotes[groupIndex][index],reward:index===8?groups[groupIndex].badge:'每日纪念卡'};
+    hint,target,condition,quote:day===1?'冬至快乐，愿你三餐温暖，岁岁团圆。':day===3?'愿你岁岁平安，日日欢喜。':day===4?'愿所有美好，都在这个冬日被点亮。':quotes[groupIndex][index],reward:index===8?groups[groupIndex].badge:'每日纪念卡'};
 }));
 
 export function badgesFor(records) {
