@@ -121,7 +121,7 @@ export function dumplingGame(root,{ready}){
     if(p&&index===1&&Number.isInteger(drag)&&(distance(p,{x:180,y:214})<115||distance(p,foods[drag])<44))ingredient(drag);
     if(p&&drag==='scoop'&&distance(p,{x:180,y:221})<85){fold=1;hint.textContent='捏住面皮下缘，轻轻向上对折。';feedback('fill',board);}
     if(p&&drag==='drop'&&p.x>49&&p.x<313&&p.y>113&&p.y<281){
-      inPot++;feedback('water',board);vibe();
+      inPot++;feedback('splash',board);vibe();
       if(inPot===9){heat.disabled=false;hint.textContent='九个饺子都下锅啦，点火煮熟。';}
     }
     if(p&&drag==='ladle'&&p.y>305){plated=true;playSound('ladle');unlock('盛好一盘热气腾腾的饺子！');}
@@ -241,7 +241,7 @@ export function woodGame(root,{ready,count:initial=0,progress}){
     const keepGoing=control('继续敲击',()=>{modal.hidden=true;board.focus();});
     labelArt(keepGoing,'award-continue');
     modal.replaceChildren(card,message,keepGoing);
-    modal.hidden=false;feedback('complete',modal);vibe(25);
+    modal.hidden=false;feedback('award',modal);vibe(25);
   }
   const strike=()=>{
     if(!live||!modal.hidden)return;
@@ -311,14 +311,14 @@ export function appleGame(root,{ready}){
     if(index===0){
       if(!moveAt&&t>=spawn){
         const slot=falling.length;
-        falling.push({x:54+Math.random()*252,y:-22,v:90+Math.random()*30,phase:slot+t});spawn=t+.78;
+        falling.push({x:54+Math.random()*252,y:-22,v:90+Math.random()*30,phase:slot+t});playSound('fall');spawn=t+.78;
       }
       for(const item of falling){
         const prev=item.y;item.y+=item.v*dt;item.v+=86*dt;
         const xx=item.x+Math.sin(t*2+item.phase)*5;
         if(!moveAt&&prev<317&&item.y>=317&&Math.abs(x-xx)<65&&!item.hit){
           item.hit=true;caught++;badge();feedback('catch',board);vibe();
-          if(caught===3){moveAt=t+.47;hint.textContent='三个苹果都接到啦！';}
+          if(caught===3){playSound('collect');moveAt=t+.47;hint.textContent='三个苹果都接到啦！';}
         }
         if(item.hit)continue;
         path(c,`M${xx-13} ${item.y-46}v-18M${xx+8} ${item.y-51}v-13`,null,'#eec0a7',2);
@@ -355,7 +355,7 @@ export function appleGame(root,{ready}){
       else if(!sprite(c,'bin',155,254,130,124))wasteBin(c,220,321,1.05,false);
       if(p===1&&!finish){
         finish=true;playSound('core');hint.textContent='愿你岁岁平安，日日欢喜。';root.classList.add('apple-finished');
-        feedback('complete',board);vibe(23);ready(true);
+        feedback('blessing',board);vibe(23);ready(true);
       }
       if(finish){sprite(c,'apple-blessing',24,60,312);sparkle(c,63,220,33);sparkle(c,304,213,35);}
     }

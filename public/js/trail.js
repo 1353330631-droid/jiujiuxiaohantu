@@ -1,14 +1,16 @@
 import {canvas,make} from './media.js';
 import {symbol,oval,path,rect} from './art.js';
-import {appleArt,dumplingArt,woodenFish} from './festival-art.js';
-import {playSound} from './feedback.js';
+import {appleArt,dumplingArt,woodenFish,mallet} from './festival-art.js';
+import {feedback,playSound} from './feedback.js';
 
 const route=[[188,627],[94,559],[76,487],[175,415],[273,353],[272,271],[186,212],[110,148],[170,76]];
+const winterRoute=[[217,635],[125,551],[65,455],[174,350],[282,370],[277,236],[183,170],[106,111],[168,55]];
+const winterPath='M218 685C211 670 247 657 217 635S141 588 125 551S45 507 65 455S136 390 174 350S269 418 282 370S332 257 277 236S227 205 183 170S83 155 106 111S149 79 168 55S179 17 180 0';
 const routePath='M180 685C180 660 205 644 188 627S113 599 94 559S46 517 76 487S135 440 175 415S269 396 273 353S302 300 272 271S225 241 186 212S86 177 110 148S154 107 170 76S188 32 180 0';
 const palettes=[['#bbdce7','#dceced'],['#dceced','#dee7dd'],['#dee7dd','#c5e2e5'],['#c5e2e5','#d9e8c1'],['#d9e8c1','#eed7aa'],['#eed7aa','#c6e4b8'],['#c6e4b8','#bdddb0'],['#bdddb0','#b6dda6'],['#b6dda6','#a9d29b']];
 const names=['冬日初遇','暖冬小镇','冰雪森林','冬日暖阳','新春小镇','春意渐生','春日萌芽','春日花园','春日抵达'];
 const props=[
- ['dumpling','wood','apple','pine','cup','mitten','gift','moon','sun'],
+ ['dumpling','wood','apple','pine','cup','star','gift','moon','sun'],
  ['spark','gift','house','bread','book','cup','scarf','rabbit','lamp'],
  ['cake','fox','pencil','candle','pear','mitten','smile','cookie','pine'],
  ['cloud','book','cocoa','heart','orange','cake','tulip','star','sun'],
@@ -32,14 +34,68 @@ const nature=[
 const puff='<path d="M14 57C-2 53-1 32 18 27C14 10 39 2 51 14C58-4 86-4 96 14C118 0 141 13 138 30C159 28 167 52 146 60C124 68 41 69 14 57Z"/>';
 const art=(name,color='#a9bb85',size=72)=>{
  const image=canvas(96),c=image.getContext('2d');
- if(name==='wood')woodenFish(c,48,47,.33);
+ if(name==='wood'){woodenFish(c,43,56,.33);mallet(c,63,33,.25,-.35);}
  else if(name==='dumpling')dumplingArt(c,48,53,.75);
  else if(name==='apple')appleArt(c,48,55,.56);
+ else if(name==='gear'){
+  const gear=Array.from({length:48},(_,i)=>{
+   const angle=(i/48)*2*Math.PI,r=[26,26,32,32,32,26][i%6];
+   return `${i?'L':'M'}${48+Math.cos(angle)*r} ${46+Math.sin(angle)*r}`;
+  }).join(' ');
+  path(c,gear+'Z',color,'#a8d3db',3);oval(c,48,46,12,12,'#fcfaf4','#6598a8',3);
+ }else if(name==='pine')paintPine(c,48,78,.61);
+ else if(name==='house')paintHouse(c,48,71,.6);
  else symbol(c,name==='tree'?'plant':name,48,47,size,color);
  image.setAttribute('aria-hidden','true');return image;
 };
-export function trailNavArt(index){return art(['house','gift','star'][index],['#efe1a4','#f1b996','#f6dc8d'][index],72);}
+export function trailNavArt(index){return art(['house','gift','gear'][index],['#ed9c72','#f4b05c','#75adbc'][index],72);}
+function paintPine(c,x,y,scale){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ rect(c,-6,-14,12,20,2,'#a47865');
+ const needles=c.createLinearGradient(-30,0,30,0);needles.addColorStop(0,'#3d7378');needles.addColorStop(.5,'#639792');needles.addColorStop(1,'#376f75');
+ path(c,'M0-98Q-6-90-22-69Q-25-61-17-59Q-30-43-35-39Q-40-30-28-29Q-39-17-44-10Q-46 3-24 3Q-12 4-2 0Q10 4 24 2Q46 2 41-9L28-29Q39-29 33-40L17-59Q25-62 21-69Z',needles);
+ const snow=c.createLinearGradient(0,-93,0,1);snow.addColorStop(0,'#fffdfa');snow.addColorStop(1,'#c2d9ed');
+ path(c,'M0-99Q4-99 8-90L20-73Q26-64 16-64Q9-68 2-70Q-6-64-18-65Q-27-68-19-77L-7-93Q-4-100 0-99ZM-16-56q12 4 17-2q13 7 17 1l12 15q7 11-6 10q-12-5-23-3q-14 6-26 3q-11-1-7-8ZM-25-26q7 3 14-1q12-4 25 2q8 3 15-1l10 14q5 10-9 9q-20-6-32-1q-24 5-37-1q-6-2-2-7Z',snow);
+ c.restore();
+}
+function paintHouse(c,x,y,scale){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ rect(c,19,-70,12,20,3,'#b97664');
+ path(c,'M-39-38 0-68 38-39 36 10H-39Z','#f5d39d');
+ path(c,'M15-53 38-39 36 10H16Z','#cea584');
+ rect(c,19,-19,12,31,5,'#a97b66');
+ rect(c,-23,-33,20,21,5,'#fff4b8','#d89b57',2);
+ path(c,'M-13-32v18m-9-10h18',null,'#e6ad66',2);
+ path(c,'M-43-38-4-72Q0-75 6-71l36 32q5 8-6 7L0-62-35-33q-13 4-8-5Z','#dc7d71');
+ path(c,'M-48-41-7-78Q0-81 8-76l39 35q4 7-5 6Q22-45 4-64 0-67-4-65l-34 29q-11 3-10-5Z','#fffaf3');
+ c.restore();
+}
+function winterTerrain(){
+ const node=canvas(360,685),c=node.getContext('2d');
+ const sky=c.createLinearGradient(0,0,120,685);sky.addColorStop(0,'#85bae4');sky.addColorStop(1,'#d1e7f5');
+ c.fillStyle=sky;c.fillRect(0,0,360,685);
+ path(c,'M0 241Q86 190 141 239Q193 268 249 216Q316 180 360 215V685H0Z','#79b0d850');
+ path(c,'M0 450Q91 418 169 445Q272 475 360 389V685H0Z','#f8fdff35');
+ path(c,'M0 569Q103 531 190 572Q282 601 360 546V685H0Z','#e5f1fd66');
+ for(const [x,y,k] of [[12,285,1],[345,359,.72]]){
+  c.save();c.translate(x,y);c.scale(k,k);
+  path(c,'M0 14Q1-27-4-68M-1-23l-17-16m16 29 25-21m-26-13 15-15',null,'#a27e72',4.5);
+  for(const [a,b,r] of [[-18,-43,4],[-4,-71,6],[12,-61,5],[23,-34,5],[-7,-49,4]])oval(c,a,b,r,r*1.7,'#fffdf8');
+  c.restore();
+ }
+ paintHouse(c,76,281,.78);
+ path(c,'M0 284Q59 268 120 293Q143 301 151 312Q71 339 0 325Z','#fffefa');
+ paintPine(c,320,522,.8);
+ path(c,'M360 510Q331 498 294 514Q277 518 258 535Q282 542 360 533Z','#f8fcff');
+ path(c,'M0 631Q57 606 117 645Q158 665 204 649Q241 665 287 649Q325 622 360 628V685H0Z','#fffdf7');
+ path(c,'M0 668Q54 648 93 665Q151 689 197 661Q237 682 277 666Q312 647 360 657V685H0Z','#d9eafa');
+ for(const [x,y,k] of [[110,210,21],[330,244,20],[202,478,24],[31,592,26]])symbol(c,'snow',x,y,k,'#fffefa');
+ for(let i=0;i<24;i++)oval(c,(i*79+23)%360,(i*67+21)%685,2+i%4,2+i%4,'#fffdf5d0');
+ c.lineCap='round';c.setLineDash([6,12]);path(c,winterPath,null,'#fffdf7',5);
+ node.className='trail-land';node.setAttribute('aria-hidden','true');return node;
+}
 function terrain(stage){
+ if(stage===0)return winterTerrain();
  const [top,bottom]=palettes[stage], node=canvas(360,685),c=node.getContext('2d');
  const color=c.createLinearGradient(0,0,0,685);color.addColorStop(0,bottom);color.addColorStop(1,top);
  c.fillStyle=color;c.fillRect(0,0,360,685);
@@ -54,14 +110,6 @@ function terrain(stage){
   else if(i%4===0)symbol(c,'flower',x,y,12+i%5,stage===4?'#e68f77':'#faf1b9');
   else path(c,`M${x-4} ${y}q1-7 5 0q3-8 5-1`,null,'#79a17b80',1.8);
  }
- if(stage===0){
-   oval(c,312,377,23,7,'#b1c9cb55');
-   oval(c,312,355,19,22,'#fff9ef','#abcbd0',2);oval(c,311,328,15,16,'#fff9ef','#abcbd0',2);
-   path(c,'M297 341q14 7 29-1l2 8q-17 7-31-1Z','#dc8f85');
-   path(c,'M320 348l9 13l-7 2l-5-12Z','#de8a80');
-   oval(c,305,327,2,2,'#678288');oval(c,314,327,2,2,'#678288');
-   path(c,'M309 331l12 2l-12 2Z','#e4a36c');
- }
  if(stage===1)path(c,'M80 333q-13-16 2-27q17-10-1-24',null,'#f8f3e0b0',9);
  if(stage===8){
    symbol(c,'flower',300,352,78,'#f3a595');symbol(c,'flower',66,560,53,'#ffdf8f');
@@ -73,7 +121,7 @@ function terrain(stage){
  path(c,routePath,null,'#fffaf1',5.5);
  node.className='trail-land';node.setAttribute('aria-hidden','true');return node;
 }
-export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has}){
+export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has,litDay}){
  const wrapper=make('section','trail-scroll');
  wrapper.setAttribute('aria-label','消寒地图');
  const map=make('div','trail-map');wrapper.append(map);
@@ -86,6 +134,8 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has}){
  for(let stage=8;stage>=0;stage--){
   const region=make('section','trail-region');region.setAttribute('aria-label',groups[stage].nine+' '+names[stage]);
   region.append(terrain(stage));
+  if(stage===0)region.classList.add('trail-winter');
+  const positions=stage===0?winterRoute:route;
   if(stage<3||stage===6){
    const weather=make('div',`trail-weather ${stage===6?'spring-rain':'winter-snow'}`);
    for(let i=0;i<11;i++){
@@ -101,7 +151,7 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has}){
   if(future.length){
    const clouds=make('div','trail-clouds');
    const lastFuture=days.indexOf(future[0]);
-   clouds.style.height=((route[lastFuture][1]+37)/6.85)+'%';
+   clouds.style.height=((positions[lastFuture][1]+37)/6.85)+'%';
    for(let i=0;i<12;i++){
     const puffNode=make('span','trail-puff');puffNode.style.left=([-28,11,46,77][i%4])+'%';puffNode.style.top=(Math.floor(i/4)*33+(i%2)*9-16)+'%';
     puffNode.style.animationDelay=(-i*.81)+'s';
@@ -113,10 +163,12 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has}){
    const done=has(day.day),now=day.day===state.activeDay,locked=!isTest&&!done&&day.day>state.activeDay,missed=!isTest&&!done&&day.day<state.activeDay;
    const tile=make('button',`trail-node${done?' trail-done':now?' trail-today':locked?' trail-locked':missed?' trail-missed':''}`);
    tile.type='button';tile.dataset.day=day.day;
-   const [x,y]=route[i];tile.style.left=x/3.6+'%';tile.style.top=y/6.85+'%';
+   const [x,y]=positions[i];tile.style.left=x/3.6+'%';tile.style.top=y/6.85+'%';
    const labelText=done?'已点亮':now?'今日游戏':locked?'未解锁':missed?'已错过':'可试玩';
    tile.setAttribute('aria-label',`第 ${day.day} 天，${day.title}，${labelText}`);
-   tile.append(art(props[stage][i],'#d98972'),make('small','trail-date',day.date.slice(5).replace('-','/')));
+   const tint=stage===0?['#ffcf85','#ba8057','#ec695c','#5b9291','#e77c6d','#efbf60','#e6ad74','#ffe1a1','#f2c76e'][i]:'#d98972';
+   tile.append(art(props[stage][i],tint),make('small','trail-date',day.date.slice(5).replace('-','/')));
+   if(day.day===litDay&&done)tile.classList.add('trail-fresh');
    if(done)tile.append(make('b','trail-done-mark','✓'));
    if(now&&!done)tile.append(make('b','trail-today-tag',isTest?'当前试玩':'今日游戏'));
    if(reveal&&now&&!done){
@@ -126,10 +178,16 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has}){
     tile.append(mist);
    }
    tile.onclick=()=>{
-    playSound(locked?'hint':'tap');
+    feedback(locked?'hint':'tap',tile);
     if(locked){tile.classList.remove('trail-shake');void tile.offsetWidth;tile.classList.add('trail-shake');onLocked(day,true);}
     else if(missed)onLocked(day,false);
-    else onDay(day,done);
+    else{
+     const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:155;
+     if(tile.disabled)return;
+     tile.disabled=true;
+     tile.classList.add('trail-entering');
+     setTimeout(()=>{tile.disabled=false;if(tile.isConnected)onDay(day,done);},delay);
+    }
    };
    region.append(tile);
   }
@@ -139,7 +197,15 @@ export function buildTrail({calendar,groups,state,isTest,onDay,onLocked,has}){
   const tile=wrapper.querySelector(`[data-day="${current}"]`);
   if(current===1)wrapper.scrollTop=wrapper.scrollHeight;
   else if(tile)wrapper.scrollTop+=tile.getBoundingClientRect().top-wrapper.getBoundingClientRect().top-wrapper.clientHeight*.6;
-  if(reveal&&!isTest)playSound('opening');
+  const completed=wrapper.querySelector('.trail-fresh');
+  if(completed)feedback('collect',completed);
+  if(reveal&&!isTest&&tile){
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    requestAnimationFrame(()=>wrapper.scrollBy({top:tile.getBoundingClientRect().top-wrapper.getBoundingClientRect().top-wrapper.clientHeight*.73,behavior:'smooth'}));
+   }
+   playSound('cloud');
+   setTimeout(()=>{if(tile.isConnected)feedback('unlock',tile);},350);
+  }
  });
  return wrapper;
 }

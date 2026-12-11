@@ -25,6 +25,12 @@ const moon='M47 67q8-14 8-39V16q11 4 25 0v45q0 11-13 10 M56 34h23 M54 49h24';
 const star='M0-8Q2-2 8 0Q2 2 0 8Q-2 2-8 0Q-2-2 0-8Z';
 const flower='<path d="M0 12Q-5 2 0-1Q6 2 0 12M0 12Q-10 12-11 6Q-4 3 0 12" fill="#7b9d78"/><path d="M0-1C-10-2-9-9-4-8C-7-17 2-18 3-10C11-15 15-6 7-4C12 2 5 7 0-1" fill="#ed8e80"/><circle cx="1" cy="-5" r="2.5" fill="#ffe9ad"/>';
 
+export function brandWordmark(){
+  return `<svg viewBox="0 0 215 53" role="img" aria-label="九九消寒"><g fill="none" stroke="#33777b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${['九','九','消','寒'].map((c,i)=>glyph(c,i*49,i%2?3:1)).join('')}</g><path d="M195 13l4-8m3 16 9-3m-9 11 9 1" fill="none" stroke="#76bbdb" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+export function snowMotion(){
+  return `<div class="scene-snow" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i>${i%4===0?`<svg viewBox="-9 -9 18 18"><path d="${snowflake}"/></svg>`:''}</i>`).join('')}</div>`;
+}
 export function brandMark(count=0){
   const ratio=Math.min(81,Math.max(0,count))/81;
   const id='light-brand-'+ ++sequence;
@@ -35,13 +41,14 @@ export function brandMark(count=0){
   return `<svg class="light-brand${finaleReached?' brand-complete':''}" viewBox="0 0 340 154" role="img" aria-label="${finaleReached?finale:brandName}">
   <defs><linearGradient id="${id}-warm" x1="0" x2=".93" y1="0" y2=".9"><stop stop-color="#e8a44d"/><stop offset=".52" stop-color="#df8555"/><stop offset="1" stop-color="#cc614f"/></linearGradient><clipPath id="${id}"><rect x="0" y="52" width="${165*ratio}" height="99"/></clipPath></defs>
   <g class="brand-dawn" opacity="${ratio.toFixed(3)}"><circle cx="81" cy="78" r="28" fill="#ffdf91"/><path d="M81 42v-9 M54 50l-6-7 M108 50l6-7" stroke="#e8a057" stroke-width="4" stroke-linecap="round"/></g>
-  <g transform="translate(71 13)" fill="none" stroke="#658776" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(71 13)" fill="none" stroke="#33777b" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round">
   ${['九','九','消','寒'].map((c,i)=>glyph(c,i*49,i%2?2:0)).join('')}</g>
   <g transform="translate(0 81)" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
   <g class="brand-focus" color="#fffaf1" stroke="currentColor" stroke-width="15">${emphasis}</g>
-  <g class="brand-focus" color="#669db7" stroke="currentColor">${emphasis}</g>
-  <g class="brand-ending" stroke="#a25448" stroke-width="6.4">
-  <g class="brand-incoming">${incoming}</g><g class="brand-arrived">${complete}</g></g></g>
+  <g class="brand-focus" color="#489ac5" stroke="currentColor">${emphasis}</g>
+  <path class="brand-sparks" d="M314-14l-2-9m11 12 4-10m3 16 9-3" stroke="#fff6d7" stroke-width="8"/><path class="brand-sparks" d="M314-14l-2-9m11 12 4-10m3 16 9-3" stroke="#f3b957" stroke-width="4.4"/>
+  <g class="brand-ending" stroke="#da665a" stroke-width="8" paint-order="stroke">
+  <g class="brand-incoming"><g stroke="#fff9ee" stroke-width="16">${incoming}</g>${incoming}</g><g class="brand-arrived">${complete}</g></g></g>
   <g clip-path="url(#${id})"><g class="brand-focus" transform="translate(0 81)" color="#e9a64e" stroke="url(#${id}-warm)" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${emphasis}</g></g>
   <g class="brand-snow" opacity="${(1-ratio).toFixed(3)}" fill="#fffefa"><path d="M14 114q4-7 12-4q7-6 16 0q9-4 17 3q4 7-5 6H18q-7 0-4-5M86 96q5-6 10-4q6-5 13 0q10-2 11 4q1 5-7 5H90q-5 0-4-5M130 96q5-6 10-4q6-5 13-1q8 1 7 6q0 4-8 4h-19q-5 0-3-5"/></g>
   <g opacity="${(1-ratio).toFixed(3)}" fill="none" stroke="#75a8be" stroke-width="1.6" stroke-linecap="round"><g transform="translate(44 48)"><path class="brand-flake" d="${snowflake}"/></g><g transform="translate(300 57)"><path class="brand-flake brand-flake-late" d="${snowflake}"/></g></g>
@@ -50,30 +57,41 @@ export function brandMark(count=0){
   </svg>`;
 }
 
-export function playOpening({sound}){
+export function playOpening({sound,ready}){
   try{
     if(sessionStorage.getItem('spring:opening-seen'))return;
     sessionStorage.setItem('spring:opening-seen','1');
   }catch{}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const scene=document.createElement('div');
+  const scene=document.createElement('section');
   scene.className='light-opening';
-  scene.innerHTML=`<div class="opening-land"></div><div class="opening-cloud opening-cloud-left"></div><div class="opening-cloud opening-cloud-right"></div><div class="opening-content">${brandMark()}<p>${englishTitle}</p><div class="opening-rail" aria-hidden="true"><i></i></div><button type="button">跳过开场</button></div>`;
+  scene.setAttribute('aria-label','游戏开场');
+  scene.innerHTML=`<div class="opening-land"></div>${snowMotion()}<div class="opening-content">${brandMark()}<p>${englishTitle}</p><div class="opening-rail" role="progressbar" aria-label="游戏加载进度" aria-valuenow="0"><i><svg viewBox="-15 -15 30 30"><path d="${snowflake}"/></svg></i></div><button type="button">跳过开场</button></div>`;
   document.body.append(scene);
   const site=document.querySelector('.site');
   site.inert=true;
   let leaving=false;
-  const dismiss=(withSound=false)=>{
+  function dismiss(){
     if(leaving)return;
     leaving=true;
-    clearTimeout(timer);
-    if(withSound)sound();
     scene.classList.add('opening-leaving');
-    setTimeout(()=>{scene.remove();site.inert=false;},520);
-  };
-  const timer=setTimeout(dismiss,2950);
-  scene.querySelector('button').addEventListener('click',()=>dismiss(true));
-  scene.addEventListener('pointerdown',event=>{
-    if(!event.target.closest('button'))sound();
-  },{once:true});
+    setTimeout(()=>{scene.remove();site.inert=false;},420);
+  }
+  const rail=scene.querySelector('.opening-rail');
+  const background=new Image();background.src='/assets/opening-snow.svg?v=2';
+  const resources=[ready,background.decode(),document.fonts.ready];
+  let completed=0;
+  resources.forEach(resource=>Promise.resolve(resource).catch(()=>{}).then(()=>{
+    const progress=Math.round(++completed/resources.length*100);
+    rail.style.setProperty('--opening-progress',progress+'%');
+    rail.setAttribute('aria-valuenow',String(progress));
+  }));
+  const loaded=Promise.allSettled(resources);
+  Promise.all([loaded,new Promise(resolve=>setTimeout(resolve,2100))]).then(()=>dismiss());
+  scene.querySelector('button').addEventListener('click',event=>{
+    sound();
+    event.currentTarget.disabled=true;
+    event.currentTarget.textContent='正在进入…';
+    loaded.then(()=>dismiss());
+  });
 }

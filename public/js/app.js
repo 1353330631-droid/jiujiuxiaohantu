@@ -1,8 +1,8 @@
 import {labelArt,preloadFestival} from './festival-assets.js';
 import {dumplingGame,woodGame,appleGame,woodAwards,awardArt} from './festival-games.js';
 import {buildTrail,trailNavArt} from './trail.js';
-import {brandMark,brandName,englishTitle,motto,finale,finaleLine,playOpening} from './brand.js';
-import {feedback,clearFeedback,soundEnabled,setSoundEnabled,playSound,musicScene,musicEnabled,setMusicEnabled,vibrationEnabled,setVibration,volumeLevel,setVolumeLevel} from './feedback.js';
+import {brandMark,brandName,englishTitle,motto,finale,finaleLine,playOpening,brandWordmark,snowMotion} from './brand.js';
+import {feedback,clearFeedback,soundEnabled,setSoundEnabled,playSound,musicScene,musicEnabled,setMusicEnabled,vibrationEnabled,setVibration,volumeLevel,setVolumeLevel,musicPlaying,previewMusic} from './feedback.js';
 import {calendar,groups,START,END,SPRING,dayNumber,dateLabel,badgesFor,weekdays} from './calendar.js';
 import {colors,plantArt} from './art.js';
 import {iconMarkup as icon,make,canvas,artwork,keepsake,groupAlbum,yearPoster,renovationOverview,certificate,playSequence,loadImage} from './media.js';
@@ -22,6 +22,7 @@ const tabs=[['calendar','calendar','消寒地图'],['collection','gift','我的�
 const weeks='日一二三四五六';
 let state,screen='loading',tab='calendar',activeTestDay=1,controller,renderVersion=0,saveBusy=false,enterBusy=false,lastFocus,modalVersion=0,stopSequence,refreshing=false;
 const recordCache=new Map();
+let litDay;
 
 if(isTest){
   try{const requested=Number(new URLSearchParams(location.search).get('day'));const saved=requested||Number(sessionStorage.getItem('spring:try:day'));if(Number.isInteger(saved)&&saved>=1&&saved<=81)activeTestDay=saved;}catch{}
@@ -31,7 +32,10 @@ function button(label,{glyph='',className='',handler,after=false}={}) {
   const item=make('button',className);item.type='button';
   item.append(make('span','',label));
   if(glyph){if(after)item.insertAdjacentHTML('beforeend',icon(glyph));else item.insertAdjacentHTML('afterbegin',icon(glyph));}
-  if(handler)item.addEventListener('click',handler);
+  if(handler)item.addEventListener('click',event=>{
+    if(!item.matches('.trail-music,.tab-button'))playSound('tap');
+    handler(event);
+  });
   return item;
 }
 function moveTop() {window.scrollTo({top:0,behavior:'auto'});}
@@ -63,7 +67,7 @@ async function getRecord(day) {
 function clearGame() {controller?.destroy?.();controller=undefined;}
 function setScreen(name){clearGame();clearFeedback();screen=name;const version=++renderVersion;
   document.body.dataset.screen=name;
-  if(name!=='game')musicScene(state?.activeDay>=46?'spring':'winter');
+  if(name!=='game')musicScene(name==='home'?(state?.activeDay>=46?'spring':'winter'):'opening');
   document.body.dataset.season = !state||state.activeDay<28?'winter':state.activeDay<55?'thaw':'spring';main.removeAttribute('aria-busy');drawShell();main.replaceChildren();return version;}
 
 function drawShell(){
@@ -99,24 +103,21 @@ function drawShell(){
 
 function showIntro(){
   setScreen('intro');
-  const hero=make('section','intro-grid');
+  const hero=make('section','snow-login');
   hero.innerHTML=`
-  <div class="intro-copy">
-    <div class="season-label">${icon('snow')} <span>2026 — 2027 冬春日历</span></div>
-    <h1 class="brand-heading">${brandMark()}</h1>
-    <p class="english-title">${englishTitle}</p>
-    <p class="tagline">${motto}</p>
+    ${snowMotion()}
+    <div class="snow-login-title">
+      <h1 class="brand-heading">${brandMark()}</h1>
+      <p class="english-title">${englishTitle}</p>
+      <p class="tagline">${motto}</p>
+    </div>
     <form class="journey-form">
-      <label for="nickname">你的昵称 <span>选填</span></label>
-      <input id="nickname" name="nickname" type="text" maxlength="16" autocomplete="nickname" placeholder="给自己起一个春日名字">
+      <label class="sr-only" for="nickname">昵称（选填）</label>
+      <input id="nickname" name="nickname" type="text" maxlength="16" autocomplete="nickname" placeholder="给自己起个昵称（选填）">
       <p data-status role="status" class="inline-error" hidden></p>
-      <button class="primary" type="submit">开启我的消寒之旅 ${icon('right')}</button>
-    </form>
-  </div>
-  <figure class="intro-art">
-    <img src="/assets/seasons.webp?v=4" alt="插画中的雪国小屋和冬日林地，沿一条小路过渡到嫩芽、暖阳和春花。" width="1100" height="733" fetchpriority="high">
-    <figcaption><span>${icon('snow')} 冬至</span><span class="season-dots"></span><span>${icon('plant')} 春日</span></figcaption>
-  </figure>`;
+      <button class="snow-enter" type="submit">开启消寒之旅 ${icon('right')}</button>
+      <a class="snow-trial" href="/try">先去试玩</a>
+    </form>`;
   main.append(hero);
   hero.querySelector('form').addEventListener('submit',async event=>{
     event.preventDefault();
@@ -190,20 +191,27 @@ function goHome(next=tab){
     const hud=make('header','trail-hud');
     const active=calendar[clampDay(state.activeDay)-1];
     const count=state.records.length;
-    hud.append(make('strong','','九九消寒'),make('span','trail-phase',groups[active.group].nine),make('span','trail-progress',`${count} / 81`));
-    hud.append(button(musicEnabled()?'音乐开':'音乐关',{className:'trail-music',handler:event=>{
-      setMusicEnabled(!musicEnabled());event.currentTarget.textContent=musicEnabled()?'音乐开':'音乐关';
-    }}));
-    main.append(hud);
+    const title=make('strong');title.innerHTML=brandWordmark();
+    hud.append(title,make('span','trail-phase',groups[active.group].nine),make('span','trail-progress',`${count} / 81`));
+    const music=button('',{className:'trail-music',handler:()=>{
+      setMusicEnabled(!musicEnabled()||(!musicPlaying()&&volumeLevel('music')>0));updateMapMusic();
+    }});
+    music.dataset.musicControl='';
+    music.setAttribute('aria-label','背景音乐');
+    hud.append(music);
+    main.append(hud);updateMapMusic();
     if(isTest)main.append(tryControls());
     if(!isTest&&state.activeDay<=0)main.append(make('p','trail-notice','12 月 22 日冬至，第一站开启'));
-    if(!isTest&&state.activeDay>=1&&state.activeDay<=81&&!has(state.activeDay))main.append(make('p','trail-notice','今天的春日旅程已开启'));
+    if(!isTest&&state.activeDay>=1&&state.activeDay<=81&&count!==81){
+      main.append(make('p','trail-notice',`${dateLabel(active.date)} · ${active.festival||active.term||active.title} · ${has(active.day)?'今日已打卡':'今日已开启'}`));
+    }
     if(count===81)main.append(make('p','trail-notice','九九消寒，光明已抵达。'));
-    main.append(buildTrail({calendar,groups,state,isTest,has,onDay(day,done){
+    main.append(buildTrail({calendar,groups,state,isTest,has,litDay,onDay(day,done){
       if(done&&!(day.type==='wood'&&(isTest||day.day===state.activeDay)))showRecord(day.day);
       else startGame(day.day);
     },onLocked(day,locked){showSimpleDialog(day.title,locked?`${dateLabel(day.date)}开启，届时再来探索吧。`:'这一天已经过去，后面的旅程仍会照常开启。');}}));
     main.append(navigation());
+    litDay=undefined;
     return;
   }
   main.append(dashboard());
@@ -213,6 +221,14 @@ function goHome(next=tab){
   main.append(navigation());
   moveTop();
 }
+function updateMapMusic(){
+  const music=main.querySelector('.trail-music');
+  if(!music)return;
+  const playing=musicPlaying();
+  music.querySelector('span').textContent=playing?'音乐开':musicEnabled()&&volumeLevel('music')>0?'轻触开启音乐':'音乐关';
+  music.setAttribute('aria-pressed',String(playing));
+}
+document.addEventListener('spring-audiochange',updateMapMusic);
 function clampDay(day){return Math.min(81,Math.max(1,day));}
 function settingsPanel(inGame=false){
   const section=make('section','calendar-panel settings-panel');
@@ -228,6 +244,10 @@ function settingsPanel(inGame=false){
     volume.addEventListener('input',()=>setVolumeLevel(kind,Number(volume.value)/100));
     row.append(make('strong','',label),volume);section.append(row);
   }
+  const previews=make('div','sound-previews');
+  previews.append(button('试听音乐',{className:'outline-button',handler:()=>previewMusic(state?.activeDay>=46?'spring':'winter')}),
+    button('试听音效',{className:'outline-button',handler:()=>playSound('collect',{preview:true})}));
+  section.append(previews);
   if(inGame)return section;
   section.append(button('查看我的进度',{className:'primary',handler:()=>goHome('progress')}),
     button('分享游戏',{className:'outline-button',handler:showShare}));
@@ -261,7 +281,7 @@ function dashboard(){
 function navigation(){
   const nav=make('nav','tabs');nav.setAttribute('aria-label','游戏主导航');
   for(const [index,[key,,label]] of tabs.entries()){
-    const control=button(label,{className:'tab-button',handler:()=>{playSound('tap');goHome(key);}});
+    const control=button(label,{className:'tab-button',handler:()=>{playSound('navigate');goHome(key);}});
     control.prepend(trailNavArt(index));
     if(key===tab)control.setAttribute('aria-current','page');nav.append(control);
   }
@@ -404,7 +424,7 @@ async function startGame(dayIndex,replay=false){
   const version=setScreen('game');
   const special={dumpling:dumplingGame,wood:woodGame,apple:appleGame}[day.type];
   document.body.dataset.game=day.type;
-  musicScene(special?day.type:day.group<5?'winter':'spring');
+  musicScene(special?day.type:['memory','puzzle','match','connect','spot'].includes(day.type)?'puzzle':['decorate','catch'].includes(day.type)?'festival':day.group<5?'winter':'spring');
   const article=make('section',day.type==='decorate'?'daily-panel renovation-panel':'daily-panel');
   const header=make('div','game-header');
   const back=button('回消寒日历',{glyph:'left',className:'quiet-button',handler:()=>{if(day.type==='wood')flushWood().catch(()=>{});goHome('calendar');}});
@@ -505,10 +525,12 @@ async function finishGame(day,version,finish,replay,stayInScene=false){
     recordCache.delete(day.day);
     const record=await getRecord(day.day);
     if(renderVersion!==version)return;
+    if(outcome.created)litDay=day.day;
     const completedGroup=badgesFor(state.records)[day.group].earned;
     const newlyEarned=completedGroup&&!badgesFor(old)[day.group].earned;
     if(stayInScene)showSavedApple(day,record);
     else showSuccess(day,record,newlyEarned);
+    if(newlyEarned)playSound('celebrate');
     if(outcome.created&&(day.day===9||newlyEarned||day.day===81))animateReward(day,newlyEarned);
   }catch(error){
     if(renderVersion===version){setStatus(error.message);finish.disabled=false;if(stayInScene)finish.hidden=false;}
@@ -703,8 +725,8 @@ async function syncDate(){
     }
   }catch{}finally{refreshing=false;}
 }
-playOpening({sound:()=>playSound('opening')});
-initialize();
+const ready=initialize();
+playOpening({sound:()=>playSound('opening'),ready});
 if(!isTest){
   setInterval(syncDate,30000);
   document.addEventListener('visibilitychange',syncDate);
