@@ -687,3 +687,5 @@ body[data-screen=home] .tab-button:active{scale:.92}
 @media(prefers-reduced-motion:reduce){.trail-today canvas,.trail-fresh,.trail-region:has(.trail-fresh) .trail-land{animation:none}}
 
 @media(prefers-reduced-motion:reduce){.trail-reveal canvas{animation:none}.trail-mist{display:none}}
+.trail-hud strong{min-width:0;flex:1}
+.trail-hud strong svg{width:min(100%,135px);height:auto}

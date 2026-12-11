@@ -26,7 +26,15 @@ const star='M0-8Q2-2 8 0Q2 2 0 8Q-2 2-8 0Q-2-2 0-8Z';
 const flower='<path d="M0 12Q-5 2 0-1Q6 2 0 12M0 12Q-10 12-11 6Q-4 3 0 12" fill="#7b9d78"/><path d="M0-1C-10-2-9-9-4-8C-7-17 2-18 3-10C11-15 15-6 7-4C12 2 5 7 0-1" fill="#ed8e80"/><circle cx="1" cy="-5" r="2.5" fill="#ffe9ad"/>';
 
 export function brandWordmark(){
-  return `<svg viewBox="0 0 215 53" role="img" aria-label="九九消寒"><g fill="none" stroke="#33777b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${['九','九','消','寒'].map((c,i)=>glyph(c,i*49,i%2?3:1)).join('')}</g><path d="M195 13l4-8m3 16 9-3m-9 11 9 1" fill="none" stroke="#76bbdb" stroke-width="4" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 249 98" role="img" aria-label="${brandName}">
+  <g transform="translate(21 0)" fill="none" stroke="#33777b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${['九','九','消','寒'].map((c,i)=>glyph(c,i*49,i%2?3:1)).join('')}</g>
+  <g fill="none" stroke-width="6.7" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#4598bf">
+      <path transform="translate(0 50)" d="M25 4v17M11 9l6 7m21-7-6 7M6 24h39M19 25q-2 12-12 18M30 25v12q0 6 7 6h6l4-6"/>
+      <path transform="translate(49 50)" d="M6 8h15v28H6zM6 22h15M25 44q6-8 6-22V7h14v32q0 5-6 5M32 19h12m-12 10h12"/>
+    </g>
+    <g stroke="#bc5548">${['加','载','中'].map((c,i)=>glyph(c,98+i*49,50)).join('')}</g>
+  </g></svg>`;
 }
 export function snowMotion(){
   return `<div class="scene-snow" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i>${i%4===0?`<svg viewBox="-9 -9 18 18"><path d="${snowflake}"/></svg>`:''}</i>`).join('')}</div>`;

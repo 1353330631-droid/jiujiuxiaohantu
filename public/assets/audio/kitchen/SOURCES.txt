@@ -1,0 +1,17 @@
+Recorded kitchen effects, all released under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+rolling.wav — “Teig ausrollen.wav”, gruenebanane.
+https://freesound.org/s/241813/
+Real audio of dough rolled with a wooden rolling pin.
+
+stir.wav — “Stirring Water Free”, AardsReal.
+https://freesound.org/s/842166/
+Recorded water stirring used for the wet filling.
+
+boil.wav — “37 - 17 Boiling water.wav”, 14FPanska_Nemec_Petr.
+https://freesound.org/s/420228/
+Recorded boiling water.
+
+Edited from the Freesound previews using excerpting, mono conversion,
+band-pass filtering, level adjustment, and a short seam crossfade.

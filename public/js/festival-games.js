@@ -1,7 +1,7 @@
 import {festivalURL,labelArt,sprite} from './festival-assets.js';
 import {canvas,make} from './media.js';
 import {oval,path,rect,symbol,text} from './art.js';
-import {feedback,playSound,vibe} from './feedback.js';
+import {feedback,playSound,vibe,preloadKitchenSounds,playKitchenSound,stopKitchenSound} from './feedback.js';
 import {appleArt,basket,bowl,dumplingArt,kitchenBoard,mallet,peeler,pot,rollingPin,snowGarden,wasteBin,woodenFish} from './festival-art.js';
 
 export const woodAwards=['初窥门径','渐入佳境','心无杂念','敲击大师','功德圆满'];
@@ -53,6 +53,55 @@ function frames(draw){
 }
 const sparkle=(c,x,y,sz)=>symbol(c,'star',x,y,sz,'#ffcf65');
 
+function kitchenIngredient(c,i,x,y){
+  c.save();c.translate(x,y);
+  if(i===0){
+    sprite(c,'meat',-40,-36,80,70);
+  }else if(i===1){
+    c.rotate(-.28);
+    oval(c,3,24,32,5,'#9d635d26');
+    for(let stem=-1;stem<=1;stem++){
+      c.save();c.rotate(stem*.21);c.translate(stem*8,stem*3);
+      path(c,'M-5 21Q-3-2-6-28Q-7-33-3-33Q5-31 6-2L7 22Q2 28-5 21Z','#6a984a','#487637',2);
+      path(c,'M-4 10Q1 13 7 9L7 22Q2 29-5 21Z','#fff0d3','#b6b87a',1.4);
+      path(c,'M0 4Q2-13-2-27',null,'#a7c672',1.7);
+      path(c,'M-2 23l-2 4m6-3v5m3-6 2 4',null,'#dbb78d',1);
+      c.restore();
+    }
+  }else if(i===2){
+    for(const [dx,dy,k] of [[-15,1,.91],[13,8,.73]]){
+      c.save();c.translate(dx,dy);c.scale(k,k);
+      oval(c,1,23,20,5,'#9d635d26');
+      path(c,'M-6-6Q-9 10-9 19Q-4 26 8 22Q12 20 9 14L7-7Z','#ffedce','#b5815c',2);
+      path(c,'M-24 3Q-22-21 0-23Q20-23 23-4Q26 7 13 8Q-2 15-21 10Q-27 8-24 3Z','#b9805d','#8e5d45',2.5);
+      path(c,'M-23 3Q0 0 21-5Q25 4 17 8Q0 16-21 10Q-27 8-23 3Z','#f7d8aa','#a97152',1.5);
+      oval(c,-9,-12,6,3,'#dda17b');
+      c.restore();
+    }
+  }else{
+    oval(c,0,29,23,5,'#9d635d26');
+    rect(c,-17,-15,34,43,9,'#ffefcf','#b17c55',2);
+    path(c,'M-14 10Q0 2 14 10V19Q14 24 9 24H-9Q-14 24-14 19Z','#c68456');
+    rect(c,-20,-26,40,15,5,'#d99572','#a86752',2);
+    path(c,'M-14-21v6m7-6v6m7-6v6m7-6v6m7-6v6',null,'#f5c2a4',1.5);
+    rect(c,-13,-4,26,16,4,'#f8e1a8');
+    text(c,'调味',0,7,{size:10,align:'center',color:'#845141'});
+  }
+  c.restore();
+}
+function dumplingSteam(c,t){
+  for(let i=0;i<6;i++){
+    const phase=motionDisabled()?.25+(i%3)*.18:(t*.51+i*.37)%1;
+    const x=89+i*36+Math.sin(phase*4+i*1.3)*14;
+    const y=205-phase*98+(i%2)*18;
+    c.save();
+    c.globalAlpha=Math.sin(phase*Math.PI)*.62;
+    path(c,`M${x-3} ${y+19}q-15-13-3-29q10-12 3-19q19 9 8 25q-6 10 0 18q3 10-8 5Z`,'#efe4d9');
+    path(c,`M${x-5} ${y+18}q-14-14-1-29q9-11 2-19q17 8 8 24q-8 10-1 20q3 9-8 4Z`,'#fffdf6');
+    c.restore();
+  }
+}
+
 export function dumplingGame(root,{ready}){
   const names=['擀面皮','做馅','包饺子','煮饺子'];
   const instructions=['轻轻点击案板，召唤一个小面团！','点选或拖入四种食材，再绕着碗搅拌。','把馅放到面皮中央。','把九个饺子拖进锅里。'];
@@ -64,8 +113,19 @@ export function dumplingGame(root,{ready}){
     stageArt.src=festivalURL('kitchen-step-'+index);trackArt.src=festivalURL('kitchen-track-'+index);
   };
   const background=canvas(360,420);kitchenBoard(background.getContext('2d'));
-  let index=0,complete=false,done=false,spawn=0,distanceRolled=0,ingredients=new Set(),stir=0,spin=0,fold=0,pleats=new Set(),pieces=0,inPot=0,fire=0,plated=false,drag=null,last=null,point=null,lastBoil=0;
-  const foods=[{x:51,y:104,name:'饺子馅',color:'#e58977'},{x:303,y:92,name:'葱花',color:'#88aa55'},{x:56,y:349,name:'香菇',color:'#b97c51'},{x:306,y:345,name:'调味料',color:'#f5c37f'}];
+  preloadKitchenSounds();
+  let index=0,complete=false,done=false,spawn=0,distanceRolled=0,ingredients=new Set(),stir=0,spin=0,fold=0,pleats=new Set(),pieces=0,inPot=0,fire=0,plated=false,drag=null,last=null,point=null,movementTimer,boiled=false;
+  const foods=[{x:51,y:103,name:'饺子馅'},{x:307,y:98,name:'香葱'},{x:57,y:349,name:'香菇'},{x:306,y:345,name:'调味料'}];
+  const foodHit=(p,f)=>Math.abs(p.x-f.x)<45&&p.y>f.y-37&&p.y<f.y+44;
+  const stopMovement=()=>{
+    clearTimeout(movementTimer);
+    stopKitchenSound();
+  };
+  const moving=name=>{
+    playKitchenSound(name);
+    clearTimeout(movementTimer);
+    movementTimer=setTimeout(stopMovement,160);
+  };
   const next=control('下一步',()=>{
     if(!done||complete)return;
     if(index===3){complete=true;next.hidden=true;hint.textContent='冬至快乐，愿你三餐温暖，岁岁团圆。';ready(true);feedback('complete',board);return;}
@@ -73,7 +133,7 @@ export function dumplingGame(root,{ready}){
     if(index===3){next.textContent='完成';labelArt(next,'kitchen-done');bottom.prepend(heat);}
     feedback('tap',board);
   });
-  const heat=control('点火',()=>{if(inPot===9&&!fire){fire=performance.now()/1000;heat.disabled=true;hint.textContent='咕嘟咕嘟，等饺子浮起来。';feedback('water',board);}},'festival-secondary');
+  const heat=control('点火',()=>{if(inPot===9&&!fire){fire=performance.now()/1000;heat.disabled=true;hint.textContent='咕嘟咕嘟，等饺子浮起来。';playKitchenSound('boil');}},'festival-secondary');
   heat.disabled=true;next.disabled=true;labelArt(next,'kitchen-next');
   const hearts=make('img','kitchen-hearts');hearts.alt='';hearts.src=festivalURL('kitchen-hearts');bottom.append(hearts,next);
   const unlock=msg=>{if(done)return;done=true;next.disabled=false;hint.textContent=msg;feedback('complete',board);vibe(19);};
@@ -93,7 +153,7 @@ export function dumplingGame(root,{ready}){
       if(!spawn&&p.x>25&&p.x<334&&p.y>82&&p.y<370){spawn=performance.now()/1000;hint.textContent='握住擀面杖，在面团上上下滚动。';feedback('dough',board);}
       else if(spawn&&p.y>104&&p.y<379){drag='roll';playSound('tap');}
     }else if(index===1){
-      const i=foods.findIndex(q=>distance(p,q)<49);
+      const i=foods.findIndex(q=>foodHit(p,q));
       if(i>=0&&!ingredients.has(i))drag=i;
       else if(ingredients.size===4)drag='stir';
     }else if(index===2){
@@ -106,25 +166,28 @@ export function dumplingGame(root,{ready}){
   },p=>{
     point=p;if(!last)return;
     if(index===0&&drag==='roll'&&p.x>65&&p.x<295&&p.y>125&&p.y<325){
-      distanceRolled+=Math.abs(p.y-last.y);playSound('rolling');
-      if(distanceRolled>=430)unlock('圆圆的饺子皮做好啦！');
+      const delta=Math.abs(p.y-last.y);
+      distanceRolled+=delta;if(delta>.5&&!done)moving('rolling');
+      if(distanceRolled>=430&&!done){stopMovement();unlock('圆圆的饺子皮做好啦！');}
     }else if(index===1&&drag==='stir'&&distance(p,{x:180,y:221})<111){
       const a=Math.atan2(p.y-221,p.x-180),b=Math.atan2(last.y-221,last.x-180);
-      if(distance(p,{x:180,y:221})>20){const delta=Math.atan2(Math.sin(a-b),Math.cos(a-b));spin+=delta;stir+=Math.abs(delta);playSound('stir');}
-      if(stir>=11)unlock('香喷喷的馅料准备好啦！');
+      if(distance(p,{x:180,y:221})>20){const delta=Math.atan2(Math.sin(a-b),Math.cos(a-b));spin+=delta;stir+=Math.abs(delta);if(Math.abs(delta)>.012&&!done)moving('stir');}
+      if(stir>=11&&!done){stopMovement();unlock('香喷喷的馅料准备好啦！');}
     }else if(index===2&&drag==='fold'&&last.y-p.y>0){
       fold=Math.min(1.98,fold+(last.y-p.y)/110);
       if(fold>=1.97){fold=2;drag=null;hint.textContent='沿着半圆边缘，从左到右捏出六道褶。';feedback('tile',board);}
     }else if(index===2&&!drag&&fold===2&&p.y<250)pleat(p);
+    else if(drag==='roll'||drag==='stir')stopMovement();
     last=p;
   },p=>{
-    if(p&&index===1&&Number.isInteger(drag)&&(distance(p,{x:180,y:214})<115||distance(p,foods[drag])<44))ingredient(drag);
+    if(drag==='roll'||drag==='stir')stopMovement();
+    if(p&&index===1&&Number.isInteger(drag)&&(distance(p,{x:180,y:214})<115||foodHit(p,foods[drag])))ingredient(drag);
     if(p&&drag==='scoop'&&distance(p,{x:180,y:221})<85){fold=1;hint.textContent='捏住面皮下缘，轻轻向上对折。';feedback('fill',board);}
     if(p&&drag==='drop'&&p.x>49&&p.x<313&&p.y>113&&p.y<281){
       inPot++;feedback('splash',board);vibe();
       if(inPot===9){heat.disabled=false;hint.textContent='九个饺子都下锅啦，点火煮熟。';}
     }
-    if(p&&drag==='ladle'&&p.y>305){plated=true;playSound('ladle');unlock('盛好一盘热气腾腾的饺子！');}
+    if(p&&drag==='ladle'&&p.y>305){plated=true;stopKitchenSound(true);playSound('ladle');unlock('盛好一盘热气腾腾的饺子！');}
     drag=last=point=null;
   });
   const draw=(t)=>{
@@ -153,18 +216,16 @@ export function dumplingGame(root,{ready}){
     }else if(index===1){
       bowl(c,180,214,1.13,ingredients.size,spin);sprite(c,'bowl-front',70,260,218,64);
       for(const [i,f] of foods.entries()){
-        if(ingredients.has(i))continue;
-        const p=drag===i&&point?point:f;
-        const ingredientArt=['meat','scallion','mushrooms','seasoning'][i];
-        const weights=[91,82,72,52];
-        sprite(c,ingredientArt,p.x-weights[i]/2,p.y-32,weights[i]);
-        text(c,f.name,p.x,p.y+37,{size:12,align:'center',color:'#805039'});
+        if(ingredients.has(i)||drag===i)continue;
+        kitchenIngredient(c,i,f.x,f.y);
+        text(c,f.name,f.x,f.y+39,{size:12,align:'center',color:'#805039'});
       }
       const stick=drag==='stir'&&point?point:{x:222,y:211};
       const angle=drag==='stir'&&point?clamp((point.x-180)/140,-.42,.42):0;
       c.save();c.translate(stick.x,stick.y);c.rotate(angle);
       for(let i=0;i<2;i++)path(c,`M${i*10} 0l52-92`,null,i?'#c78553':'#eba873',9);
       c.restore();
+      if(Number.isInteger(drag)&&point)kitchenIngredient(c,drag,point.x,point.y);
       if(ingredients.size===4&&!done)arrow(c,144,173,1);
     }else if(index===2){
       bowl(c,283,88,.45,4);
@@ -184,11 +245,15 @@ export function dumplingGame(root,{ready}){
       if(plated||complete){
         oval(c,180,225,143,80,'#e4a26a');oval(c,180,216,141,79,'#fff4df','#dbc7a6',3);
         for(let i=0;i<9;i++)sprite(c,'dumpling',65+i%3*77,146+Math.floor(i/3)*43,77);
-        for(let i=0;i<3;i++)path(c,`M${134+i*48} 145q-15-18 2-31q15-18 0-33`,null,'#fffcf4',7);
+        dumplingSteam(c,t);
         sparkle(c,309,135,34);sparkle(c,50,182,24);
       }else{
         pot(c,180,194,1.14,inPot,Boolean(fire),t);sprite(c,'pot-front',64,203,232,78);
-        if(fire&&t-lastBoil>1.4){lastBoil=t;playSound('boil');}
+        if(fire&&t-fire<2.1)playKitchenSound('boil');
+        if(fire&&t-fire>=2.1){
+          if(!boiled){boiled=true;stopKitchenSound(true);}
+          dumplingSteam(c,t);
+        }
         oval(c,181,356,116,39,'#fff2da','#d5a67b',2);
         for(let i=0;i<9-inPot;i++)dumplingArt(c,105+i%3*76,333+Math.floor(i/3)*19,.44,false);
         if(drag==='drop'&&point)dumplingArt(c,point.x,point.y,.55);
@@ -201,7 +266,9 @@ export function dumplingGame(root,{ready}){
       }
     }
   };
-  decorateStep(0);return {destroy:frames(draw),data:()=>({count:complete?9:0})};
+  decorateStep(0);
+  const stopFrames=frames(draw);
+  return {destroy(){stopFrames();clearTimeout(movementTimer);stopKitchenSound(true);},data:()=>({count:complete?9:0})};
 }
 function arrow(c,x,y,d){
   c.save();c.translate(x,y);c.rotate(d*Math.PI/2);
