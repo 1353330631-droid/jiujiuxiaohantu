@@ -1,0 +1,5 @@
+Original synthesized audio. No samples or external recordings.
+balloon.mp3 — 32-bar, 110 BPM melody with soft pluck, bell and gentle percussion (about 70 seconds).
+inflate.wav — approximately 5.16 seconds of filtered air noise with graduated brightness and a soft rubber tension overtone.
+pop.wav — layered air transient and body resonance with a little counting chime.
+button.wav, touch.wav, arrive.wav, release.wav and win.wav — independent original short effects.

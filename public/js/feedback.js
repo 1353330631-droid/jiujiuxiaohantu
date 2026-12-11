@@ -42,6 +42,7 @@ function savedVolume(key){
 let christmasDucked=false;
 let jumpMuted=false,jumpDucked=false,jumpGain;
 let descentMuted=false,descentDucked=false,descentGain;
+let balloonMuted=false,balloonDucked=false,balloonGain;
 let sfxVolume=savedVolume('effects'),musicVolume=savedVolume('music');
 export function volumeLevel(kind){return kind==='music'?musicVolume:sfxVolume;}
 export function setVolumeLevel(kind,level){
@@ -123,8 +124,9 @@ const recordedEffects=new Set(['kitchen/drop','apple/bite']);
 const christmasEffect=name=>name.startsWith('christmas/');
 const jumpEffect=name=>name.startsWith('jump/');
 const descentEffect=name=>name.startsWith('descent/');
-const sceneEffectMuted=name=>(jumpEffect(name)&&jumpMuted)||(descentEffect(name)&&descentMuted);
-const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name);
+const balloonEffect=name=>name.startsWith('balloon/');
+const sceneEffectMuted=name=>(jumpEffect(name)&&jumpMuted)||(descentEffect(name)&&descentMuted)||(balloonEffect(name)&&balloonMuted);
+const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name)||balloonEffect(name);
 function playNativeEffect(name,preview){
   if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview)||sceneEffectMuted(name))return;
   nativeEffect??=new Audio();
@@ -157,13 +159,14 @@ export function playSound(name,{preview=false}={}){
     if(previewGain){previewGain.gain.value=.56*sfxVolume;previewGain.connect(audio.destination);}
     if(jumpEffect(name)&&!jumpGain){jumpGain=audio.createGain();jumpGain.connect(output);}
     if(descentEffect(name)&&!descentGain){descentGain=audio.createGain();descentGain.connect(output);}
-    source.connect(previewGain||(jumpEffect(name)?jumpGain:descentEffect(name)?descentGain:output));
+    if(balloonEffect(name)&&!balloonGain){balloonGain=audio.createGain();balloonGain.connect(output);}
+    source.connect(previewGain||(jumpEffect(name)?jumpGain:descentEffect(name)?descentGain:balloonEffect(name)?balloonGain:output));
     source.onended=()=>{source.disconnect();previewGain?.disconnect();};
     if(standaloneEffect(name))source.start();
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480)playNativeEffect(name,preview);});
 }
-const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind']);
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate']);
 let loopTrack,loopMedia;
 let loopVersion=0;
 let loopWanted;
@@ -179,6 +182,7 @@ export function preloadKitchenSounds(){preloadEffects(['kitchen/rolling','kitche
 export function preloadChristmasSounds(){
   preloadEffects(['select','switch','light-low','light-mid','light-high','shine','celebrate','move','ambience','chime','wire','glass','gold','candy','ice','bell','silk','leaf','biscuit','cloth','paper','ornament','felt','wreath','heart','wrap','drum','metal','angel'].map(name=>'christmas/'+name));
 }
+export function preloadBalloonAudio(){preloadEffects(['button','touch','arrive','release','inflate','pop','win'].map(name=>'balloon/'+name));}
 export function preloadDescentAudio(){preloadEffects(['button','swoosh','near','heal','shield','block','expire','star','hit','low','over','wind'].map(name=>'descent/'+name));}
 export function preloadJumpAudio(){preloadEffects(['bounce','land','perfect','slide','warning','fall','weekend','button'].map(name=>'jump/'+name));}
 export function preloadAppleSounds(){preloadEffects(['apple/peel','apple/bite']);}
@@ -206,8 +210,8 @@ export function setDescentWind(speed){
     loopMedia.playbackRate=.93+amount*.16;
   }
 }
-export function playLoopSound(name){
-  if(!loopEffects.has(name)||!enabled||sfxVolume===0||document.hidden||!foreground)return;
+export function playLoopSound(name,{offset=0}={}){
+  if(!loopEffects.has(name)||sceneEffectMuted(name)||!enabled||sfxVolume===0||document.hidden||!foreground)return;
   if(loopWanted===name)return;
   if(performance.now()<loopRetryAt)return;
   stopLoopSound();
@@ -216,11 +220,16 @@ export function playLoopSound(name){
   const fallback=()=>{
     if(version!==loopVersion)return;
     loopMedia??=new Audio();
-    loopMedia.loop=true;
+    loopMedia.loop=name!=='balloon/inflate';
     loopMedia.playbackRate=1;
     loopMedia.volume=sfxVolume*(name==='descent/wind'?.42:1);
     const url=new URL('/assets/audio/'+name+'.wav',location.href).href;
     if(loopMedia.src!==url)loopMedia.src=url;
+    if(name==='balloon/inflate'){
+      const seek=()=>{if(version===loopVersion&&loopMedia.src===url)loopMedia.currentTime=Math.min(offset,5);};
+      if(loopMedia.readyState>0)seek();
+      else loopMedia.addEventListener('loadedmetadata',seek,{once:true});
+    }
     Promise.resolve(loopMedia.play()).catch(()=>{
       if(version!==loopVersion)return;
       loopWanted=undefined;
@@ -235,13 +244,13 @@ export function playLoopSound(name){
     const gain=audio.createGain();
     const now=audio.currentTime;
     source.buffer=buffer;
-    source.loop=true;
+    source.loop=name!=='balloon/inflate';
     gain.gain.value=0;
     source.connect(gain);
     gain.connect(output);
     source.onended=()=>{source.disconnect();gain.disconnect();};
     gain.gain.setTargetAtTime(name==='descent/wind'?.42:1,now,.021);
-    source.start();
+    source.start(0,Math.min(offset,Math.max(0,buffer.duration-.04)));
     loopTrack={source,gain};
   }).catch(fallback);
 }
@@ -285,7 +294,7 @@ export function feedback(name,anchor,point,label){
   showEffect(name,anchor,point,label);
 }
 
-const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent']);
+const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent','balloon']);
 function preference(key){try{return localStorage.getItem('spring:'+key)!=='off';}catch{return true;}}
 let musicOn=preference('music'),hapticsOn=preference('haptics');
 let melody='opening',musicTrack,wantedTrack,version=0,foreground=true,previewTimer,quietUntil=0;
@@ -349,6 +358,7 @@ function stopMusic(options){
   notifyAudio();
 }
 function sceneMusicLevel(scene){
+  if(scene==='balloon')return balloonMuted ? 0 : balloonDucked ? .30 : 1;
   if(scene==='descent')return descentMuted ? 0 : descentDucked ? .28 : 1;
   if(scene==='jump')return jumpMuted ? 0 : jumpDucked ? .43 : 1;
   return scene==='christmas'&&christmasDucked ? .36 : 1;
@@ -372,13 +382,21 @@ export function setDescentAudio(muted,ducked=false){
   if(musicTrack?.scene==='descent')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('descent'),audio.currentTime,.09);
   if(mediaScene==='descent')updateMediaVolume();
 }
+export function setBalloonAudio(muted,ducked=false){
+  balloonMuted=Boolean(muted);
+  balloonDucked=Boolean(ducked);
+  if(balloonGain)balloonGain.gain.setValueAtTime(balloonMuted?0:1,audio.currentTime);
+  if(balloonMuted&&nativeEffect?.src.includes('/audio/balloon/'))nativeEffect.pause();
+  if(musicTrack?.scene==='balloon')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('balloon'),audio.currentTime,.075);
+  if(mediaScene==='balloon')updateMediaVolume();
+}
 export function duckChristmasMusic(value){
   christmasDucked=Boolean(value);
   if(musicTrack?.scene==='christmas')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('christmas'),audio.currentTime,.18);
   if(mediaScene==='christmas')updateMediaVolume();
 }
 function updateMediaVolume(){
-  media.muted=musicVolume===0||(mediaScene==='jump'&&jumpMuted)||(mediaScene==='descent'&&descentMuted);
+  media.muted=musicVolume===0||(mediaScene==='jump'&&jumpMuted)||(mediaScene==='descent'&&descentMuted)||(mediaScene==='balloon'&&balloonMuted);
   media.volume=musicVolume*sceneMusicLevel(mediaScene);
 }
 function playMediaMusic(gesture=false){

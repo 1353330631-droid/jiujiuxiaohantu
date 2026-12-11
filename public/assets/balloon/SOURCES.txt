@@ -1,0 +1,3 @@
+Sky, cloud layers, guide hand and ten balloon silhouettes: original vector artwork based on the supplied visual direction. Balloon strings, glitter, ribbons and torn pieces are painted dynamically on Canvas.
+Display font: ZCOOL KuaiLe from Google Fonts, subsetted under the SIL Open Font License 1.1.
+Sound icon reuses the game's shared Jump Blocks icon.
