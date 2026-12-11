@@ -689,3 +689,37 @@ body[data-screen=home] .tab-button:active{scale:.92}
 @media(prefers-reduced-motion:reduce){.trail-reveal canvas{animation:none}.trail-mist{display:none}}
 .trail-hud strong{min-width:0;flex:1}
 .trail-hud strong svg{width:min(100%,135px);height:auto}
+
+@font-face{
+  font-family:"Dumpling Blessing";
+  src:url("/assets/dumpling-blessing.woff2") format("woff2");
+  font-display:swap;
+}
+body[data-game=dumpling] .festival-stage{position:relative}
+.dumpling-blessing{
+  position:absolute;inset:0;z-index:2;display:grid;justify-items:center;align-content:center;
+  width:min(88%,330px);height:max-content;margin:auto;padding:clamp(12px,4vh,30px) 12px;
+  border:3px solid #fff8e8;border-radius:35% 32% 30% 31% / 24% 23% 27% 26%;
+  background:radial-gradient(ellipse at 50% 26%,#fff9e8 30%,#ffe3a8 100%);
+  box-shadow:0 0 0 2px #eeb77f,0 7px 0 #bf6f5360,0 11px 28px #92534036;
+  color:#a2443b;text-align:center;font-family:"Dumpling Blessing","Spring Sans",sans-serif;
+  pointer-events:none;animation:dumpling-wish-in .8s cubic-bezier(.2,.71,.24,1) both;
+}
+.dumpling-blessing::before,.dumpling-blessing::after{
+  content:"";position:absolute;top:28%;width:19px;height:19px;background:#efad52;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.dumpling-blessing::before{left:14%;rotate:-14deg}
+.dumpling-blessing::after{right:14%;rotate:14deg}
+.dumpling-blessing img{width:clamp(49px,18vw,74px);max-height:13vh;object-fit:contain;margin-bottom:5px}
+.dumpling-blessing h2{
+  margin:0;font-size:clamp(26px,10vw,46px);line-height:1.15;font-weight:400;
+  paint-order:stroke fill;-webkit-text-stroke:3px #fff8ea;text-shadow:0 3px #efb2a1;
+}
+.dumpling-blessing p{margin:12px 0 0;font-size:clamp(18px,6.3vw,27px);line-height:1.32;color:#80463a}
+@keyframes dumpling-wish-in{
+  from{opacity:0;scale:.72}
+  66%{opacity:1;scale:1.045}
+  to{opacity:1;scale:1}
+}
+@media(prefers-reduced-motion:reduce){.dumpling-blessing{animation:none}}

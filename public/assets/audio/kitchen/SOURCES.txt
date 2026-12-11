@@ -15,3 +15,7 @@ Recorded boiling water.
 
 Edited from the Freesound previews using excerpting, mono conversion,
 band-pass filtering, level adjustment, and a short seam crossfade.
+
+drop.wav — “Water plopping in pulling out small object.wav”, vjoe1985.
+https://freesound.org/s/233975/
+CC0 1.0. One recorded drop excerpt, converted to mono, filtered and faded.

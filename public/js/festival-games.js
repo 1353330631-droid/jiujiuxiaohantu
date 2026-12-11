@@ -105,7 +105,7 @@ function dumplingSteam(c,t){
 export function dumplingGame(root,{ready}){
   const names=['擀面皮','做馅','包饺子','煮饺子'];
   const instructions=['轻轻点击案板，召唤一个小面团！','点选或拖入四种食材，再绕着碗搅拌。','把馅放到面皮中央。','把九个饺子拖进锅里。'];
-  const {board,c,step,hint,bottom,title,tracker}=setup(root,names,instructions);
+  const {board,c,step,hint,bottom,title,tracker,scene}=setup(root,names,instructions);
   const stageArt=make('img','kitchen-step-art'),trackArt=make('img','kitchen-track-art');
   stageArt.alt='';trackArt.alt='';title.after(stageArt);tracker.after(trackArt);
   const decorateStep=index=>{
@@ -128,7 +128,23 @@ export function dumplingGame(root,{ready}){
   };
   const next=control('下一步',()=>{
     if(!done||complete)return;
-    if(index===3){complete=true;next.hidden=true;hint.textContent='冬至快乐，愿你三餐温暖，岁岁团圆。';ready(true);feedback('complete',board);return;}
+    if(index===3){
+      complete=true;
+      next.hidden=true;
+      hint.hidden=true;
+      const blessing=make('section','dumpling-blessing');
+      blessing.setAttribute('role','status');
+      const heading=make('h2','','冬至快乐！');
+      const wish=make('p');
+      wish.append('愿你三餐温暖，',document.createElement('br'),'岁岁团圆。');
+      const illustration=make('img');
+      illustration.src=festivalURL('dumpling');illustration.alt='';
+      blessing.append(illustration,heading,wish);
+      scene.append(blessing);
+      ready(true);
+      feedback('complete',board);
+      return;
+    }
     decorateStep(++index);done=false;next.disabled=true;
     if(index===3){next.textContent='完成';labelArt(next,'kitchen-done');bottom.prepend(heat);}
     feedback('tap',board);
@@ -184,7 +200,7 @@ export function dumplingGame(root,{ready}){
     if(p&&index===1&&Number.isInteger(drag)&&(distance(p,{x:180,y:214})<115||foodHit(p,foods[drag])))ingredient(drag);
     if(p&&drag==='scoop'&&distance(p,{x:180,y:221})<85){fold=1;hint.textContent='捏住面皮下缘，轻轻向上对折。';feedback('fill',board);}
     if(p&&drag==='drop'&&p.x>49&&p.x<313&&p.y>113&&p.y<281){
-      inPot++;feedback('splash',board);vibe();
+      inPot++;playSound('kitchen/drop');vibe();
       if(inPot===9){heat.disabled=false;hint.textContent='九个饺子都下锅啦，点火煮熟。';}
     }
     if(p&&drag==='ladle'&&p.y>305){plated=true;stopKitchenSound(true);playSound('ladle');unlock('盛好一盘热气腾腾的饺子！');}
