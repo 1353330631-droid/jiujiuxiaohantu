@@ -1176,3 +1176,7 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .noodle-board :is([data-part=hint-tag],[data-part=wait-tag],[data-part=water-guide]){pointer-events:none}
 .noodle-source-mode .noodle-board [data-action].noodle-glow{filter:drop-shadow(0 0 2px #ffe4a0) drop-shadow(0 0 3px #ffcf65)}
 .noodle-source-mode .noodle-board [data-action] image{pointer-events:visiblePainted}
+.noodle-game.noodle-source-mode[data-stage=success]>.noodle-main{display:block}
+.noodle-recipe-step{font:400 26px "Noodle Display","Spring Sans",sans-serif;fill:#822f1d}
+.noodle-board :is([data-part=backdrop],[data-part=recipe-step],[data-part=ripples],[data-part=eating-character]){pointer-events:none}
+.noodle-board :is([data-part=cup],[data-part=cup-shadow],[data-part=steam]){transform-box:fill-box;transform-origin:center}

@@ -4,16 +4,10 @@ const xScale=390/941;
 const yScale=700/1672;
 const base='/assets/noodles/original/';
 
-const waterStates=new Set(['sink','tap','fill','stopTap','stove','ignite','boil','alert']);
-const waitStates=new Set(['fork','wait','remove','reopen']);
 export function plateFor(state){
   if(state==='select')return 'shop-plate';
   if(state==='failure')return 'failure-plate';
-  if(state==='open'||state==='take')return 'prep-plate';
-  if(state==='season')return 'season-plate';
-  if(waterStates.has(state))return 'water-plate';
-  if(waitStates.has(state))return 'wait-plate';
-  return null;
+  return 'prep-plate';
 }
 export function artwork(name,x=0,y=0,w=390,h=700){
   return `<image href="${base+name}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
