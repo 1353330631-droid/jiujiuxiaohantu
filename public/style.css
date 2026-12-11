@@ -1147,3 +1147,28 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .noodle-game[data-stage=season] .noodle-notice{right:2.4%;top:49%}
 .noodle-board :is([data-part=oil],[data-part=flakes],[data-part=stream],[data-part=steam],[data-part=kSteam],[data-part=cat]){pointer-events:none}
 .noodle-season-guide{fill:none;stroke:#ffc14d;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 5;filter:drop-shadow(1px 1px #fff6d9) drop-shadow(-1px -1px #fff6d9)}
+.noodle-game.noodle-source-mode{background:#f0bd9c}
+.noodle-game.noodle-source-mode[data-stage=select]{background:#c4dced}
+.noodle-game.noodle-source-mode[data-stage=failure]{background:#684b44}
+.noodle-source-mode .noodle-board{overflow:hidden}
+.noodle-source-mode .noodle-mast,.noodle-source-mode .noodle-step,.noodle-source-mode .noodle-hud>.noodle-icon:first-child,.noodle-source-mode>.noodle-main{display:none}
+.noodle-source-mode .noodle-hud>.noodle-icon:last-child{top:7px;width:30px;height:30px;background:#fff3d8d9}
+.noodle-source-mode:is([data-stage=open],[data-stage=wait],[data-stage=failure]) .noodle-notice,
+.noodle-source-mode[data-stage=season]:has([data-action=season]) .noodle-notice{visibility:hidden}
+.noodle-source-mode .noodle-time{border:0;box-shadow:none;background:transparent;isolation:isolate;top:calc(50% - min(48.5cqw,27cqh));left:83%;font-size:clamp(21px,6cqw,40px)}
+.noodle-source-mode .noodle-time::before{content:"";background:url("/assets/noodles/original/boil-clock.webp") center/contain no-repeat;position:absolute;z-index:-1;inset:-12px -14px -16px}
+.noodle-source-mode .noodle-time svg{visibility:hidden;width:18px}
+.noodle-game.noodle-source-mode[data-stage=wait] .noodle-time{top:calc(50% - min(8.5cqw,4.7cqh));left:52%;border:0;padding:4px 20px 4px 30px;background:none;box-shadow:none}
+.noodle-game.noodle-source-mode[data-stage=wait] .noodle-time::before{background-image:url("/assets/noodles/original/wait-clock.webp");inset:-24px -19px -28px}
+.noodle-game.noodle-source-mode[data-stage=wait] .noodle-time::after{content:none}
+.noodle-source-selected{filter:drop-shadow(1px 0 #fff6de) drop-shadow(-1px 0 #fff6de) drop-shadow(0 0 5px #ffd02a)}
+.noodle-source-disabled{opacity:.76}
+.noodle-source-mode .noodle-mast{display:block;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.noodle-source-mode .noodle-board [data-action]{-webkit-tap-highlight-color:transparent;outline:none}
+.noodle-source-mode .noodle-hud{top:calc(max(0px,(100cqh - 179.48cqw)/2) + env(safe-area-inset-top) + 4px)}
+.noodle-source-mode .noodle-time{top:calc(50% - min(56.5cqw,31.4cqh))}
+.noodle-source-mode .noodle-time::before{inset:-12px -17px -16px}
+.noodle-game.noodle-source-mode .noodle-time{clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.noodle-photo-time{font:900 25px "Spring Sans",sans-serif;fill:#8b4127;stroke:#fff0cf;stroke-width:1.6;paint-order:stroke fill}
+.noodle-photo-time.steep{font-size:46px;fill:#b7442d;stroke:#fff3df;stroke-width:3.5}
+.noodle-board [data-part=photo-clock]{pointer-events:none}
