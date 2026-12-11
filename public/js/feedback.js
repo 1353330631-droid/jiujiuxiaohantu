@@ -4,6 +4,19 @@ const preferenceKey='spring:game-sound';
 let enabled=true;
 try {enabled=localStorage.getItem(preferenceKey)!=='off';} catch {}
 let audio,output,resuming;
+const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)
+  ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let useMediaMusic=appleMobile||/Android|MicroMessenger/.test(navigator.userAgent)
+  ||!(window.AudioContext||window.webkitAudioContext);
+let media,mediaScene,mediaPending,mediaStarted=false,lastGesture,nativeEffect,nativeEffectPreview=false;
+let requestedSession=false;
+function requestPlaybackSession(){
+  if(requestedSession)return;
+  try{
+    if(navigator.audioSession)navigator.audioSession.type='playback';
+    requestedSession=true;
+  }catch{}
+}
 const recent=new Map();
 
 const palettes={
@@ -34,10 +47,12 @@ export function setVolumeLevel(kind,level){
   if(kind==='music'){
     musicVolume=level;
     if(musicTrack)musicTrack.gain.gain.setTargetAtTime(.44*level,audio.currentTime,.07);
+    if(media)updateMediaVolume();
     notifyAudio();
   }else{
     sfxVolume=level;
     if(output)output.gain.setTargetAtTime(enabled?.66*level:0,audio.currentTime,.05);
+    if(nativeEffect){nativeEffect.volume=level;if(level===0)nativeEffect.pause();}
   }
   try{localStorage.setItem('spring:volume:'+kind,String(level));}catch{}
 }
@@ -46,7 +61,8 @@ export function setSoundEnabled(next){
   enabled=Boolean(next);
   try{localStorage.setItem(preferenceKey,enabled?'on':'off');}catch{}
   if(output)output.gain.setValueAtTime(enabled ? .66*sfxVolume : 0,audio.currentTime);
-  if(enabled){unlockSound();playSound('reset');}
+  if(!enabled&&nativeEffect&&!nativeEffectPreview)nativeEffect.pause();
+  if(enabled){requestPlaybackSession();unlockSound(true);playSound('reset');}
 }
 
 function unlockSound(gesture=false){
@@ -92,20 +108,32 @@ function decodedAudio(key){
   return asset.decoded;
 }
 loadAudio('effects');
-loadAudio('opening');
-loadAudio('winter');
+if(!useMediaMusic){loadAudio('opening');loadAudio('winter');}
+
+function playNativeEffect(name,preview){
+  if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview))return;
+  nativeEffect??=new Audio();
+  nativeEffectPreview=preview;
+  nativeEffect.volume=sfxVolume;
+  nativeEffect.src='/assets/audio/fx/'+name+'.wav';
+  nativeEffect.play().catch(()=>{});
+}
 
 export function playSound(name,{preview=false}={}){
   if((!enabled&&!preview)||sfxVolume===0||document.hidden||!effects[name])return;
   if(navigator.userActivation && !navigator.userActivation.hasBeenActive && !audio)return;
   unlockSound();
-  if(!audio)return;
   const now=performance.now();
   const limit=name==='wood'?0:name==='brush'||name==='rolling'||name==='stir'||name==='peel'?95:35;
   if(now-(recent.get(name)??-500)<limit)return;
   recent.set(name,now);
+  if(!audio||(useMediaMusic&&(preview||audio.state!=='running'))){
+    playNativeEffect(name,preview);
+    return;
+  }
   Promise.all([decodedAudio('effects'),resuming]).then(([buffer])=>{
-    if((!enabled&&!preview)||document.hidden||audio.state!=='running'||performance.now()-now>480)return;
+    if((!enabled&&!preview)||document.hidden||performance.now()-now>480)return;
+    if(audio.state!=='running'){playNativeEffect(name,preview);return;}
     const source=audio.createBufferSource();
     source.buffer=buffer;
     const [offset,length]=effects[name];
@@ -114,7 +142,7 @@ export function playSound(name,{preview=false}={}){
     source.connect(previewGain||output);
     source.onended=()=>{source.disconnect();previewGain?.disconnect();};
     source.start(0,offset/22050,length/22050);
-  }).catch(()=>{});
+  }).catch(()=>{if(performance.now()-now<480)playNativeEffect(name,preview);});
 }
 function showEffect(name,anchor,point,label) {
   const colors=palettes[name];
@@ -166,7 +194,10 @@ function writePreference(key,enabled){try{localStorage.setItem('spring:'+key,ena
 function notifyAudio(){document.dispatchEvent(new Event('spring-audiochange'));}
 export function musicEnabled(){return musicOn;}
 export function musicPlaying(){
-  return Boolean(musicOn&&musicTrack&&audio?.state==='running'&&musicVolume>0&&foreground&&!document.hidden);
+  if(!musicOn||musicVolume===0||!foreground||document.hidden)return false;
+  return useMediaMusic
+    ?Boolean(mediaStarted&&!media.paused)
+    :Boolean(musicTrack&&audio?.state==='running');
 }
 export function vibrationEnabled(){return hapticsOn;}
 export function setVibration(enabled){hapticsOn=enabled;writePreference('haptics',enabled);}
@@ -182,7 +213,7 @@ export function setMusicEnabled(enabled){
 export function musicScene(scene){
   melody=tracks.has(scene)?scene:'winter';
   previewScene=undefined;clearTimeout(previewTimer);
-  if(musicOn)loadAudio(melody);
+  if(musicOn&&!useMediaMusic)loadAudio(melody);
   enableMusic();
 }
 export function previewMusic(scene){
@@ -213,9 +244,61 @@ function stopMusic(options){
   version++;
   wantedTrack=undefined;
   fadeTrack(options);
+  if(media){mediaStarted=false;mediaPending=undefined;media.pause();}
   notifyAudio();
 }
+function updateMediaVolume(){
+  media.muted=musicVolume===0;
+  media.volume=musicVolume;
+}
+function playMediaMusic(gesture=false){
+  if((!musicOn&&!previewScene)||document.hidden||!foreground){
+    if(media&&!media.paused)stopMusic();
+    return;
+  }
+  if(!media){
+    if(!gesture)return;
+    media=new Audio();
+    media.preload='auto';
+    media.loop=true;
+    media.setAttribute('playsinline','');
+    for(const event of ['playing','pause','waiting','ended','error']){
+      media.addEventListener(event,()=>{
+        mediaStarted=event==='playing'&&!media.paused;
+        notifyAudio();
+      });
+    }
+  }
+  const scene=previewScene||melody;
+  if(mediaScene!==scene){
+    if(mediaScene&&!previewScene&&media.currentTime>0)pausedAt.set(mediaScene,media.currentTime);
+    mediaScene=scene;
+    mediaStarted=false;
+    mediaPending=undefined;
+    media.src='/assets/audio/'+scene+'.mp3';
+    const offset=previewScene?0:pausedAt.get(scene)||0;
+    if(offset){
+      const url=media.src;
+      media.addEventListener('loadedmetadata',()=>{
+        if(media.src===url&&offset<media.duration)media.currentTime=offset;
+      },{once:true});
+    }
+  }
+  updateMediaVolume();
+  if(mediaPending||(!media.paused&&!media.error))return;
+  if(media.error)media.load();
+  // Call play directly in the touch/click callback. Fetching or decoding first
+  // can lose user activation in Safari and embedded mobile browsers.
+  const pending=media.play();
+  mediaPending=pending;
+  Promise.resolve(pending).catch(()=>{}).finally(()=>{
+    if(mediaPending!==pending)return;
+    mediaPending=undefined;
+    notifyAudio();
+  });
+}
 function enableMusic(){
+  if(useMediaMusic){playMediaMusic();return;}
   if((!musicOn&&!previewScene)||document.hidden||!foreground||audio?.state!=='running'){
     if(musicTrack||wantedTrack)stopMusic({immediate:true,remember:true});
     return;
@@ -252,11 +335,25 @@ function enableMusic(){
 }
 function wakeAudio(force=false){
   if(!musicOn&&!enabled&&force!==true)return;
+  if(force){
+    requestPlaybackSession();
+    // A second deliberate gesture can recover if the Web Audio graph never
+    // entered running state or its background track failed to decode.
+    if(!useMediaMusic&&musicOn&&musicVolume>0&&lastGesture!==undefined
+       &&performance.now()-lastGesture>1400&&!musicPlaying()){
+      stopMusic({immediate:true});
+      useMediaMusic=true;
+    }
+    lastGesture??=performance.now();
+  }
+  if(useMediaMusic)playMediaMusic(force);
   unlockSound(force);
   if(!audio)return;
   decodedAudio('effects').catch(()=>{});
-  if(resuming)resuming.then(enableMusic);
-  else enableMusic();
+  if(!useMediaMusic){
+    if(resuming)resuming.then(enableMusic);
+    else enableMusic();
+  }
 }
 for(const event of ['pointerdown','touchend','keydown','click']){
   document.addEventListener(event,event=>{
@@ -265,8 +362,8 @@ for(const event of ['pointerdown','touchend','keydown','click']){
   },{capture:true,passive:true});
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)stopMusic({immediate:true,remember:true});
-  else if(audio)wakeAudio();
+  if(document.hidden){nativeEffect?.pause();stopMusic({immediate:true,remember:true});}
+  else if(audio||media)wakeAudio();
 });
-window.addEventListener('pagehide',()=>{foreground=false;stopMusic({immediate:true,remember:true});});
-window.addEventListener('pageshow',()=>{foreground=true;if(audio)wakeAudio();});
+window.addEventListener('pagehide',()=>{foreground=false;nativeEffect?.pause();stopMusic({immediate:true,remember:true});});
+window.addEventListener('pageshow',()=>{foreground=true;if(audio||media)wakeAudio();});
