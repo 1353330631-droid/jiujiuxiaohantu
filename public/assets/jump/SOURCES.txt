@@ -1,0 +1,8 @@
+Four original character illustrations were produced from the user's supplied
+visual references, then separated into transparent sprites. Crouch, take-off,
+descent, landing recoil, left/right balance, and the falling transition combine
+these poses with procedural transforms. The silhouette derives from the air
+pose alpha channel. Background, cloud, cube, and speaker are independent SVGs.
+Animated vectors and the Canvas-rendered block styles follow the reference
+palette. The ZCOOL KuaiLe title subset is licensed under SIL OFL 1.1
+(see /assets/dumpling-blessing-OFL.txt).

@@ -1,3 +1,5 @@
+import {jumpGame} from './jump-game.js';
+import {JUMP_TARGET} from './jump-physics.js';
 import {christmasGame} from './christmas-game.js';
 import {christmasPoster} from './christmas-poster.js';
 import {labelArt,preloadFestival} from './festival-assets.js';
@@ -413,7 +415,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushWood()
 window.addEventListener('pagehide',()=>flushWood().catch(()=>{}));
 
 async function startGame(dayIndex,replay=false){
-  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(replay&&(isTest||(dayIndex===4&&state.activeDay===4)))){showRecord(dayIndex);return;}
+  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(replay&&(isTest||([4,5].includes(dayIndex)&&state.activeDay===dayIndex)))){showRecord(dayIndex);return;}
   if(isTest&&dayIndex!==activeTestDay){
     try{
       const prior=activeTestDay;activeTestDay=dayIndex;
@@ -427,6 +429,7 @@ async function startGame(dayIndex,replay=false){
   const special={dumpling:dumplingGame,wood:woodGame,apple:appleGame}[day.type];
   document.body.dataset.game=day.type;
   if(day.type==='christmas'){openChristmas(day,version);return;}
+  if(day.type==='jump'){openJump(day,version);return;}
   musicScene(special?day.type:['memory','puzzle','match','connect','spot'].includes(day.type)?'puzzle':['decorate','catch'].includes(day.type)?'festival':day.group<5?'winter':'spring');
   const article=make('section',day.type==='decorate'?'daily-panel renovation-panel':'daily-panel');
   const header=make('div','game-header');
@@ -507,6 +510,24 @@ async function startGame(dayIndex,replay=false){
     controller={...mounted,destroy(){clearTimeout(timer);mounted.destroy();}};
   }
   moveTop();
+}
+
+function openJump(day,version){
+  musicScene('jump');
+  const stage=make('section');
+  main.append(stage);
+  controller=jumpGame(stage,{
+    back:()=>goHome('calendar'),
+    complete:async()=>{
+      if(has(day.day))return;
+      const result=await api('checkin',{day:day.day,art:{jump:1,count:JUMP_TARGET}});
+      if(renderVersion!==version)return;
+      const next=await readState();
+      if(renderVersion!==version)return;
+      state=next;recordCache.delete(day.day);
+      if(result.created)litDay=day.day;
+    }
+  });
 }
 
 function openChristmas(day,version){
@@ -672,7 +693,7 @@ async function showRecord(dayNumber){
   if(dayNumber===45&&expectedModal===modalVersion){
     dialogBody.querySelector('.output-actions')?.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   }
-  if((isTest||(day.type==='christmas'&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
+  if((isTest||(['christmas','jump'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
     const actions=dialogBody.querySelector('.output-actions');
     actions?.append(button('再试玩一次',{glyph:'redo',className:'outline-button',handler:()=>{closeDialog();startGame(dayNumber,true);}}));
   }

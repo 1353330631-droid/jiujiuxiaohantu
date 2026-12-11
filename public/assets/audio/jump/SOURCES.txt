@@ -1,0 +1,5 @@
+jump.mp3: original 32-bar instrumental in 112 BPM; synthesized mallet,
+plucked accompaniment, and quiet shaker. 68.6 seconds of musical material.
+bounce, land, perfect, slide, warning, fall, weekend, button: original
+synthetic effects built with oscillators, envelopes, and filtered noise.
+No external audio samples or existing recordings were used.
