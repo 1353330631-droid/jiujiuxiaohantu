@@ -53,8 +53,8 @@ export function setVolumeLevel(kind,level){
     sfxVolume=level;
     if(output)output.gain.setTargetAtTime(enabled?.66*level:0,audio.currentTime,.05);
     if(nativeEffect){nativeEffect.volume=level;if(level===0)nativeEffect.pause();}
-    if(kitchenMedia)kitchenMedia.volume=level;
-    if(level===0)stopKitchenSound(true);
+    if(loopMedia)loopMedia.volume=level;
+    if(level===0)stopLoopSound(true);
   }
   try{localStorage.setItem('spring:volume:'+kind,String(level));}catch{}
 }
@@ -64,7 +64,7 @@ export function setSoundEnabled(next){
   try{localStorage.setItem(preferenceKey,enabled?'on':'off');}catch{}
   if(output)output.gain.setValueAtTime(enabled ? .66*sfxVolume : 0,audio.currentTime);
   if(!enabled&&nativeEffect&&!nativeEffectPreview)nativeEffect.pause();
-  if(!enabled)stopKitchenSound(true);
+  if(!enabled)stopLoopSound(true);
   if(enabled){requestPlaybackSession();unlockSound(true);playSound('reset');}
 }
 
@@ -93,7 +93,7 @@ function unlockSound(gesture=false){
 const assets=new Map();
 function loadAudio(key){
   if(!assets.has(key)){
-    const asset={file:fetch('/assets/audio/'+key+(key==='effects'||key.startsWith('kitchen/')?'.wav':'.mp3')).then(response=>{
+    const asset={file:fetch('/assets/audio/'+key+(key==='effects'||(key.startsWith('kitchen/')||key.startsWith('apple/'))?'.wav':'.mp3')).then(response=>{
       if(!response.ok)throw new Error('音频加载失败');
       return response.arrayBuffer();
     })};
@@ -113,31 +113,31 @@ function decodedAudio(key){
 loadAudio('effects');
 if(!useMediaMusic){loadAudio('opening');loadAudio('winter');}
 
-const kitchenDrop='kitchen/drop';
+const recordedEffects=new Set(['kitchen/drop','apple/bite']);
 function playNativeEffect(name,preview){
   if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview))return;
   nativeEffect??=new Audio();
   nativeEffectPreview=preview;
   nativeEffect.volume=sfxVolume;
-  const url=new URL('/assets/audio/'+(name===kitchenDrop?name:'fx/'+name)+'.wav',location.href).href;
+  const url=new URL('/assets/audio/'+(recordedEffects.has(name)?name:'fx/'+name)+'.wav',location.href).href;
   if(nativeEffect.src!==url)nativeEffect.src=url;
   else nativeEffect.currentTime=0;
   nativeEffect.play().catch(()=>{});
 }
 
 export function playSound(name,{preview=false}={}){
-  if((!enabled&&!preview)||sfxVolume===0||document.hidden||(!effects[name]&&name!==kitchenDrop))return;
+  if((!enabled&&!preview)||sfxVolume===0||document.hidden||(!effects[name]&&!recordedEffects.has(name)))return;
   if(navigator.userActivation && !navigator.userActivation.hasBeenActive && !audio)return;
   unlockSound();
   const now=performance.now();
-  const limit=name==='wood'||name===kitchenDrop?0:name==='brush'||name==='rolling'||name==='stir'||name==='peel'?95:35;
+  const limit=name==='wood'||recordedEffects.has(name)?0:name==='brush'||name==='rolling'||name==='stir'||name==='peel'?95:35;
   if(now-(recent.get(name)??-500)<limit)return;
   recent.set(name,now);
   if(!audio||(useMediaMusic&&(preview||audio.state!=='running'))){
     playNativeEffect(name,preview);
     return;
   }
-  Promise.all([decodedAudio(name===kitchenDrop?kitchenDrop:'effects'),resuming]).then(([buffer])=>{
+  Promise.all([decodedAudio(recordedEffects.has(name)?name:'effects'),resuming]).then(([buffer])=>{
     if((!enabled&&!preview)||document.hidden||performance.now()-now>480)return;
     if(audio.state!=='running'){playNativeEffect(name,preview);return;}
     const source=audio.createBufferSource();
@@ -146,59 +146,60 @@ export function playSound(name,{preview=false}={}){
     if(previewGain){previewGain.gain.value=.56*sfxVolume;previewGain.connect(audio.destination);}
     source.connect(previewGain||output);
     source.onended=()=>{source.disconnect();previewGain?.disconnect();};
-    if(name===kitchenDrop)source.start();
+    if(recordedEffects.has(name))source.start();
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480)playNativeEffect(name,preview);});
 }
-const kitchenNames=new Set(['rolling','stir','boil']);
-const kitchenUrl=name=>'/assets/audio/kitchen/'+name+'.wav';
-let kitchenTrack,kitchenMedia;
-let kitchenVersion=0;
-let kitchenWanted;
-let kitchenRetryAt=0;
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel']);
+let loopTrack,loopMedia;
+let loopVersion=0;
+let loopWanted;
+let loopRetryAt=0;
 
-export function preloadKitchenSounds(){
-  for(const name of [...kitchenNames,'drop']){
-    if(audio?.state==='running')decodedAudio('kitchen/'+name).catch(()=>{});
-    else loadAudio('kitchen/'+name);
+function preloadEffects(names){
+  for(const name of names){
+    if(audio?.state==='running')decodedAudio(name).catch(()=>{});
+    else loadAudio(name);
   }
 }
-export function stopKitchenSound(immediate=false){
-  kitchenVersion++;
-  kitchenWanted=undefined;
-  kitchenRetryAt=0;
-  if(kitchenMedia)kitchenMedia.pause();
-  if(!kitchenTrack)return;
-  const {source,gain}=kitchenTrack;
-  kitchenTrack=undefined;
+export function preloadKitchenSounds(){preloadEffects(['kitchen/rolling','kitchen/stir','kitchen/boil','kitchen/drop']);}
+export function preloadAppleSounds(){preloadEffects(['apple/peel','apple/bite']);}
+export function stopLoopSound(immediate=false){
+  loopVersion++;
+  loopWanted=undefined;
+  loopRetryAt=0;
+  if(loopMedia)loopMedia.pause();
+  if(!loopTrack)return;
+  const {source,gain}=loopTrack;
+  loopTrack=undefined;
   const now=audio.currentTime;
   if(immediate)gain.disconnect();
   else gain.gain.setTargetAtTime(0,now,.018);
   source.stop(now+(immediate?0:.075));
 }
-export function playKitchenSound(name){
-  if(!kitchenNames.has(name)||!enabled||sfxVolume===0||document.hidden||!foreground)return;
-  if(kitchenWanted===name)return;
-  if(performance.now()<kitchenRetryAt)return;
-  stopKitchenSound();
-  kitchenWanted=name;
-  const version=kitchenVersion;
+export function playLoopSound(name){
+  if(!loopEffects.has(name)||!enabled||sfxVolume===0||document.hidden||!foreground)return;
+  if(loopWanted===name)return;
+  if(performance.now()<loopRetryAt)return;
+  stopLoopSound();
+  loopWanted=name;
+  const version=loopVersion;
   const fallback=()=>{
-    if(version!==kitchenVersion)return;
-    kitchenMedia??=new Audio();
-    kitchenMedia.loop=true;
-    kitchenMedia.volume=sfxVolume;
-    const url=new URL(kitchenUrl(name),location.href).href;
-    if(kitchenMedia.src!==url)kitchenMedia.src=url;
-    Promise.resolve(kitchenMedia.play()).catch(()=>{
-      if(version!==kitchenVersion)return;
-      kitchenWanted=undefined;
-      kitchenRetryAt=performance.now()+300;
+    if(version!==loopVersion)return;
+    loopMedia??=new Audio();
+    loopMedia.loop=true;
+    loopMedia.volume=sfxVolume;
+    const url=new URL('/assets/audio/'+name+'.wav',location.href).href;
+    if(loopMedia.src!==url)loopMedia.src=url;
+    Promise.resolve(loopMedia.play()).catch(()=>{
+      if(version!==loopVersion)return;
+      loopWanted=undefined;
+      loopRetryAt=performance.now()+300;
     });
   };
   if(audio?.state!=='running'){fallback();return;}
-  decodedAudio('kitchen/'+name).then(buffer=>{
-    if(version!==kitchenVersion)return;
+  decodedAudio(name).then(buffer=>{
+    if(version!==loopVersion)return;
     if(audio.state!=='running'){fallback();return;}
     const source=audio.createBufferSource();
     const gain=audio.createGain();
@@ -211,7 +212,7 @@ export function playKitchenSound(name){
     source.onended=()=>{source.disconnect();gain.disconnect();};
     gain.gain.setTargetAtTime(1,now,.021);
     source.start();
-    kitchenTrack={source,gain};
+    loopTrack={source,gain};
   }).catch(fallback);
 }
 function showEffect(name,anchor,point,label) {
@@ -432,8 +433,8 @@ for(const event of ['pointerdown','touchend','keydown','click']){
   },{capture:true,passive:true});
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){stopKitchenSound(true);nativeEffect?.pause();stopMusic({immediate:true,remember:true});}
+  if(document.hidden){stopLoopSound(true);nativeEffect?.pause();stopMusic({immediate:true,remember:true});}
   else if(audio||media)wakeAudio();
 });
-window.addEventListener('pagehide',()=>{foreground=false;stopKitchenSound(true);nativeEffect?.pause();stopMusic({immediate:true,remember:true});});
+window.addEventListener('pagehide',()=>{foreground=false;stopLoopSound(true);nativeEffect?.pause();stopMusic({immediate:true,remember:true});});
 window.addEventListener('pageshow',()=>{foreground=true;if(audio||media)wakeAudio();});

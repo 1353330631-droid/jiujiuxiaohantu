@@ -1,7 +1,8 @@
+import {APPLE_TARGET} from './calendar.js';
 import {festivalURL,labelArt,sprite} from './festival-assets.js';
 import {canvas,make} from './media.js';
 import {oval,path,rect,symbol,text} from './art.js';
-import {feedback,playSound,vibe,preloadKitchenSounds,playKitchenSound,stopKitchenSound} from './feedback.js';
+import {feedback,playSound,vibe,preloadKitchenSounds,preloadAppleSounds,playLoopSound,stopLoopSound} from './feedback.js';
 import {appleArt,basket,bowl,dumplingArt,kitchenBoard,mallet,peeler,pot,rollingPin,snowGarden,wasteBin,woodenFish} from './festival-art.js';
 
 export const woodAwards=['初窥门径','渐入佳境','心无杂念','敲击大师','功德圆满'];
@@ -119,10 +120,10 @@ export function dumplingGame(root,{ready}){
   const foodHit=(p,f)=>Math.abs(p.x-f.x)<45&&p.y>f.y-37&&p.y<f.y+44;
   const stopMovement=()=>{
     clearTimeout(movementTimer);
-    stopKitchenSound();
+    stopLoopSound();
   };
   const moving=name=>{
-    playKitchenSound(name);
+    playLoopSound('kitchen/'+name);
     clearTimeout(movementTimer);
     movementTimer=setTimeout(stopMovement,160);
   };
@@ -149,7 +150,7 @@ export function dumplingGame(root,{ready}){
     if(index===3){next.textContent='完成';labelArt(next,'kitchen-done');bottom.prepend(heat);}
     feedback('tap',board);
   });
-  const heat=control('点火',()=>{if(inPot===9&&!fire){fire=performance.now()/1000;heat.disabled=true;hint.textContent='咕嘟咕嘟，等饺子浮起来。';playKitchenSound('boil');}},'festival-secondary');
+  const heat=control('点火',()=>{if(inPot===9&&!fire){fire=performance.now()/1000;heat.disabled=true;hint.textContent='咕嘟咕嘟，等饺子浮起来。';playLoopSound('kitchen/boil');}},'festival-secondary');
   heat.disabled=true;next.disabled=true;labelArt(next,'kitchen-next');
   const hearts=make('img','kitchen-hearts');hearts.alt='';hearts.src=festivalURL('kitchen-hearts');bottom.append(hearts,next);
   const unlock=msg=>{if(done)return;done=true;next.disabled=false;hint.textContent=msg;feedback('complete',board);vibe(19);};
@@ -203,7 +204,7 @@ export function dumplingGame(root,{ready}){
       inPot++;playSound('kitchen/drop');vibe();
       if(inPot===9){heat.disabled=false;hint.textContent='九个饺子都下锅啦，点火煮熟。';}
     }
-    if(p&&drag==='ladle'&&p.y>305){plated=true;stopKitchenSound(true);playSound('ladle');unlock('盛好一盘热气腾腾的饺子！');}
+    if(p&&drag==='ladle'&&p.y>305){plated=true;stopLoopSound(true);playSound('ladle');unlock('盛好一盘热气腾腾的饺子！');}
     drag=last=point=null;
   });
   const draw=(t)=>{
@@ -265,9 +266,9 @@ export function dumplingGame(root,{ready}){
         sparkle(c,309,135,34);sparkle(c,50,182,24);
       }else{
         pot(c,180,194,1.14,inPot,Boolean(fire),t);sprite(c,'pot-front',64,203,232,78);
-        if(fire&&t-fire<2.1)playKitchenSound('boil');
+        if(fire&&t-fire<2.1)playLoopSound('kitchen/boil');
         if(fire&&t-fire>=2.1){
-          if(!boiled){boiled=true;stopKitchenSound(true);}
+          if(!boiled){boiled=true;stopLoopSound(true);}
           dumplingSteam(c,t);
         }
         oval(c,181,356,116,39,'#fff2da','#d5a67b',2);
@@ -284,7 +285,7 @@ export function dumplingGame(root,{ready}){
   };
   decorateStep(0);
   const stopFrames=frames(draw);
-  return {destroy(){stopFrames();clearTimeout(movementTimer);stopKitchenSound(true);},data:()=>({count:complete?9:0})};
+  return {destroy(){stopFrames();clearTimeout(movementTimer);stopLoopSound(true);},data:()=>({count:complete?9:0})};
 }
 function arrow(c,x,y,d){
   c.save();c.translate(x,y);c.rotate(d*Math.PI/2);
@@ -361,32 +362,41 @@ export function woodGame(root,{ready,count:initial=0,progress}){
 }
 export function appleGame(root,{ready}){
   const names=['接苹果','削苹果','吃苹果','丢苹果核'];
-  const instructions=['左右滑动篮子，接住三个苹果。','拿起削皮器，沿果皮上下滑动。','轻点苹果，一口一口吃。','点一下果核，把它送进厨余桶。'];
+  const instructions=['左右滑动篮子，接满十个苹果。','拿起削皮器，沿果皮上下滑动。','轻点苹果，一口一口吃。','点一下果核，把它送进厨余桶。'];
   const {board,c,step,hint,scene}=setup(root,names,instructions);
+  preloadAppleSounds();
   const background=canvas(360,420);snowGarden(background.getContext('2d'),{foreground:false});
   let index=0,caught=0,x=180,falling=[],spawn=0,last=null,point=null,blade=false,peel=0,bites=0,distancePeeled=0,throwAt=0,finish=false,moveAt=0,turn=0,hitAt=0;
-  const status=make('div','apple-count');status.setAttribute('aria-label','已接住 0 个苹果');scene.before(status);
-  function badge(){status.replaceChildren(...Array.from({length:3},(_,i)=>{const icon=canvas(56);const ctx=icon.getContext('2d');if(i<caught){if(!sprite(ctx,'apple',6,5,44,47))appleArt(ctx,28,30,.32);}else path(ctx,'M28 16C14 7 7 19 10 32S23 47 28 42C36 48 48 37 46 24S35 12 28 16Z M28 17q0-8 4-10',null,'#d49573',2.8);return icon;}));status.setAttribute('aria-label',`已接住 ${caught} 个苹果`);}
-  const change=(next,t)=>{index=next;moveAt=0;step(index);feedback(next===2?'fill':'complete',board);};
+  const status=make('div','apple-count');status.setAttribute('role','status');scene.before(status);
+  let peelTimer;
+  function badge(){status.textContent=`已接 ${caught} / ${APPLE_TARGET}`;}
+  function stopPeeling(){clearTimeout(peelTimer);stopLoopSound();}
+  const change=next=>{
+    index=next;moveAt=0;step(index);
+    if(next===2)stopPeeling();
+    feedback(next===2?'fill':'complete',board);
+  };
   gestures(board,p=>{
     last=point=p;
     if(index===0)x=clamp(p.x,72,288);
     else if(index===1&&distance(p,{x:273,y:239})<88)blade=true;
     else if(index===2&&!moveAt&&distance(p,{x:179,y:204})<111){
-      bites++;hitAt=performance.now()/1000;playSound('bite');vibe(11);
+      bites++;hitAt=performance.now()/1000;playSound('apple/bite');vibe(11);
       if(bites===7)moveAt=hitAt+.24;
     }else if(index===3&&!throwAt&&distance(p,{x:180,y:146})<118){throwAt=performance.now()/1000;feedback('tile',board);}
   },p=>{
     point=p;
     if(index===0)x=clamp(p.x,72,288);
-    if(index===1&&blade&&last&&distance(p,{x:180,y:199})<101){
+    if(index===1&&!moveAt&&blade&&last&&distance(p,{x:180,y:199})<101){
       const band=clamp(Math.floor((p.y-111)/24),0,6);
       const length=distance(p,last);
-      if(length>1&&band<=peel+1){distancePeeled+=length;peel=Math.min(7,Math.floor(distancePeeled/52));turn=clamp((p.x-last.x)/90,-.19,.19);playSound('peel');}
-      if(peel===7&&!moveAt){moveAt=performance.now()/1000+.42;hint.textContent='削好啦，快来尝一口！';}
-    }
+      if(length>1&&band<=peel+1){distancePeeled+=length;peel=Math.min(7,Math.floor(distancePeeled/52));turn=clamp((p.x-last.x)/90,-.19,.19);
+        playLoopSound('apple/peel');
+        clearTimeout(peelTimer);peelTimer=setTimeout(stopPeeling,145);}
+      if(peel===7&&!moveAt){stopPeeling();moveAt=performance.now()/1000+.42;hint.textContent='削好啦，快来尝一口！';}
+    }else if(index===1&&blade)stopPeeling();
     last=p;
-  },()=>{blade=false;last=point=null;});
+  },()=>{if(blade)stopPeeling();blade=false;last=point=null;});
   const draw=(t,dt)=>{
     c.drawImage(background,0,0);
     sprite(c,'apple-tree-left',0,264,64,144);
@@ -401,7 +411,7 @@ export function appleGame(root,{ready}){
         const xx=item.x+Math.sin(t*2+item.phase)*5;
         if(!moveAt&&prev<317&&item.y>=317&&Math.abs(x-xx)<65&&!item.hit){
           item.hit=true;caught++;badge();feedback('catch',board);vibe();
-          if(caught===3){playSound('collect');moveAt=t+.47;hint.textContent='三个苹果都接到啦！';}
+          if(caught===APPLE_TARGET){playSound('collect');moveAt=t+1.05;hint.textContent='十个苹果接齐啦！';}
         }
         if(item.hit)continue;
         path(c,`M${xx-13} ${item.y-46}v-18M${xx+8} ${item.y-51}v-13`,null,'#eec0a7',2);
@@ -409,8 +419,8 @@ export function appleGame(root,{ready}){
       }
       falling=falling.filter(item=>item.y<474&&!item.hit);
       if(!sprite(c,'basket',x-83,306,166,100))basket(c,x,335,1.15);
-      for(let i=0;i<caught;i++)sprite(c,'apple',x-50+i*32,292,35);
-      if(moveAt&&t>=moveAt)change(1,t);
+      for(let i=0;i<caught;i++)sprite(c,'apple',x-62+(i%5)*25,301-Math.floor(i/5)*16,29);
+      if(moveAt&&t>=moveAt)change(1);
     }else if(index===1){
       if(peel || !sprite(c,'apple',74,81,194,205))appleArt(c,170,194,1.60,{peel,angle:turn});
       if(peel){
@@ -421,12 +431,12 @@ export function appleGame(root,{ready}){
       const target=blade&&point?point:{x:279,y:244};
       if(!sprite(c,'peeler',target.x-40,target.y-26,91,79))peeler(c,target.x,target.y,.82);
       if(!blade)arrow(c,106,271,0);
-      if(moveAt&&t>moveAt)change(2,t);
+      if(moveAt&&t>moveAt)change(2);
     }else if(index===2){
       const squash=motionDisabled()?0:Math.max(0,1-(t-hitAt)*6)*.09;
       appleArt(c,180,207,1.60-squash,{peel:7,bites});
       if(t-hitAt<.4)for(let i=0;i<5;i++)oval(c,240+(i-2)*8,202+(t-hitAt)*60-i*7,3,4,'#ffdba2');
-      if(moveAt&&t>moveAt)change(3,t);
+      if(moveAt&&t>moveAt)change(3);
     }else{
       const p=throwAt?clamp((t-throwAt)/.82,0,1):0;
       if(p<1){
@@ -437,12 +447,18 @@ export function appleGame(root,{ready}){
       if(p>.37&&p<1)wasteBin(c,220,321,1.05,true);
       else if(!sprite(c,'bin',155,254,130,124))wasteBin(c,220,321,1.05,false);
       if(p===1&&!finish){
-        finish=true;playSound('core');hint.textContent='愿你岁岁平安，日日欢喜。';root.classList.add('apple-finished');
+        finish=true;playSound('core');hint.textContent='平安夜，平平安安。';root.classList.add('apple-finished');
+        const blessing=make('section','apple-wish');
+        blessing.setAttribute('role','status');
+        const holly=make('span','apple-wish-holly');
+        holly.innerHTML='<svg aria-hidden="true" viewBox="0 0 90 48"><path fill="#39765d" d="M45 37C26 40 10 30 4 15l14 2L22 6l12 12 9-5zM45 36C64 42 82 28 86 14l-14 4L69 5 56 17l-9-5z"/><path d="M18 20q18 11 28 14m28-14Q58 30 46 33" stroke="#8fad7c" stroke-width="2" fill="none"/><g fill="#cf574e" stroke="#fff4df" stroke-width="2"><circle cx="45" cy="25" r="8"/><circle cx="37" cy="35" r="7"/><circle cx="51" cy="36" r="7"/></g></svg>';
+        blessing.append(holly,make('p','','平安夜，'),make('h2','','平平安安。'));
+        scene.append(blessing);
         feedback('blessing',board);vibe(23);ready(true);
       }
-      if(finish){sprite(c,'apple-blessing',24,60,312);sparkle(c,63,220,33);sparkle(c,304,213,35);}
     }
   };
   step(0);badge();
-  return {destroy:frames(draw),data:()=>({count:finish?3:0})};
+  const stopFrames=frames(draw);
+  return {destroy(){stopFrames();clearTimeout(peelTimer);stopLoopSound(true);},data:()=>({count:finish?caught:0})};
 }

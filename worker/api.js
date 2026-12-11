@@ -1,6 +1,6 @@
 import {roomItemCount} from '../public/js/scenes.js';
 import {brushWidths} from '../public/js/paint.js';
-import {calendar, dayNumber, shanghaiDate} from '../public/js/calendar.js';
+import {calendar, dayNumber, shanghaiDate, APPLE_TARGET} from '../public/js/calendar.js';
 
 const idPattern = /^[0-9a-f]{32}$/;
 const maxBody = 380_000;
@@ -56,7 +56,7 @@ function checkedArt(day,art) {
   if (!art || typeof art!=='object') return null;
   const count = art.count;
   if(day.type==='dumpling')return count===9?{count}:null;
-  if(day.type==='apple')return count===3?{count}:null;
+  if(day.type==='apple')return count===APPLE_TARGET?{count}:null;
   if(day.type==='wood')return integerIn(count,1,2147483647)?{count}:null;
   if (day.type==='paint') {
     const strokes = art.strokes;

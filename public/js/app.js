@@ -539,7 +539,7 @@ async function finishGame(day,version,finish,replay,stayInScene=false){
 
 function showSavedApple(day,record){
   const status=main.querySelector('.festival-hint');
-  if(status)status.textContent='愿你岁岁平安，日日欢喜。';
+  if(status)status.textContent='平安夜打卡成功。';
   main.querySelector('.game-footer').replaceChildren(
     button('保存纪念图片',{glyph:'download',className:'primary',handler:async()=>saveCanvas(await keepsake(day,record),`${day.title}.png`)}),
     button('返回消寒地图',{className:'outline-button',handler:()=>goHome('calendar')})

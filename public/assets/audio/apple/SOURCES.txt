@@ -1,0 +1,14 @@
+apple.mp3 (“Christmas Eve at the Orchard”) — original instrumental produced
+for the project. Synthesized music-box, soft accompaniment and bell accents.
+No external recording or samples. Encoded from a loop-length master.
+
+peel.wav — “Peeling Apples”, HOrvi64, CC0 1.0.
+https://freesound.org/s/832056/
+Recorded with an apple peeler. Excerpt, EQ, level adjustment and loop crossfade.
+
+bite.wav — “Apple Biting and Chewing.wav”, RoofDog, CC0 1.0.
+https://freesound.org/s/79243/
+One bite excerpt with EQ, level adjustment and a short tail fade.
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+The ZCOOL KuaiLe font subset uses the existing dumpling-blessing-OFL.txt notice.

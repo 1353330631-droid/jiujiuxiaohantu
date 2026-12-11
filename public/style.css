@@ -723,3 +723,28 @@ body[data-game=dumpling] .festival-stage{position:relative}
   to{opacity:1;scale:1}
 }
 @media(prefers-reduced-motion:reduce){.dumpling-blessing{animation:none}}
+
+@font-face{font-family:"Apple Blessing";src:url("/assets/apple-wish.woff2") format("woff2");font-display:swap}
+body[data-game=apple] .festival-stage{position:relative}
+.apple-count{padding:4px 16px;font-size:15px;font-weight:820;color:#883f35;font-variant-numeric:tabular-nums}
+.apple-wish{
+  position:absolute;inset:0;z-index:2;margin:auto;width:min(87%,325px);height:max-content;
+  padding:18px 10px 24px;border:3px solid #fffdf2;border-radius:29% 32% 26% 28% / 24% 25% 27% 27%;
+  background:radial-gradient(ellipse at 50% 28%,#fffbef 34%,#ffe4c3 100%);
+  box-shadow:0 0 0 2px #47745c,0 7px #944d43a0,0 12px 24px #87493a27;
+  text-align:center;font-family:"Apple Blessing","Spring Sans",sans-serif;
+  pointer-events:none;animation:apple-wish-in .82s cubic-bezier(.2,.72,.27,1) both;
+}
+.apple-wish p{margin:0 0 4px;font-size:clamp(20px,7vw,32px);line-height:1.24;color:#3a6b53}
+.apple-wish h2{
+  margin:0;font-size:clamp(28px,10vw,46px);line-height:1.2;font-weight:400;
+  color:#ac423d;paint-order:stroke fill;-webkit-text-stroke:3px #fff8ea;text-shadow:0 3px #edaaa0;
+}
+.apple-wish-holly svg{width:72px;max-height:9vh}
+.apple-wish::before,.apple-wish::after{
+  content:"";position:absolute;top:28%;width:17px;height:17px;background:#e8af52;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.apple-wish::before{left:14%}.apple-wish::after{right:14%}
+@keyframes apple-wish-in{from{opacity:0;scale:.72}65%{opacity:1;scale:1.045}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){.apple-wish{animation:none}}
