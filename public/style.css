@@ -1180,3 +1180,19 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .noodle-recipe-step{font:400 26px "Noodle Display","Spring Sans",sans-serif;fill:#822f1d}
 .noodle-board :is([data-part=backdrop],[data-part=recipe-step],[data-part=ripples],[data-part=eating-character]){pointer-events:none}
 .noodle-board :is([data-part=cup],[data-part=cup-shadow],[data-part=steam]){transform-box:fill-box;transform-origin:center}
+.noodle-board :is([data-part=right-cat],[data-part=faucet-hint],[data-part=blast-cloud]){pointer-events:none}
+.noodle-board .noodle-faucet-copy{font:700 11px "Spring Sans",sans-serif;fill:#783c2c}
+.noodle-game:is([data-stage=tap],[data-stage=stopTap]) .noodle-notice{clip-path:inset(50%)}
+.noodle-game[data-stage=blast] .noodle-board{animation:noodle-kitchen-shake .43s ease-out both}
+.noodle-blast-front,.noodle-blast-smoke{transform-box:fill-box;transform-origin:center}
+.noodle-blast-front{animation:noodle-blast-flash .72s cubic-bezier(.23,.67,.39,.99) both}
+.noodle-blast-smoke{animation:noodle-blast-smoke .85s ease-out both}
+.noodle-blast-scorch{animation:noodle-blast-scorch .85s ease-out both}
+@keyframes noodle-kitchen-shake{0%,100%{translate:0}12%{translate:-5px 2px}24%{translate:5px -2px}40%{translate:-4px 1px}62%{translate:3px -1px}80%{translate:-1px 0}}
+@keyframes noodle-blast-flash{0%{scale:.35;opacity:.55}28%{scale:1.18;opacity:1}64%{scale:.95;opacity:.9}100%{scale:1.08;opacity:0}}
+@keyframes noodle-blast-smoke{0%{scale:.45;opacity:0}30%{opacity:.82}100%{scale:1.16;translate:-9px -21px;opacity:.64}}
+@keyframes noodle-blast-scorch{0%{opacity:0}55%,100%{opacity:.74}}
+@media (prefers-reduced-motion:reduce){
+  .noodle-game[data-stage=blast] .noodle-board{animation:none}
+  .noodle-blast-front,.noodle-blast-smoke,.noodle-blast-scorch{animation:none}
+}

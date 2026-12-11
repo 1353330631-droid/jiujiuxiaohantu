@@ -43,7 +43,8 @@ let christmasDucked=false;
 let jumpMuted=false,jumpDucked=false,jumpGain;
 let descentMuted=false,descentDucked=false,descentGain;
 let balloonMuted=false,balloonDucked=false,balloonGain;
-let noodleMuted=false,noodleDucked=false,noodleGain;
+let noodleMuted=false,noodleDucked=false,noodleGain,noodleEffectGeneration=0;
+const activeNoodleEffects=new Set();
 let sfxVolume=savedVolume('effects'),musicVolume=savedVolume('music');
 export function volumeLevel(kind){return kind==='music'?musicVolume:sfxVolume;}
 export function setVolumeLevel(kind,level){
@@ -152,8 +153,9 @@ export function playSound(name,{preview=false}={}){
     playNativeEffect(name,preview);
     return;
   }
+  const generation=noodleEffectGeneration;
   Promise.all([decodedAudio(standaloneEffect(name)?name:'effects'),resuming]).then(([buffer])=>{
-    if((!enabled&&!preview)||document.hidden||performance.now()-now>480||sceneEffectMuted(name))return;
+    if((!enabled&&!preview)||document.hidden||performance.now()-now>480||sceneEffectMuted(name)||(noodleEffect(name)&&generation!==noodleEffectGeneration))return;
     if(audio.state!=='running'){playNativeEffect(name,preview);return;}
     const source=audio.createBufferSource();
     source.buffer=buffer;
@@ -164,10 +166,11 @@ export function playSound(name,{preview=false}={}){
     if(balloonEffect(name)&&!balloonGain){balloonGain=audio.createGain();balloonGain.connect(output);}
     if(noodleEffect(name)&&!noodleGain){noodleGain=audio.createGain();noodleGain.connect(output);}
     source.connect(previewGain||(jumpEffect(name)?jumpGain:descentEffect(name)?descentGain:balloonEffect(name)?balloonGain:noodleEffect(name)?noodleGain:output));
-    source.onended=()=>{source.disconnect();previewGain?.disconnect();};
+    if(noodleEffect(name))activeNoodleEffects.add(source);
+    source.onended=()=>{activeNoodleEffects.delete(source);source.disconnect();previewGain?.disconnect();};
     if(standaloneEffect(name))source.start();
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
-  }).catch(()=>{if(performance.now()-now<480)playNativeEffect(name,preview);});
+  }).catch(()=>{if(performance.now()-now<480&&(!noodleEffect(name)||generation===noodleEffectGeneration))playNativeEffect(name,preview);});
 }
 const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/water','noodles/boil','noodles/pour','noodles/peel']);
 let loopTrack,loopMedia;
@@ -401,11 +404,17 @@ export function setBalloonAudio(muted,ducked=false){
   if(musicTrack?.scene==='balloon')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('balloon'),audio.currentTime,.075);
   if(mediaScene==='balloon')updateMediaVolume();
 }
+export function stopNoodleEffects(){
+  noodleEffectGeneration++;
+  for(const source of activeNoodleEffects)source.stop();
+  activeNoodleEffects.clear();
+  if(nativeEffect?.src.includes('/audio/noodles/'))nativeEffect.pause();
+}
 export function setNoodleAudio(muted,ducked=false){
   noodleMuted=Boolean(muted);
   noodleDucked=Boolean(ducked);
   if(noodleGain)noodleGain.gain.setValueAtTime(noodleMuted?0:1,audio.currentTime);
-  if(noodleMuted&&nativeEffect?.src.includes('/audio/noodles/'))nativeEffect.pause();
+  if(noodleMuted)stopNoodleEffects();
   if(musicTrack?.scene==='noodles')musicTrack.gain.gain.setTargetAtTime(.44*musicVolume*sceneMusicLevel('noodles'),audio.currentTime,.075);
   if(mediaScene==='noodles')updateMediaVolume();
 }
