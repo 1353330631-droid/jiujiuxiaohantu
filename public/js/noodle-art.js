@@ -1,8 +1,8 @@
 export const FLAVORS=[
-  {name:'香辣牛肉',color:'#ed7767',dark:'#a74f41',broth:'#d77443',packets:['香辣粉包','红油包','牛肉蔬菜包'],garnish:'beef'},
-  {name:'老坛酸菜',color:'#8eb772',dark:'#547e58',broth:'#cfcd7b',packets:['酸汤粉包','香油包','酸菜包'],garnish:'greens'},
+  {name:'香辣牛肉',color:'#f06450',dark:'#a14234',broth:'#d77443',packets:['香辣粉包','红油包','牛肉蔬菜包'],garnish:'beef'},
+  {name:'老坛酸菜',color:'#9cbd51',dark:'#547e58',broth:'#cfcd7b',packets:['酸汤粉包','香油包','酸菜包'],garnish:'greens'},
   {name:'咖喱鸡肉',color:'#efb64b',dark:'#a56c32',broth:'#e5ae52',packets:['咖喱粉包','咖喱酱包','鸡肉蔬菜包'],garnish:'chicken'},
-  {name:'鲜虾海鲜',color:'#81bbd7',dark:'#487c99',broth:'#e7c580',packets:['海鲜粉包','鲜味油包','虾仁海带包'],garnish:'shrimp'},
+  {name:'鲜虾海鲜',color:'#65aed8',dark:'#487c99',broth:'#e7c580',packets:['海鲜粉包','鲜味油包','虾仁海带包'],garnish:'shrimp'},
   {name:'番茄浓汤',color:'#ed91a9',dark:'#aa5876',broth:'#e89162',packets:['番茄粉包','番茄酱包','蔬菜包'],garnish:'tomato'}
 ];
 const ink='#92543f';
@@ -26,7 +26,7 @@ export function cup(f,{closed=false,water=0,soft=false,seasonings=[]}={}){
   const added=seasonings.map((id,i)=>`<g transform="translate(${(id-1)*24} ${-17+i*3}) scale(.55)">${id===2?toppings(f.garnish):`<ellipse rx="${id?19:14}" ry="6" fill="${id?f.broth:'#b87343'}" opacity=".76"/>`}</g>`).join('');
   return `<path d="M-76-24 62-24l-11 88Q14 87-52 66Z" fill="${f.color}" stroke="${ink}" stroke-width="3.8" stroke-linejoin="round"/>
   <path d="M-68 11Q-7 33 59 7L55 37Q-10 57-62 36Z" fill="${cream}" opacity=".83"/>
-  <g transform="translate(2 46) scale(.88)">${toppings(f.garnish)}</g>
+  <path d="M-63-7l9 54 7 6-6-60Z" fill="#fff5e0" opacity=".24"/><ellipse cx="0" cy="42" rx="43" ry="17" fill="#fff3d7" opacity=".82"/><g transform="translate(2 42) scale(1.02)">${toppings(f.garnish)}</g>
   <path d="M-51 58q49 12 100-3" fill="none" stroke="${f.dark}" stroke-width="4" opacity=".4" stroke-linecap="round"/>
   <ellipse cx="-7" cy="-25" rx="74" ry="27" fill="#fff6e3" stroke="${ink}" stroke-width="3.4"/>
   ${closed?'':`<ellipse cx="-7" cy="-25" rx="65" ry="21" fill="${water>.06?f.broth:'#f8df9c'}" opacity="${.82+water*.17}"/><svg x="-72" y="-46" width="130" height="42" viewBox="-72 -46 130 42"><clipPath id="noodle-top-${f.garnish}"><ellipse cx="-7" cy="-25" rx="65" ry="21"/></clipPath><g clip-path="url(#noodle-top-${f.garnish})"><ellipse data-broth="1" cx="-7" cy="-25" rx="65" ry="${water?21:0}" fill="${f.broth}" opacity="0"/>${lines}${soft?`<g transform="translate(8 -21) scale(1.15)">${toppings(f.garnish)}</g>`:added}</g></svg>`}`;

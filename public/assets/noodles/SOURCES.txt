@@ -1,2 +1,3 @@
 Kitchen backdrop and chef girl: original generated 2D game illustrations. The shelf, cups, toppings, cookware, kitten, controls and all moving props use individually rendered SVG designs based on the user's eight visual references.
 Display font: ZCOOL KuaiLe, SIL Open Font License 1.1 (see OFL.txt).
+Visual refit: kitchen-reference.webp and kitten.webp are new redraws from the six supplied in-chat reference views. shop.svg is a separately drawn shop background. The references were not available as downloadable source layers in this workspace.

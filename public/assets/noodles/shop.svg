@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 700">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#abd5f1"/><stop offset="1" stop-color="#d8e9f4"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#f3c7aa"/><stop offset="1" stop-color="#ffe4c9"/></linearGradient><g id="b"><path d="M3 19 5 7h3V2h7v5h3l2 12v15H3Z" fill="#fcc47d"/><path d="M4 18h15v9H4Z" fill="#fff2cd"/><path d="M9 2h5" stroke="#eea77c" stroke-width="4" stroke-linecap="round"/></g><g id="p"><rect x="2" y="4" width="18" height="29" rx="3" fill="#9cc8d8"/><path d="M2 14h18v10H2Z" fill="#fef1da"/><circle cx="11" cy="19" r="3" fill="#eab387"/></g></defs>
+<path fill="url(#sky)" d="M0 0h390v558H0z"/>
+<path d="M275 35q8-20 25-12 11-26 34-13 7 4 10 11 25-5 35 17Z" fill="#fff4eb"/>
+<path d="M72 0v149M260 0v149M360 0v149M0 38h390M0 94h390M0 137h390" fill="none" stroke="#ceb0ac" stroke-width="7" opacity=".75"/>
+<path d="M0 65c11-11 24-2 22 9 16-11 27 2 20 15 13-4 17 12 6 20L0 101Z" fill="#9eb883"/>
+<path fill="url(#floor)" d="M0 515h390v185H0Z"/>
+<path d="M0 553h390M0 589h390M0 635h390M0 690h390M78 515 30 700m104-185-26 185m75-185-3 185m49-185 19 185m37-185 54 185" fill="none" stroke="#d9a98b" opacity=".49" stroke-width="2"/>
+<path d="M0 98l40 23v330L0 474Zm390 0-40 23v330l40 25Z" fill="#c89281" stroke="#f4cbb1" stroke-width="5"/>
+<g opacity=".86"><use href="#b" x="-4" y="113"/><use href="#b" x="13" y="125"/><use href="#b" x="369" y="115"/><use href="#b" x="351" y="128"/><use href="#p" x="2" y="175"/><use href="#p" x="368" y="180"/><use href="#p" x="3" y="231"/><use href="#b" x="367" y="231"/><use href="#b" x="0" y="296"/><use href="#p" x="371" y="292"/><use href="#p" x="-3" y="354"/><use href="#b" x="367" y="352"/><use href="#b" x="1" y="410"/><use href="#p" x="371" y="408"/></g>
+<path d="m0 156 42 13M0 210l42 11M0 264l42 5M0 324l42 3M0 389h42m348-229-42 12m42 42-42 11m42 42-42 5m42 56-42 2m42 62h-42" fill="none" stroke="#f1c4ac" stroke-width="5"/>
+<g transform="translate(363 584) rotate(12)"><path d="M-26-10h58L24 38q-2 9-12 9h-27q-10 0-12-10Z" fill="#ed9982" stroke="#a76053" stroke-width="4"/><path d="M-14-9q0-34 18-32 16 2 16 32" fill="none" stroke="#b86d5d" stroke-width="5"/><path d="M-16 2v21M-4 2v23M9 2v23M21 2v21" stroke="#bd786a" stroke-width="5" stroke-linecap="round"/></g>
+</svg>

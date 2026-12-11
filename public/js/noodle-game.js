@@ -6,23 +6,23 @@ const SVG='http://www.w3.org/2000/svg';
 const timings={fill:3000,boil:15000,alert:3000,pour:2450,wait:5000,show:3000,eat:4950};
 const fsteps={
   select:['选择口味',''],
-  open:['第1步','沿箭头滑动撕开'],take:['第1步','取出三个调料包和叉子'],
+  open:['第1步','滑动撕开'],take:['第1步','取出三个调料包和叉子'],
   season:['第2步','任选一包调料'],
   sink:['第3步','把水壶拖到水槽'],tap:['第3步','打开水龙头'],
   fill:['第3步','正在接水'],stopTap:['第3步','接满啦，关闭水龙头'],
   stove:['第3步','把水壶拖到燃气灶'],ignite:['第3步','点火烧水'],
   boil:['第3步','水开后及时关火'],alert:['第3步','快关火！'],
   pourStart:['第4步','把热水壶拖到泡面上方'],pour:['第4步','正在加入热水'],
-  close:['第5步','向下滑动盖上泡面'],fork:['第5步','把叉子拖到盖上'],wait:['第5步','焖面中'],
+  close:['第5步','向下滑动盖上泡面'],fork:['第5步','把叉子拖到盖上'],wait:['第5步','焖 5 秒'],
   remove:['第5步','向外拖动拔出叉子'],reopen:['第5步','滑动揭开盖子'],
   show:['美味泡面','热腾腾，开动啦'],eat:['开动啦',''],success:['完成',''],failure:['厨房爆炸','水开后记得及时关火']
 };
 const clockStates=new Set(['boil','alert','wait']);
 const kettleHome={x:195,y:247},sinkPosition={x:79,y:258},stovePosition={x:315,y:250};
-const forkLeft={x:55,y:546},forkTop={x:203,y:430};
-const packageLocations=[[113,557],[200,557],[286,557]];
-const takeLocations=[[151,428],[192,419],[233,429],[257,431]];
-const shelfLocations=[[87,295],[197,295],[305,295],[137,448],[257,448]];
+const forkLeft={x:53,y:519},forkTop={x:194,y:408};
+const packageLocations=[[127,539],[220,539],[316,539]];
+const takeLocations=[[135,355],[177,351],[220,352],[252,353]];
+const shelfLocations=[[85,318],[195,318],[305,318],[127,476],[263,476]];
 const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
 const ease=p=>p*p*(3-2*p);
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -30,6 +30,7 @@ const ell=(x,y,rx,ry,fill)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" 
 const text=(x,y,content,cls='')=>`<text x="${x}" y="${y}" text-anchor="middle" class="${cls}">${content}</text>`;
 const group=(id,x,y,body,attrs='')=>`<g data-part="${id}" transform="translate(${x} ${y})" ${attrs}>${body}</g>`;
 const target=(id,x,y,body,label,attrs='')=>group(id,x,y,body,`data-action="${id}" tabindex="0" role="button" aria-label="${label}" ${attrs}`);
+const bowlPosition=state=>({open:384,take:384,season:405,sink:444,tap:444,fill:444,stopTap:444,stove:444,ignite:444,boil:444,alert:444,close:446,fork:446,wait:446,remove:446,reopen:446,failure:447,show:505,eat:505,success:505}[state]||470);
 const outline='class="noodle-glow"';
 function within(point,x,y,r){return distance(point,{x,y})<=r;}
 
@@ -38,11 +39,11 @@ function shelf(){
     const x=13+i*36.4;
     return `<path d="M${x} 167l${i===0?18:0} -22h${i===0?18:36.4}l${i===9?15:0} 22v26q-18 20-36.4 0Z" fill="${i%2?'#ffe5cc':'#ed8a7e'}" stroke="#be8067" stroke-width="1.4"/>`;
   }).join('');
-  return `<path d="M22 177h347v345q0 16-17 16H38q-16 0-16-16Z" fill="#b87957" stroke="#96593f" stroke-width="4"/>
+  return `<path d="M14 177h362v364q0 16-17 16H31q-17 0-17-16Z" fill="#b87957" stroke="#96593f" stroke-width="4"/>
   <path d="M28 190h28v334H28m311-334h24v333h-24" fill="#e0a77c"/>
   <path d="M43 197h305v155H43zm0 170h305v139H43" fill="#ab7154"/>
-  <path d="M42 334h306l12 30H31Zm0 151h306l12 27H31Z" fill="#edbd94"/>
-  <path d="M32 364h327m-326 149h325" fill="none" stroke="#a36749" stroke-width="7"/>
+  <path d="M42 328h306l12 38H31Zm0 154h306l12 40H31Z" fill="#edbd94"/>
+  <path d="M32 364h327m-326 157h325" fill="none" stroke="#a36749" stroke-width="7"/>
   ${canopy}`;
 }
 function spark(x,y,scale=1){
@@ -71,6 +72,8 @@ export function noodleGame(root,{back,complete}){
   const stepLabel=make('h3','noodle-step');
   const notice=make('p','noodle-notice');notice.setAttribute('aria-live','polite');
   const timer=make('output','noodle-time');timer.hidden=true;
+  timer.innerHTML='<svg aria-hidden="true" viewBox="0 0 44 48"><path d="M18 4h10v10H18zm14 8 5 5" stroke="#a64c36" stroke-width="4" fill="#f79a85"/><circle cx="23" cy="27" r="17" fill="#fc8d7d" stroke="#a64c36" stroke-width="3"/><circle cx="23" cy="27" r="12" fill="#fff2d3"/><path d="M23 19v8h6" fill="none" stroke="#aa4e36" stroke-width="3.5" stroke-linecap="round"/></svg><b></b>';
+  const timerValue=timer.querySelector('b');
   const action=make('button','noodle-main');action.type='button';
   const saveStatus=make('button','noodle-save');saveStatus.hidden=true;saveStatus.type='button';
   const overlay=make('div','noodle-paused');overlay.hidden=true;
@@ -111,14 +114,16 @@ export function noodleGame(root,{back,complete}){
     action.textContent={select:'开始制作',success:'再来一次',failure:'重新开始'}[state]||'';
     action.disabled=state==='select'&&chosen<0;
     const scene=state==='select'?drawShop():drawKitchen(f);
-    board.innerHTML=scene+group('cat',43,635,`<g transform="scale(.89)">${cat(state)}</g>`);
+    board.innerHTML=scene+group('cat',40,634,state==='failure'
+      ?`<g transform="scale(1.03)">${cat(state)}</g>`
+      :'<image x="-48" y="-82" width="101" height="127" href="/assets/noodles/kitten.webp"/>');
     parts=new Map([...board.querySelectorAll('[data-part]')].map(node=>[node.dataset.part,node]));
     display();
   }
   function drawShop(){
     return shelf()+FLAVORS.map((f,i)=>{
       const [x,y]=shelfLocations[i];
-      const shell=`<g transform="translate(4 -30) scale(.77)">${cup(f,{water:1,soft:true})}${text(-5,8,f.name,'noodle-pack-name')}</g>
+      const shell=`<g transform="translate(4 -48) scale(.71 .96)">${cup(f,{water:1,soft:true})}${text(-5,8,f.name,'noodle-pack-name')}</g>
       <rect x="-43" y="16" width="86" height="25" rx="13" fill="#fff3d8" stroke="${f.dark}" stroke-width="2.6"/>
       ${text(0,34,f.name,'noodle-item-label')}`;
       return target('flavor'+i,x,y,shell,f.name,i===chosen?`class="noodle-picked" aria-pressed="true"`:'aria-pressed="false"')+(i===chosen?spark(x-36,y-70,.7):'');
@@ -129,7 +134,7 @@ export function noodleGame(root,{back,complete}){
     const kitchenCat=['eat','success'].includes(state);
     const show=kitchenCat||state==='show';
     const water=['close','fork','wait','remove','reopen','show','eat','success'].includes(state)?1:state==='pour'?elapsed/timings.pour:0;
-    const closed=['open','fork','wait','remove','reopen'].includes(state);
+    const closed=['fork','wait','remove','reopen'].includes(state);
     const lift=['open','close','reopen'].includes(state);
     const cookware=
       group('sink',76,279,`<g transform="scale(.88)">${SINK}</g>`)+
@@ -140,34 +145,47 @@ export function noodleGame(root,{back,complete}){
       group('stream',0,0,'<path d="" class="noodle-stream-edge"/><path d="" class="noodle-stream"/>')+
       cue('kettle',kettleAt.x,kettleAt.y,`<g transform="scale(.93)">${kettle()}</g>`,'水壶',['sink','stove','pourStart'].includes(state))+
       group('kSteam',196,200,'<path class="noodle-steam" d="M-8 8q-15-10-4-22t-2-23m20 45q-8-13 1-24t1-18"/>');
-    const bowlY=show?505:470;
-    const bowlScale=show?1.62:1.48;
-    const bowlBody=`<g transform="scale(${bowlScale})">${cup(f,{closed,water,soft:show||water>.08,seasonings:[...seasoned]})}
+    const bowlY=bowlPosition(state);
+    const bowlScale=show?1.62:1.27;
+    const bowlHeight=show?1.62:1.53;
+    const bowlBody=`<g transform="scale(${bowlScale} ${bowlHeight})">${cup(f,{closed,water,soft:show||water>.08,seasonings:[...seasoned]})}
       ${text(-7,11,f.name,'noodle-pack-name')}</g>`;
-    const lidPlate=`<g transform="scale(${bowlScale})">${lid(f)}<path d="M55-22q22-8 30 7" stroke="#ffd66b" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+    const peel=state==='open'||state==='reopen';
+    const foil=`<path d="M-71-12C-36-9 8-32 38-54 56-67 77-55 76-37 64-53 45-36 26-21-1-1-43 13-71-12Z" fill="#eee0db" stroke="#8f4d38" stroke-width="3.5"/><path d="M-55-11C-8-20 24-50 52-56" fill="none" stroke="#fff7eb" stroke-width="4" stroke-linecap="round"/>`;
+    const lidPlate=`<g transform="scale(${bowlScale} ${bowlHeight})">${peel?foil:lid(f)}<path d="M55-22q22-8 30 7" stroke="#ffd66b" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
     const bowl=ell(191,bowlY+60,109,15,'#bd706949')+group('cup',197,bowlY,bowlBody)+
       (lift?target('lid',197,bowlY,lidPlate,'泡面盖',outline):closed?group('lid',197,bowlY,lidPlate):'')+
       group('steam',190,bowlY-66,'<path class="noodle-steam" d="M-45 14q-16-12-3-25t-3-21m47 43q-16-15-1-33t-2-25m46 58q-14-18 0-30t2-20"/>');
     const items=drawItems(f);
+    const waterSteps=['sink','tap','fill','stopTap','stove','ignite','boil','alert'].includes(state);
+    const diagram=waterSteps?group('diagram',0,0,
+      '<rect x="22" y="316" width="149" height="40" rx="20" fill="#fff0cd" stroke="#eaaa53" stroke-width="3"/><rect x="220" y="316" width="149" height="40" rx="20" fill="#fff0cd" stroke="#eaaa53" stroke-width="3"/><path d="M185 335h22m-8-8 8 8-8 8" fill="none" stroke="#efab35" stroke-width="6" stroke-linecap="round"/>'+text(96,342,'① 接满水','noodle-item-label')+text(294,342,'② 烧开 15 秒','noodle-item-label')):'';
+    const seasoningGuide=state==='season'&&activePacket!==null
+      ? group('season-guide',0,0,'<path d="M124 499q-4-23 19-39m-13 0h13v13m155 26q2-23-21-39m0 13v-13h13" class="noodle-season-guide"/>','class="noodle-hand"'):'';
+    const stagedTools=['open','sink','tap','fill','stopTap','stove','ignite','boil','alert','failure'].includes(state)
+      ? packageLocations.map(([x,y],i)=>group('sachet-art'+i,x,y,`<g transform="rotate(${(i-1)*7}) scale(1.02)">${packet(f,i)}</g>`)).join(''):'';
+
     const girl=kitchenCat?'<image x="70" y="200" width="251" height="294" href="/assets/noodles/girl.webp" class="noodle-girl"/>':'';
     const swallowing=kitchenCat?`<path data-part="biteLine" class="noodle-bite-line" d=""/> ${group('biteFork',197,466,`<g transform="scale(.86)">${FORK}</g>`)}`:'';
     const shine=show?spark(99,426)+spark(302,413)+spark(284,564,.8):'';
     const disaster=state==='failure'?drawFailure():state==='success'?drawSuccess():'';
     const directions={
-      open:[247,420,0],reopen:[248,421,0],close:[277,373,107],
+      open:[239,293,-8],reopen:[248,397,0],close:[277,353,107],
       sink:[151,277,165],stove:[220,282,-12],pourStart:[276,331,110],
-      fork:[97,506,-50],remove:[249,424,3],ignite:[355,291,180],alert:[355,291,180]
+      fork:[97,506,-50],remove:[254,413,3],ignite:[355,291,180],alert:[355,291,180]
     }[state];
-    const hand=state==='open'||state==='reopen'?'<image x="258" y="402" width="48" height="50" href="/assets/balloon/hand.svg" class="noodle-hand"/>':'';
+    const hand=state==='open'||state==='reopen'||state==='season'&&activePacket!==null
+      ? `<image x="${state==='season'?242:246}" y="${state==='open'?303:state==='season'?302:383}" width="49" height="51" href="/assets/balloon/hand.svg" class="noodle-hand"/>`:'';
     const arrow=directions?group('guide',directions[0],directions[1],`<g transform="rotate(${directions[2]})"><path d="M-17 12Q-7-5 18-5m-10-8 10 8-10 8" class="noodle-arrow-rim"/><path d="M-17 12Q-7-5 18-5m-10-8 10 8-10 8" class="noodle-arrow"/></g>`,'class="noodle-direction"'):'';
 
-    return cookware+girl+bowl+items+swallowing+shine+disaster+arrow+hand;
+    const forkProp=state==='open'?group('fork-preview',forkLeft.x,forkLeft.y,`<g transform="rotate(21) scale(1.18)">${FORK}</g>`):'';
+    return cookware+diagram+girl+bowl+items+seasoningGuide+stagedTools+forkProp+swallowing+shine+disaster+arrow+hand;
   }
   function drawItems(f){
     if(state==='take'){
       return takeLocations.map(([x,y],i)=>taken.has(i)
         ?i===3?group('placedFork',forkLeft.x,forkLeft.y,`<g transform="rotate(22) scale(.9)">${FORK}</g>`):group('placed'+i,...packageLocations[i],`<g transform="scale(.70)">${packet(f,i)}</g>`)
-        :target('take'+i,x,y,`<g transform="rotate(${(i-1)*13}) scale(${i===3?.53:.52})">${i===3?FORK:packet(f,i)}</g>`,i===3?'取出叉子':'取出'+f.packets[i],outline)).join('');
+        :target('take'+i,x,y,`<circle r="12" fill="transparent"/><g transform="rotate(${(i-1)*13}) scale(${i===3?.53:.52})">${i===3?FORK:packet(f,i)}</g>`,i===3?'取出叉子':'取出'+f.packets[i],outline)).join('');
     }
     if(state==='season'){
       const rows=packageLocations.map(([x,y],i)=>seasoned.has(i)||i===activePacket?'':target('packet'+i,x,y,
@@ -176,7 +194,7 @@ export function noodleGame(root,{back,complete}){
         `<g data-squeeze transform="rotate(-22) scale(1.12)">${packet(f,activePacket)}${opened?'<path d="M-24 30l9-8 10 8 11-8 10 8" fill="none" stroke="#fff6db" stroke-width="3"/>':''}</g>`,
         f.packets[activePacket],outline);
       return group('fork',forkLeft.x,forkLeft.y,`<g transform="rotate(25) scale(.9)">${FORK}</g>`)+rows+current+
-        group('oil',0,0,'<path d="M225 381q5 29-22 58" fill="none" stroke-linecap="round"/>')+
+        group('oil',0,0,'<path d="M225 363q5 11-22 10" fill="none" stroke-linecap="round"/>')+
         group('flakes',0,0,Array.from({length:19},(_,i)=>`<ellipse cx="0" cy="0" rx="${i%3===0?4:2.4}" ry="${i%3===0?3:2}" fill="${activePacket===2?['#9cb760','#e5a251','#ad7348'][i%3]:activePacket===1?f.broth:'#cb9558'}"/>`).join(''));
     }
     if(['fork','remove'].includes(state)){
@@ -190,7 +208,7 @@ export function noodleGame(root,{back,complete}){
   function drawFailure(){
     const dust=Array.from({length:17},(_,i)=>ell(30+(i*89)%335,200+(i*51)%421,9+i%14,5+i%10,i%2?'#543b3760':'#402d2c55')).join('');
     const clouds=Array.from({length:12},(_,i)=>ell(195+Math.cos(i*.55)*105,194+Math.sin(i*.55)*41,36+i%3*5,35,i%2?'#ffc26e':'#ffe1a2')).join('');
-    return group('disaster',0,0,`<path d="M0 0h390v700H0z" fill="#33212b" opacity=".40"/>${dust}<g class="noodle-blast">${clouds}${text(195,209,'厨房爆炸','noodle-boom')}</g><g class="noodle-smoke">${ell(326,241,21,19,'#77615d')}${ell(307,226,23,20,'#6e5656')}${ell(328,201,30,24,'#725b55')}</g>`);
+    return group('disaster',0,0,`<path d="M0 0h390v700H0z" fill="#33212b" opacity=".40"/>${dust}<path d="M6 183l33-30 13 54-29 21 26 25m281-91 27-9-5 37 28 12-13 23" fill="none" stroke="#ebc0a57b" stroke-width="2.5"/><g class="noodle-blast"><path d="M39 231l46-48-21-41 55 8 31-31 34 36 43-39 17 37 67-29-9 48 47 27-41 23-5 31-47-11-56 22-61-18-67 19 6-30Z" fill="#ffae45" stroke="#f6c961" stroke-width="4"/>${clouds}${text(195,209,'厨房爆炸','noodle-boom')}</g><g class="noodle-smoke">${ell(326,241,21,19,'#77615d')}${ell(307,226,23,20,'#6e5656')}${ell(328,201,30,24,'#725b55')}</g>`);
   }
   function drawSuccess(){
     const bits=Array.from({length:17},(_,i)=>{
@@ -208,15 +226,15 @@ export function noodleGame(root,{back,complete}){
   function display(){
     if(state==='select')return;
     const progress=drag?.kind==='lid'?drag.amount:0;
-    if(state==='open'||state==='reopen')transform('lid',197+progress*21,470-progress*40,-progress*26,1,1-progress*.24);
+    if(state==='open'||state==='reopen')transform('lid',197+progress*21,bowlPosition(state)-progress*40,-progress*26,1,1-progress*.24);
     if(state==='close'){
       const gap=1-progress;
-      transform('lid',197+gap*47,470-gap*71,-gap*30,1,1-gap*.22);
+      transform('lid',197+gap*47,bowlPosition(state)-gap*71,-gap*30,1,1-gap*.22);
     }
     const openedTap=state==='fill'||state==='stopTap';
     const heated=['boil','alert','pourStart','pour'].includes(state);
     visible('flame',state==='boil'||state==='alert');visible('kSteam',heated);
-    visible('steam',['pour','wait','remove','reopen','show','eat','success'].includes(state));
+    visible('steam',['season','pour','wait','remove','reopen','show','eat','success'].includes(state));
     if(heated){
       const buildup=state==='boil'?1-remaining/timings.boil+elapsed/timings.boil:1;
       transform('kSteam',kettleAt.x,kettleAt.y-36,0,.62+clamp(buildup,0,1)*.38);
@@ -261,7 +279,7 @@ export function noodleGame(root,{back,complete}){
       [...flakes.children].forEach((piece,i)=>{
         const phase=(elapsed*.0024+i*.129)%1;
         piece.setAttribute('cx',219-phase*25+Math.sin(i*4.1)*12*phase);
-        piece.setAttribute('cy',380+phase*phase*67);
+        piece.setAttribute('cy',353+phase*phase*32);
       });
     }
     if(clockStates.has(state)){
@@ -269,7 +287,7 @@ export function noodleGame(root,{back,complete}){
       const value=Math.ceil(Math.max(0,duration-elapsed)/1000);
       if(second!==value){
         if(state==='wait'||(state==='boil'&&value<=3))sfx('tick');
-        second=value;timer.textContent=value+'s';
+        second=value;timerValue.textContent=value+'s';
         if(state==='boil'||state==='alert')setNoodleBoilLevel(state==='alert'?1:1-(remaining-elapsed)/timings.boil);
       }
     }
@@ -331,7 +349,7 @@ export function noodleGame(root,{back,complete}){
       else if(state==='reopen'){sfx('shine');go('show');}
     }
     if(current.kind==='tear'&&current.amount>=.62){
-      opened=true;sfx('tear');render();notice.textContent='按压或滑动挤出调料';
+      opened=true;sfx('tear');render();notice.textContent='加入调料';
     }
     if(current.kind==='move')drop(current);
     if(current.kind==='squeeze'&&squeezed>=1)finishPacket();
@@ -344,7 +362,7 @@ export function noodleGame(root,{back,complete}){
       else if(state==='stove'&&within(point,315,264,57)){kettleAt=stovePosition;sfx('place');go('ignite');}
       else if(state==='pourStart'&&point.x>113&&point.x<294&&point.y>=317&&point.y<=491){go('pour');}
       else {transform(id,home.x,home.y);part(id)?.animate([{translate:`${point.x-home.x}px ${point.y-home.y}px`},{translate:'0 0'}],{duration:240,easing:'ease-out'});}
-    }else if(state==='fork'&&within(point,195,435,77)){
+    }else if(state==='fork'&&within(point,forkTop.x,forkTop.y,77)){
       sfx('insert');go('wait');
     }else if(state==='remove'&&distance(point,home)>50){
       sfx('insert');go('reopen');
