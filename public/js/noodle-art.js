@@ -21,15 +21,21 @@ function toppings(kind){
   };
   return styles[kind]+scallions();
 }
-export function cup(f,{closed=false,water=0,soft=false,seasonings=[]}={}){
+export function cup(f,{closed=false,water=0,soft=false,seasonings=[],packaging}={}){
   const lines=Array.from({length:7},(_,i)=>`<path d="M-53 ${-38+i*6}q12-8 24 0t24 0t24 0t24 0" fill="none" stroke="${soft?'#ffe59b':'#f5cb6c'}" stroke-width="3.5" stroke-linecap="round"/>`).join('');
+  const strands=soft?lines:Array.from({length:16},(_,i)=>{
+    const x=-65+(i%3)*11,y=-43+i*2.8;
+    return `<path d="M${x} ${y} q7-6 14 0t15 0t13 0q8-7 15-1t14 0t14 1" fill="none" stroke="${i%3===0?'#ffe69e':'#ecc06b'}" stroke-width="3.3" stroke-linecap="round"/>`;
+  }).join('');
+  const wrapper=packaging?`<clipPath id="noodle-wrapper"><path d="M-76-17H62L51 64Q14 87-52 66Z"/></clipPath>
+    <image href="/assets/noodles/original/${packaging}.webp" x="-80" y="-44" width="150" height="120" preserveAspectRatio="none" clip-path="url(#noodle-wrapper)"/>`:'';
   const added=seasonings.map((id,i)=>`<g transform="translate(${(id-1)*24} ${-17+i*3}) scale(.55)">${id===2?toppings(f.garnish):`<ellipse rx="${id?19:14}" ry="6" fill="${id?f.broth:'#b87343'}" opacity=".76"/>`}</g>`).join('');
   return `<path d="M-76-24 62-24l-11 88Q14 87-52 66Z" fill="${f.color}" stroke="${ink}" stroke-width="3.8" stroke-linejoin="round"/>
   <path d="M-68 11Q-7 33 59 7L55 37Q-10 57-62 36Z" fill="${cream}" opacity=".83"/>
   <path d="M-63-7l9 54 7 6-6-60Z" fill="#fff5e0" opacity=".24"/><ellipse cx="0" cy="42" rx="43" ry="17" fill="#fff3d7" opacity=".82"/><g transform="translate(2 42) scale(1.02)">${toppings(f.garnish)}</g>
   <path d="M-51 58q49 12 100-3" fill="none" stroke="${f.dark}" stroke-width="4" opacity=".4" stroke-linecap="round"/>
-  <ellipse cx="-7" cy="-25" rx="74" ry="27" fill="#fff6e3" stroke="${ink}" stroke-width="3.4"/>
-  ${closed?'':`<ellipse cx="-7" cy="-25" rx="65" ry="21" fill="${water>.06?f.broth:'#f8df9c'}" opacity="${.82+water*.17}"/><svg x="-72" y="-46" width="130" height="42" viewBox="-72 -46 130 42"><clipPath id="noodle-top-${f.garnish}"><ellipse cx="-7" cy="-25" rx="65" ry="21"/></clipPath><g clip-path="url(#noodle-top-${f.garnish})"><ellipse data-broth="1" cx="-7" cy="-25" rx="65" ry="${water?21:0}" fill="${f.broth}" opacity="0"/>${lines}${soft?`<g transform="translate(8 -21) scale(1.15)">${toppings(f.garnish)}</g>`:added}</g></svg>`}`;
+  ${wrapper}<ellipse cx="-7" cy="-25" rx="74" ry="27" fill="#fff6e3" stroke="${ink}" stroke-width="3.4"/>
+  ${closed?'':`<ellipse cx="-7" cy="-25" rx="65" ry="21" fill="${water>.06?f.broth:'#f8df9c'}" opacity="${.82+water*.17}"/><svg x="-72" y="-46" width="130" height="42" viewBox="-72 -46 130 42"><clipPath id="noodle-top-${f.garnish}"><ellipse cx="-7" cy="-25" rx="65" ry="21"/></clipPath><g clip-path="url(#noodle-top-${f.garnish})"><ellipse data-broth="1" cx="-7" cy="-25" rx="65" ry="${water?21:0}" fill="${f.broth}" opacity="0"/>${strands}${soft?`<g transform="translate(8 -21) scale(1.15)">${toppings(f.garnish)}</g>`:added}</g></svg>`}`;
 }
 export function lid(f){
   return `<path d="M57-17q15-7 28 2l-3 12-20 3z" fill="#fff2d8" stroke="${ink}" stroke-width="3"/>

@@ -1161,7 +1161,8 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .noodle-game.noodle-source-mode[data-stage=wait] .noodle-time{top:calc(50% - min(8.5cqw,4.7cqh));left:52%;border:0;padding:4px 20px 4px 30px;background:none;box-shadow:none}
 .noodle-game.noodle-source-mode[data-stage=wait] .noodle-time::before{background-image:url("/assets/noodles/original/wait-clock.webp");inset:-24px -19px -28px}
 .noodle-game.noodle-source-mode[data-stage=wait] .noodle-time::after{content:none}
-.noodle-source-selected{filter:drop-shadow(1px 0 #fff6de) drop-shadow(-1px 0 #fff6de) drop-shadow(0 0 5px #ffd02a)}
+.noodle-game[data-stage=select] .noodle-notice{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.noodle-board [data-action^=flavor]:focus-visible>rect:first-child{stroke:#82412c;stroke-width:2;stroke-dasharray:3 3}
 .noodle-source-disabled{opacity:.76}
 .noodle-source-mode .noodle-mast{display:block;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .noodle-source-mode .noodle-board [data-action]{-webkit-tap-highlight-color:transparent;outline:none}
