@@ -423,7 +423,7 @@ export function appleGame(root,{ready}){
     if(index===0){
       if(!moveAt&&t>=spawn){
         const slot=falling.length;
-        falling.push({x:54+Math.random()*252,y:-22,v:90+Math.random()*30,phase:slot+t});playSound('fall');spawn=t+.78;
+        falling.push({x:54+Math.random()*252,y:-22,v:90+Math.random()*30,phase:slot+t});spawn=t+.78;
       }
       for(const item of falling){
         const prev=item.y;item.y+=item.v*dt;item.v+=86*dt;
