@@ -1,3 +1,4 @@
+import {noodleGame} from './noodle-game.js';
 import {balloonGame} from './balloon-game.js';
 import {descentGame} from './descent-game.js';
 import {jumpGame} from './jump-game.js';
@@ -432,15 +433,16 @@ async function startGame(dayIndex,replay=false){
   document.body.dataset.game=day.type;
   if(day.type==='christmas'){openChristmas(day,version);return;}
   if(day.type==='jump'){openJump(day,version);return;}
-  if(day.type==='descent'||day.type==='balloon'){
+  if(['descent','balloon','noodles'].includes(day.type)){
     musicScene(day.type);
-    const mount=day.type==='balloon'?balloonGame:descentGame;
+    const mount={balloon:balloonGame,descent:descentGame,noodles:noodleGame}[day.type];
     const stage=make('section');main.append(stage);
     controller=mount(stage,{
       back:()=>goHome('calendar'),
-      complete:async count=>{
+      complete:async value=>{
         if(has(day.day))return;
-        const result=await api('checkin',{day:day.day,art:{[day.type]:1,count}});
+        const art=day.type==='noodles'?{noodles:1,flavor:value}:{[day.type]:1,count:value};
+        const result=await api('checkin',{day:day.day,art});
         if(renderVersion!==version)return;
         const next=await readState();
         if(renderVersion!==version)return;
@@ -713,7 +715,7 @@ async function showRecord(dayNumber){
   if(dayNumber===45&&expectedModal===modalVersion){
     dialogBody.querySelector('.output-actions')?.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   }
-  if((isTest||(['christmas','jump','descent','balloon'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
+  if((isTest||(['christmas','jump','descent','balloon','noodles'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
     const actions=dialogBody.querySelector('.output-actions');
     actions?.append(button('再试玩一次',{glyph:'redo',className:'outline-button',handler:()=>{closeDialog();startGame(dayNumber,true);}}));
   }

@@ -1,3 +1,4 @@
+import {noodleArtwork} from './noodle-art.js';
 import {balloonArtwork} from './balloon-art.js';
 import {descentArtwork} from './descent-art.js';
 import {jumpKeepsake} from './jump-art.js';
@@ -43,7 +44,7 @@ export function loadImage(src) {
 }
 export async function artwork(day,art={}) {
   const node=canvas();const ctx=node.getContext('2d');
-  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent'||day.type==='balloon')&&art.strokes)day={...day,type:'paint'};
+  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent'||day.type==='balloon'||day.type==='noodles')&&art.strokes)day={...day,type:'paint'};
   if(day.type==='wood'&&!art.wood&&art.count===30)day={...day,type:'boss'};
   if(day.type==='dumpling'){
     background(ctx,'#f9ded1');oval(ctx,240,275,198,128,'#fff1db');
@@ -54,6 +55,8 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='noodles'&&art.noodles===1){
+    ctx.drawImage(await noodleArtwork(art.flavor),0,0);
   }else if(day.type==='balloon'&&art.balloon===1){
     ctx.drawImage(await balloonArtwork(),0,0);
   }else if(day.type==='descent'&&art.descent===1){

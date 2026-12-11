@@ -1053,3 +1053,69 @@ body[data-screen=game][data-game=balloon] .site{background:#96d8f4}
 .balloon-game .balloon-status{bottom:calc(137px + env(safe-area-inset-bottom));left:50%;translate:-50%;border-radius:20px;background:#fff6e8;padding:5px 11px;font:700 12px/1.2 "Spring Sans",sans-serif}
 .balloon-retry{bottom:calc(171px + env(safe-area-inset-bottom));left:50%;translate:-50%}
 @media(prefers-reduced-motion:reduce){.balloon-game *{animation:none!important}}
+
+@font-face{font-family:"Noodle Display";src:url("/assets/noodles/display.woff") format("woff");font-display:swap}
+body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
+.noodle-game{position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;container-type:size;touch-action:none;user-select:none;-webkit-user-select:none;color:#87452f;background:#f6ceb1 url("/assets/noodles/kitchen.webp") center/cover no-repeat;font-family:"Noodle Display","Spring Sans",sans-serif}
+.noodle-game[data-stage=select]{background:linear-gradient(180deg,#b3daef 0 34%,#f8dac1 34% 100%)}
+.noodle-game[data-stage=select]::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffffff35 0 2%,transparent 2% 24%,#e8bda3a0 24% 26%,transparent 26% 73%,#e8bda3a0 73% 75%,transparent 75%),repeating-linear-gradient(0deg,transparent 0 48px,#dba99427 48px 51px);pointer-events:none}
+.noodle-game [hidden]{display:none!important}
+.noodle-game :is(h2,h3,p){margin:0}
+.noodle-board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible;outline:0}
+.noodle-board [data-action]{cursor:pointer}
+.noodle-board text{pointer-events:none}
+.noodle-board [data-action]:focus-visible{filter:drop-shadow(1px 2px 3px #f7cb44) drop-shadow(-2px -2px 3px #fff7c3);outline:0}
+.noodle-glow,.noodle-picked{filter:drop-shadow(1px 1px 1px #fffbe0) drop-shadow(0 0 4px #ffde73)}
+.noodle-pack-name{font:400 22px "Noodle Display","Spring Sans",sans-serif;fill:#713e2e;stroke:#fff5dd;stroke-width:3px;paint-order:stroke fill}
+.noodle-item-label{font:400 16px "Noodle Display","Spring Sans",sans-serif;fill:#784334}
+.noodle-tiny{font:400 12px "Noodle Display","Spring Sans",sans-serif;fill:#814837;stroke:#fff4df;stroke-width:2px;paint-order:stroke fill}
+.noodle-hud{position:absolute;z-index:3;top:calc(4px + env(safe-area-inset-top));left:8px;right:8px;height:clamp(78px,14cqh,119px);pointer-events:none}
+.noodle-mast{position:absolute;top:-5px;left:50%;translate:-50%;width:min(76%,360px);height:100%;display:grid;place-items:center}
+.noodle-mast>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.noodle-mast h2{position:relative;top:12%;font-size:clamp(23px,8.1cqw,42px);white-space:nowrap;color:#853c2c;line-height:1.1;-webkit-text-stroke:.17em #fff9e8;paint-order:stroke fill;rotate:-2deg;letter-spacing:-.05em}
+.noodle-icon{position:absolute;top:10px;width:39px;height:38px;border:2px solid #ad6a54;border-radius:15px;background:#fff1d9;color:#9e573f;box-shadow:0 3px 0 #d5907687;pointer-events:auto;padding:6px;display:grid;place-items:center}
+.noodle-icon:first-child{left:0}
+.noodle-icon:last-child{right:0}
+.noodle-icon img,.noodle-icon svg{width:100%;height:100%}
+.noodle-icon svg{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.noodle-icon.muted:after{content:"";position:absolute;width:24px;height:3px;background:#a25d45;border-radius:5px;rotate:46deg}
+.noodle-game .noodle-step{position:absolute;top:calc(12.2% + env(safe-area-inset-top));left:50%;translate:-50%;padding:4px 24px 6px;border:3px solid #a66b52;border-radius:29px;white-space:nowrap;background:#fff1d6;color:#83432e;box-shadow:0 4px 0 #d48e74a0;font-size:clamp(21px,6.3cqw,31px);line-height:1.1;pointer-events:none;z-index:2}
+.noodle-game[data-stage=failure] .noodle-step,.noodle-game[data-stage=success] .noodle-step{display:none}
+.noodle-game .noodle-notice{position:absolute;z-index:2;bottom:calc(8.5% + env(safe-area-inset-bottom));left:50%;translate:-50%;padding:5px 13px;border:2px solid #efb46a;border-radius:24px;white-space:nowrap;background:#fff2d6;color:#8c4a36;font-size:clamp(14px,4.1cqw,22px);line-height:1.19;pointer-events:none}
+.noodle-notice:empty{display:none}
+.noodle-game[data-stage=failure] .noodle-notice{bottom:calc(15% + env(safe-area-inset-bottom))}
+.noodle-main{border:3px solid #fff6e2;border-radius:43px;background:linear-gradient(#ff947f,#f26e5d);color:#fff7e3;font:400 clamp(24px,7.5cqw,38px)/1.16 "Noodle Display","Spring Sans",sans-serif;padding:10px 22px 12px;box-shadow:0 4px 0 #b8634f,0 0 0 2px #a1523b;white-space:nowrap}
+.noodle-game>.noodle-main{position:absolute;z-index:3;bottom:calc(5% + env(safe-area-inset-bottom));left:52%;translate:-50%;min-width:52%}
+.noodle-main:disabled{opacity:.74}
+.noodle-main:active{scale:.98}
+.noodle-time{position:absolute;z-index:3;top:43%;left:50%;translate:-50%;min-width:58px;padding:6px 18px;border:3px solid #c77856;border-radius:35px;background:#fff0d0;color:#a7513c;font:900 clamp(27px,8.2cqw,42px)/1 "Spring Sans",sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 0 #fff8e1}
+.noodle-game[data-stage=wait] .noodle-time{top:46%}
+.noodle-time.urgent{color:#b14334;animation:noodle-wiggle .38s ease-in-out infinite alternate}
+@keyframes noodle-wiggle{to{rotate:4deg;scale:1.06}}
+.noodle-stream,.noodle-stream-edge{fill:none;stroke-linecap:round;stroke-width:6;stroke:#84d0e8}
+.noodle-stream{stroke:#d8f5f7;stroke-width:2.5;stroke-dasharray:11 8;animation:noodle-flow .45s linear infinite}
+@keyframes noodle-flow{to{stroke-dashoffset:-38}}
+.noodle-flame{transform-box:fill-box;transform-origin:50% 100%;animation:noodle-flame .33s ease-in-out infinite alternate}
+@keyframes noodle-flame{to{scale:1 .79}}
+.noodle-steam{fill:none;stroke:#fffbef;stroke-width:7;stroke-linecap:round;opacity:.8;animation:noodle-steam 1.6s ease-out infinite}
+@keyframes noodle-steam{0%{translate:0 8px;opacity:.12}45%{opacity:.68}100%{translate:3px -9px;opacity:0}}
+.noodle-bite-line{fill:none;stroke:#ffdf83;stroke-width:3;stroke-linecap:round}
+.noodle-girl{transform-box:fill-box;transform-origin:50% 90%;animation:noodle-girl 1.65s ease-in-out infinite}
+@keyframes noodle-girl{50%{translate:0 -4px;rotate:1.7deg}}
+.noodle-boom,.noodle-win{font:400 49px "Noodle Display","Spring Sans",sans-serif;fill:#ab3e2d;stroke:#fff4d7;stroke-width:9;stroke-linejoin:round;paint-order:stroke fill}
+.noodle-blast,.noodle-victory{transform-box:fill-box;transform-origin:center;animation:noodle-bounce .72s cubic-bezier(.22,.76,.35,1.13) both}
+@keyframes noodle-bounce{0%{opacity:0;scale:.4;rotate:-6deg}67%{opacity:1;scale:1.06;rotate:2deg}100%{opacity:1;scale:1;rotate:0deg}}
+.noodle-smoke{animation:noodle-smoke 1.8s ease-out both}
+@keyframes noodle-smoke{from{opacity:0;translate:0 18px}to{opacity:.75;translate:0 -6px}}
+.noodle-save{position:absolute;z-index:4;bottom:calc(15% + env(safe-area-inset-bottom));left:50%;translate:-50%;min-height:31px;border:1px solid #eeaa81;border-radius:19px;background:#fff1d5;color:#8b503d;font:700 13px "Spring Sans",sans-serif;padding:4px 12px}
+.noodle-paused{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:#7b453d65}
+@media(prefers-reduced-motion:reduce){.noodle-game *{animation:none!important}}
+.noodle-direction,.noodle-hand{pointer-events:none}
+.noodle-direction{animation:noodle-point .75s ease-in-out infinite alternate}
+@keyframes noodle-point{to{translate:3px -3px}}
+.noodle-arrow,.noodle-arrow-rim{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.noodle-arrow-rim{stroke:#fff8e5;stroke-width:10}
+.noodle-arrow{stroke:#ffc243;stroke-width:5}
+.noodle-ribbon{font:400 17px "Noodle Display","Spring Sans",sans-serif;fill:#fff7df}
+.noodle-game:is([data-stage=eat],[data-stage=success]) .noodle-board [data-part=cat]{animation:noodle-clap .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes noodle-clap{to{translate:0 -3px;rotate:3deg}}
