@@ -1172,3 +1172,6 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .noodle-photo-time{font:900 25px "Spring Sans",sans-serif;fill:#8b4127;stroke:#fff0cf;stroke-width:1.6;paint-order:stroke fill}
 .noodle-photo-time.steep{font-size:46px;fill:#b7442d;stroke:#fff3df;stroke-width:3.5}
 .noodle-board [data-part=photo-clock]{pointer-events:none}
+.noodle-board :is([data-part=hint-tag],[data-part=wait-tag],[data-part=water-guide]){pointer-events:none}
+.noodle-source-mode .noodle-board [data-action].noodle-glow{filter:drop-shadow(0 0 2px #ffe4a0) drop-shadow(0 0 3px #ffcf65)}
+.noodle-source-mode .noodle-board [data-action] image{pointer-events:visiblePainted}

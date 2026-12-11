@@ -3,3 +3,5 @@ Display font: ZCOOL KuaiLe, SIL Open Font License 1.1 (see OFL.txt).
 Visual refit: kitchen-reference.webp and kitten.webp are new redraws from the six supplied in-chat reference views. shop.svg is a separately drawn shop background. The references were not available as downloadable source layers in this workspace.
 
 Original artwork pass: all source PNGs are in design/noodle-references. The original/ runtime directory contains cropped artwork and locally repaired background plates from the user's ZIP. Source PNGs remain unchanged. The game uses independent image layers for the draggable kettle, foil, fork, and seasoning, with the existing gesture and timer logic.
+
+Clean-layer revision: outlined kettle, foil, fork, packets, sink and stove are freshly traced from source 2, with a transparent kettle handle opening. Source 3 supplies the open bowl. Continuous kitchen surfaces reuse the standalone illustrated kitchen plate, with the original title, stage placards and cat retained. Timer surrounds are fully separate vector UI.
