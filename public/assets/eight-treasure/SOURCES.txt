@@ -1,0 +1,4 @@
+Rice, ingredients, cookware, and tableware: original vector illustrations in js/eight-treasure-art.js.
+Kitchen: reused noodles/kitchen.webp from this project, with a lantern and Chinese knot drawn for this level.
+Greeting: custom layout using Noto Sans CJK outlines. See ../new-year-confetti/lettering-license.txt.
+Audio: reused the project's kitchen, noodles, and dumpling tracks and effects.

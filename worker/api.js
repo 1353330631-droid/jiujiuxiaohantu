@@ -60,6 +60,7 @@ function checkedArt(day,art) {
   if (!art || typeof art!=='object') return null;
   const count = art.count;
   if(day.type==='dumpling')return count===9?{count}:null;
+  if(day.type==='eight-treasure')return art['eight-treasure']===1&&count===day.target?{'eight-treasure':1,count}:null;
   if(day.type==='new-year-sweep')return art['new-year-sweep']===1&&count===day.target?{'new-year-sweep':1,count}:null;
   if(day.type==='new-year')return art['new-year']===1&&count===day.target?{'new-year':1,count}:null;
   if(day.type==='cat-nook')return art.catNook===1?{catNook:1}:null;

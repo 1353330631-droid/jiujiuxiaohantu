@@ -1,3 +1,4 @@
+import {eightTreasure,prepareEightTreasure} from './eight-treasure.js';
 import {newYearSweep,prepareNewYearSweep} from './new-year-sweep.js';
 import {newYearConfetti,prepareNewYearConfetti} from './new-year-confetti.js';
 import {catNook,prepareCatNook} from './cat-nook.js';
@@ -433,13 +434,14 @@ async function startGame(dayIndex,replay=false){
   if(dayIndex!==state.activeDay||screen==='game')return;
   const day=calendar[dayIndex-1];
   let shopCups;
-  if(['noodles','cat-nook','new-year','new-year-sweep'].includes(day.type)){
+  if(['noodles','cat-nook','new-year','new-year-sweep','eight-treasure'].includes(day.type)){
     const pendingVersion=renderVersion;
     try{
       if(day.type==='noodles')shopCups=await prepareNoodleShop();
       else if(day.type==='cat-nook')await prepareCatNook();
       else if(day.type==='new-year')await prepareNewYearConfetti();
-      else await prepareNewYearSweep();
+      else if(day.type==='new-year-sweep')await prepareNewYearSweep();
+      else await prepareEightTreasure();
     }
     catch(error){
       if(renderVersion===pendingVersion)showSimpleDialog(day.title,error.message);
@@ -452,9 +454,10 @@ async function startGame(dayIndex,replay=false){
   document.body.dataset.game=day.type;
   if(day.type==='christmas'){openChristmas(day,version);return;}
   if(day.type==='jump'){openJump(day,version);return;}
-  if(['descent','balloon','noodles','cat-nook','new-year','new-year-sweep'].includes(day.type)){
-    if(!['cat-nook','new-year','new-year-sweep'].includes(day.type))musicScene(day.type);
-    const mount={balloon:balloonGame,descent:descentGame,noodles:noodleGame,'cat-nook':catNook,'new-year':newYearConfetti,'new-year-sweep':newYearSweep}[day.type];
+  if(['descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure'].includes(day.type)){
+    if(day.type==='eight-treasure')musicScene('dumpling');
+    else if(!['cat-nook','new-year','new-year-sweep'].includes(day.type))musicScene(day.type);
+    const mount={balloon:balloonGame,descent:descentGame,noodles:noodleGame,'cat-nook':catNook,'new-year':newYearConfetti,'new-year-sweep':newYearSweep,'eight-treasure':eightTreasure}[day.type];
     const stage=make('section');main.append(stage);
     controller=mount(stage,{
       shopCups,
@@ -735,7 +738,7 @@ async function showRecord(dayNumber){
   if(dayNumber===45&&expectedModal===modalVersion){
     dialogBody.querySelector('.output-actions')?.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   }
-  if((isTest||(['christmas','jump','descent','balloon','noodles','cat-nook','new-year','new-year-sweep'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
+  if((isTest||(['christmas','jump','descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
     const actions=dialogBody.querySelector('.output-actions');
     actions?.append(button('再试玩一次',{glyph:'redo',className:'outline-button',handler:()=>{closeDialog();startGame(dayNumber,true);}}));
   }
