@@ -42,7 +42,30 @@ function within(point,x,y,r){return distance(point,{x,y})<=r;}
 function spark(x,y,scale=1){
   return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="M-15 0-24-5m14-4-8-12m17 9 3-12" stroke="#fff4d8" stroke-width="11" stroke-linecap="round"/><path d="M-15 0-24-5m14-4-8-12m17 9 3-12" stroke="#ffc747" stroke-width="6" stroke-linecap="round"/></g>`;
 }
-export function noodleGame(root,{back,complete}){
+let shopCupsReady;
+export function prepareNoodleShop(){
+  if(shopCupsReady)return shopCupsReady;
+  const urls=[];
+  shopCupsReady=Promise.allSettled(FLAVORS.map(async (_,i)=>{
+    const response=await fetch(`/assets/noodles/original/fresh-cup-${i}.webp`);
+    if(!response.ok)throw new Error('无法加载泡面图片');
+    const image=new Image();
+    image.src=URL.createObjectURL(await response.blob());
+    urls.push(image.src);
+    await image.decode();
+    return image;
+  })).then(results=>{
+    if(results.some(result=>result.status==='rejected')){
+      for(const url of urls)URL.revokeObjectURL(url);
+      shopCupsReady=undefined;
+      throw new Error('泡面图片暂时无法加载，请重新打开关卡。');
+    }
+    return results.map(result=>result.value);
+  });
+  return shopCupsReady;
+}
+
+export function noodleGame(root,{back,complete,shopCups}){
   root.className='noodle-game';preloadNoodleAudio();
   const board=document.createElementNS(SVG,'svg');
   board.setAttribute('viewBox','0 0 390 700');board.classList.add('noodle-board');
@@ -77,7 +100,7 @@ export function noodleGame(root,{back,complete}){
   let fillLevel=0,remaining=timings.boil,kettleAt=kettleHome,drag=null,elapsed=0,last=performance.now(),second=-1;
   let raf=0,paused=false,loop='',muted=false,destroyed=false,saved=false,saving=false,completedFlavor=-1;
   let parts=new Map(),sceneMarkup=new Map(),packetDrain=0, pourOrigin=pourPosition;
-  const preloadNames=['prep-clean-corner','back','fresh-kettle','fresh-fork','eating-contour','chef-cat-complete','failure-clean-corner',...FLAVORS.map((_,i)=>'fresh-cup-'+i)];
+  const preloadNames=['prep-clean-corner','back','fresh-kettle','fresh-fork','eating-silhouette','eating-front-hand','eating-front-noodles','chef-cat-complete','failure-clean-corner'];
   for(const name of preloadNames){
     const image=new Image();image.src='/assets/noodles/original/'+name+'.webp';
     image.decode().catch(()=>{});
@@ -130,7 +153,7 @@ export function noodleGame(root,{back,complete}){
     const plate=plateFor(state);
     root.classList.toggle('noodle-source-mode',Boolean(plate));
     const scene=state==='select'?drawShop():state==='failure'?'':drawKitchen(f);
-    const cat=state==='select'?'':group('left-cat',0,0,artwork('chef-cat-complete',8,553,76,90),state==='failure'?'class="noodle-cat-failure"':'');
+    const cat=state==='select'?'':group('right-cat',0,0,artwork('chef-cat-complete',302,state==='failure'?524:554,77,91),state==='failure'?'class="noodle-cat-failure"':'');
     let sourceUI='';
     if(plate){
       sourceUI+=sourceControl('back-art','back','返回地图');
@@ -177,7 +200,7 @@ export function noodleGame(root,{back,complete}){
       <image x="-12" y="551" width="100" height="126" href="/assets/noodles/kitten.webp"/>`;
     return glow+scenery+FLAVORS.map((f,i)=>{
       const [x,y]=shopSlots[i], selected=i===chosen;
-      const cupArt=centered('fresh-cup-'+i,0,0,99,103);
+      const cupArt=`<image href="${shopCups[i].src}" x="-49.5" y="-51.5" width="99" height="103" preserveAspectRatio="none"/>`;
       return target('flavor'+i,x,y,`<rect x="-50" y="-52" width="100" height="137" fill="transparent"/>
         <g ${selected?'class="noodle-gold-selected" filter="url(#noodle-gold)"':''}>${cupArt}</g>
         <rect x="-46" y="55" width="92" height="29" rx="14" fill="#fff2db" stroke="${selected?'#e7a321':f.color}" stroke-width="${selected?3:2}"/>
@@ -258,7 +281,9 @@ export function noodleGame(root,{back,complete}){
     const items=drawItems(f);
     const seasoningGuide=state==='season'&&activePacket!==null
       ? group('season-guide',0,0,'<path d="M124 499q-4-23 19-39m-13 0h13v13m155 26q2-23-21-39m0 13v-13h13" class="noodle-season-guide"/>','class="noodle-hand"'):'';
-    const girl=kitchenCat?group('eating-character',0,0,artwork('eating-contour',117,253,259,290)):'';
+    const eaterArt=name=>artwork(name,113,265,264,293);
+    const girl=kitchenCat?group('eating-character',0,0,eaterArt('eating-silhouette')):'';
+    const eaterFront=kitchenCat?group('eating-foreground',0,0,eaterArt('eating-front-hand')+eaterArt('eating-front-noodles')):'';
     const shine=show?spark(99,426)+spark(302,413)+spark(284,564,.8):'';
     const celebration=state==='success'?drawSuccess():'';
     const directions={
@@ -278,7 +303,7 @@ export function noodleGame(root,{back,complete}){
       <rect x="-58" y="-14" width="116" height="27" rx="13.5" fill="#fff1d1" stroke="#cf965e" stroke-width="2"/>
       ${text(0,4,state==='tap'?'点击打开水龙头':'接满啦，点击关闭水龙头','noodle-faucet-copy')}`):'';
     const forward=state==='pour' ||state==='pourStart';
-    return fixtures+step+waterGuide+faucetHint+(forward?'':kettle+stream+kettleSteam)+knob+girl+bowl+
+    return fixtures+step+waterGuide+faucetHint+(forward?'':kettle+stream+kettleSteam)+knob+girl+bowl+eaterFront+
       (forward?kettleSteam+pourArt+kettle:'')+items+seasoningGuide+shine+celebration+arrow+hand+absoluteClock+guideLabel+waitLabel;
   }
   function drawItems(f){
@@ -636,7 +661,7 @@ export function noodleGame(root,{back,complete}){
         if(phase%3===0){
           sfx('slurp');
           if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-            part('eating-character')?.animate([{translate:'0 0'},{translate:'0 2px',offset:.37},{translate:'0 0'}],
+            for(const layer of ['eating-character','eating-foreground'])part(layer)?.animate([{translate:'0 0'},{translate:'0 2px',offset:.37},{translate:'0 0'}],
               {duration:680,easing:'ease-in-out'});
           }
         }else if(phase%3===2)sfx('chew');

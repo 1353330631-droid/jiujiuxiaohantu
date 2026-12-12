@@ -1,4 +1,4 @@
-import {noodleGame} from './noodle-game.js';
+import {noodleGame,prepareNoodleShop} from './noodle-game.js';
 import {balloonGame} from './balloon-game.js';
 import {descentGame} from './descent-game.js';
 import {jumpGame} from './jump-game.js';
@@ -191,6 +191,7 @@ async function selectDay(day){
 }
 
 function goHome(next=tab){
+  if(calendar[state?.activeDay-1]?.type==='noodles')void prepareNoodleShop().catch(()=>{});
   tab=next;
   setScreen('home');
   document.body.dataset.home=tab;
@@ -428,6 +429,16 @@ async function startGame(dayIndex,replay=false){
   }
   if(dayIndex!==state.activeDay||screen==='game')return;
   const day=calendar[dayIndex-1];
+  let shopCups;
+  if(day.type==='noodles'){
+    const pendingVersion=renderVersion;
+    try{shopCups=await prepareNoodleShop();}
+    catch(error){
+      if(renderVersion===pendingVersion)showSimpleDialog('泡面小厨房',error.message);
+      return;
+    }
+    if(renderVersion!==pendingVersion||screen==='game'||state.activeDay!==dayIndex)return;
+  }
   const version=setScreen('game');
   const special={dumpling:dumplingGame,wood:woodGame,apple:appleGame}[day.type];
   document.body.dataset.game=day.type;
@@ -438,6 +449,7 @@ async function startGame(dayIndex,replay=false){
     const mount={balloon:balloonGame,descent:descentGame,noodles:noodleGame}[day.type];
     const stage=make('section');main.append(stage);
     controller=mount(stage,{
+      shopCups,
       back:()=>goHome('calendar'),
       complete:async value=>{
         if(has(day.day))return;
