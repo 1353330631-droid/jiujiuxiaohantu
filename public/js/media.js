@@ -55,6 +55,14 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='new-year-sweep'){
+    if(art['new-year-sweep']!==1)ctx.drawImage(await loadImage('./assets/puzzle-2.webp?v=4'),0,0,480,480);
+    else{
+      const [room,greeting]=await Promise.all(['room','greeting'].map(name=>loadImage('/assets/new-year-sweep/'+name+'.svg')));
+      background(ctx,'#e7bc93');
+      ctx.drawImage(room,100,0,280,480);
+      ctx.drawImage(greeting,120,149,240,120);
+    }
   }else if(day.type==='new-year'&&art['new-year']!==1){
     ctx.drawImage(await loadImage('./assets/puzzle-1.webp?v=4'),0,0,480,480);
   }else if(day.type==='new-year'){

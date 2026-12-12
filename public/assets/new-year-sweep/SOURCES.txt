@@ -1,0 +1,3 @@
+Room and window: original vector art reconstructed from the supplied game reference.
+Greeting: original layout and styling using Noto Sans CJK outline glyphs. See ../new-year-confetti/lettering-license.txt.
+Sound: the project's existing winter music and licensed-in-project FX.
