@@ -44,7 +44,9 @@ export function catNook(root,{back,complete}){
   const bubble=image('guide','cat-nook-bubble guide');
   const guideHand=image('guide-hand','cat-nook-guide-hand');
   const prop=image('hand','cat-nook-prop');
+  const wandRig=make('div','cat-nook-wand-rig');
   const feather=image('feathers','cat-nook-feathers');
+  wandRig.append(image('wand','cat-nook-wand-shaft'),feather);
   const companionBowl=image('water','cat-nook-companion-bowl');
   const status=make('span','cat-nook-status');
   status.setAttribute('aria-live','polite');
@@ -63,13 +65,14 @@ export function catNook(root,{back,complete}){
   const resume=control(null,'继续互动','cat-nook-modal-button');resume.textContent='继续互动';
   const exit=control(null,'返回日历','cat-nook-modal-button');exit.textContent='返回日历';
   modal.append(resume,exit);
-  board.append(image('room','cat-nook-room'),bed,pose,prop,feather,
+  board.append(image('room','cat-nook-room'),bed,pose,prop,wandRig,
     image('bed-rim','cat-nook-rim'),companionBowl,bubble,guideHand,tools,music,pause,status,modal);
-  pose.hidden=prop.hidden=feather.hidden=companionBowl.hidden=true;
+  pose.hidden=prop.hidden=wandRig.hidden=companionBowl.hidden=true;
 
   let taps=0,mode='',motion=null,bubbleUntil=0,nextPounce=0,elapsed=0,previous=performance.now(),raf;
   let paused=false,drag=null,recorded=false,recording=false,destroyed=false,sound=true,nextIdle=9000;
-  let bg,track;
+  let bg,track,lastBell=-Infinity,bellPoint;
+  const lapInterval=400;
   try{sound=localStorage.getItem('spring:cat-nook:audio')!=='off';}catch{}
   const signals={meow:'喵～',purr:'咕噜咕噜～',tasty:'好香呀～',satisfied:'满足～'};
   const assets=new Map();
@@ -81,8 +84,9 @@ export function catNook(root,{back,complete}){
     return assets.get(name);
   }
   function audio(name,{loop=false,volume=.75}={}){
-    if(!sound||paused||destroyed)return;
+    if(!sound||paused||destroyed||volumeLevel('effects')===0)return;
     const player=sample(name,volume);
+    player.volume=volume*volumeLevel('effects');
     if(loop){track?.pause();track=player;player.loop=true;}
     else player.currentTime=0;
     player.play().catch(()=>{});
@@ -137,6 +141,8 @@ export function catNook(root,{back,complete}){
   }
   function settle(){
     track?.pause();track=null;
+    assets.get('drinking')?.pause();
+    assets.get('bell')?.pause();
     if(motion){
       motion.animation?.cancel();motion=null;
       pose.src=base+'sit.webp';pose.dataset.pose='sit';
@@ -159,30 +165,36 @@ export function catNook(root,{back,complete}){
     settle();clearFeedback();syncSound();audio('button');
     mode=name;highlight();
     const action=actions[name];
-    prop.hidden=false;prop.src=base+action.prop+'.webp';prop.dataset.kind=name;
+    prop.hidden=name==='wand';
+    if(!prop.hidden)prop.src=base+action.prop+'.webp';
+    prop.dataset.kind=name;
     prop.style.removeProperty('left');prop.style.removeProperty('top');prop.style.removeProperty('rotate');
-    feather.hidden=name!=='wand';
-    feather.style.removeProperty('left');feather.style.removeProperty('top');feather.style.removeProperty('rotate');
+    wandRig.hidden=name!=='wand';
+    wandRig.style.removeProperty('left');wandRig.style.removeProperty('top');wandRig.style.removeProperty('rotate');
+    feather.style.removeProperty('rotate');
     companionBowl.hidden=name!=='food';
     if(name==='pet')perform('pet');
     if(name==='treat')audio('wrapper');
     if(name==='food')audio('kibble');
-    if(name==='water')audio('water-ripple');
   }
   function perform(name,x=50,y=60){
     if(motion||paused)return;
     const action=actions[name];
-    const sounds={pet:'purring',treat:'licking',food:'chewing',water:'drinking'};
+    const sounds={pet:'purring',treat:'licking',food:'chewing'};
     const dx=Math.max(-76,Math.min(76,(x-50)*3));
     pose.src=base+action.pose+'.webp';pose.dataset.pose=action.pose;
     if(action.bubble)tip(action.bubble);
     const animation=matchMedia('(prefers-reduced-motion: reduce)').matches?null:pose.animate(name==='wand'
       ?[{translate:'0 0'},{translate:`${dx}px -39px`,offset:.44},{translate:'0 0'}]
       :[{scale:'1'},{scale:'1.025 .982'},{scale:'1'}],
-      {duration:name==='wand'?action.duration:490,iterations:name==='wand'?1:Infinity,easing:'ease-in-out'});
-    motion={name,start:elapsed,end:elapsed+action.duration,animation,sound:sounds[name]};
+      {duration:name==='wand'?action.duration:name==='water'?lapInterval:490,iterations:name==='wand'?1:Infinity,easing:'ease-in-out'});
+    motion={name,start:elapsed,end:elapsed+action.duration,animation,sound:sounds[name],nextLap:elapsed};
     if(motion.sound)audio(motion.sound,{loop:true});
-    else audio('jump');
+    else if(name==='wand')audio('jump');
+    else if(name==='water'){
+      audio('drinking',{volume:.56});
+      motion.nextLap+=lapInterval;
+    }
     feedback(name==='wand'?'star':'heart',x,y);
   }
   const point=event=>{
@@ -196,10 +208,16 @@ export function catNook(root,{back,complete}){
     const tilt=Math.max(-18,Math.min(18,(nx-drag.x)*3));
     const moving=Math.hypot(nx-drag.x,ny-drag.y)>1.5;
     if(mode==='wand'){
-      prop.style.left=(nx+20)+'%';prop.style.top=(ny-6)+'%';prop.style.rotate=tilt+'deg';
-      feather.style.left=nx+'%';feather.style.top=ny+'%';feather.style.rotate=-tilt+'deg';
+      wandRig.style.left=nx+'%';wandRig.style.top=ny+'%';wandRig.style.rotate=tilt+'deg';
+      feather.style.rotate=(-tilt*1.5)+'deg';
+      const width=board.clientWidth,height=board.clientHeight;
+      const step=Math.hypot((nx-drag.x)*width/100,(ny-drag.y)*height/100);
+      const excursion=Math.hypot((nx-bellPoint.x)*width/100,(ny-bellPoint.y)*height/100);
+      if(step>=4&&excursion>=19&&elapsed-lastBell>=510){
+        lastBell=elapsed;bellPoint={x:nx,y:ny};audio('bell',{volume:.32});
+      }
       if(moving&&elapsed>=nextPounce&&Math.hypot(nx-49,(ny-53)*1.35)<24){
-        nextPounce=elapsed+1100;audio('bell');perform('wand',nx,ny);
+        nextPounce=elapsed+1100;perform('wand',nx,ny);
       }
     }else if(mode==='treat'){
       prop.style.left=(nx-19)+'%';prop.style.top=(ny+7)+'%';
@@ -219,6 +237,7 @@ export function catNook(root,{back,complete}){
   board.addEventListener('pointerdown',event=>{
     if(paused||!mode||event.target.closest('button')||drag)return;
     syncSound();drag={id:event.pointerId,...point(event)};
+    if(mode==='wand')bellPoint={x:drag.x,y:drag.y};
     board.setPointerCapture(event.pointerId);
     const center=mode==='food'?45:65;
     if((mode==='food'||mode==='water')&&Math.hypot(drag.x-center,(drag.y-67)*1.3)<12)perform(mode);
@@ -264,6 +283,10 @@ export function catNook(root,{back,complete}){
       if(motion){
         const progress=Math.min(1,(elapsed-motion.start)/(motion.end-motion.start));
         prop.style.setProperty('--depletion',progress.toFixed(3));
+        if(motion.name==='water'&&elapsed>=motion.nextLap&&motion.end-elapsed>130){
+          audio('drinking',{volume:.56});
+          motion.nextLap+=lapInterval;
+        }
         if(progress===1){
           const finished=motion.name;
           settle();saveExperience();

@@ -3,6 +3,7 @@ Meow variants: Heismark, "Meow of a pleading cat", public domain. Trimmed and pi
 https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga
 Purring: Adam Cuerden, edited by X!, "Whiskers' purr edit", public domain. Trimmed.
 https://commons.wikimedia.org/wiki/File:Whiskers%27_purr_edit.ogg
-Chewing and licking Foley: admin_phpbb, "Cat eating noisily", public domain. Trimmed and filtered. Drinking Foley combines the latter with the project's original faucet effect.
+Chewing and licking Foley: admin_phpbb, "Cat eating noisily", public domain. Trimmed and filtered. The previous drinking Foley combined the latter with the project's original faucet effect.
 https://commons.wikimedia.org/wiki/File:Cat_eating_noisily.ogg
 Background music and remaining UI/prop cues: original project audio (spring and noodles).
+Current drinking and bell cues: original synthesized Foley. Drinking uses isolated one-shot lapping pulses with no continuous faucet track; bell uses a short, damped metallic tone.

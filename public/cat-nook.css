@@ -57,3 +57,7 @@ body[data-screen=game][data-game=cat-nook] .site{background:#f6dbbd}
 .cat-nook-pose:is([data-pose=eat],[data-pose=drink]){left:32.34%;top:52.1%;width:35.53%;height:18.9%;object-fit:fill}
 .cat-nook-pose[data-pose=drink]{translate:5% 1%}
 .cat-nook-particle{width:5%;height:3.5%}
+
+.cat-nook-wand-rig{position:absolute;left:60%;top:36.9%;width:0;height:0;z-index:3;pointer-events:none;transform-origin:0 0}
+.cat-nook-wand-rig .cat-nook-wand-shaft{left:-2.34cqw;top:-10.75cqw;width:42.55cqw;height:20.85cqw}
+.cat-nook-wand-rig .cat-nook-feathers{left:-14.47cqw;top:-1.45cqw;width:16.6cqw;height:17.02cqw;translate:none;transform-origin:86% 8%;transition:rotate 95ms ease-out}
