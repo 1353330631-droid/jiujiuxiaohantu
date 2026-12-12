@@ -2,3 +2,5 @@ noodles.mp3 is an original 32-bar synthesized 102 BPM theme with soft plucked-ke
 pour.wav — recorded kettle pour from “pouring boiling water into large cup 1” by FOSSarts, CC0 1.0, https://freesound.org/s/740116/. Two sections crossfaded, lightly filtered and faded.
 boil.wav — reuses the existing edited CC0 1.0 recording “37 - 17 Boiling water.wav” by 14FPanska_Nemec_Petr, https://freesound.org/s/420228/.
 Button, utensils, bags, seasonings, faucet flow, failure and eating cues are original synthesized Foley.
+tap-flow.wav — original synthesized faucet-flow loop.
+boil-bubbles.wav — edited boil.wav with added original synthesized bubble sounds.

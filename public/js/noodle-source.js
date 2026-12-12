@@ -6,8 +6,8 @@ const base='/assets/noodles/original/';
 
 export function plateFor(state){
   if(state==='select')return 'shop-plate';
-  if(state==='failure')return 'failure-plate';
-  return 'prep-plate';
+  if(state==='failure')return 'failure-clean-corner';
+  return 'prep-clean-corner';
 }
 export function artwork(name,x=0,y=0,w=390,h=700){
   return `<image href="${base+name}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;

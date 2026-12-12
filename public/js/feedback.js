@@ -172,8 +172,9 @@ export function playSound(name,{preview=false}={}){
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480&&(!noodleEffect(name)||generation===noodleEffectGeneration))playNativeEffect(name,preview);});
 }
-const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/water','noodles/boil','noodles/pour','noodles/peel']);
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/tap-flow','noodles/boil-bubbles','noodles/pour','noodles/peel']);
 let loopTrack,loopMedia;
+const fadingNoodleMedia=new Set();
 let loopVersion=0;
 let loopWanted;
 let loopRetryAt=0;
@@ -188,7 +189,7 @@ export function preloadKitchenSounds(){preloadEffects(['kitchen/rolling','kitche
 export function preloadChristmasSounds(){
   preloadEffects(['select','switch','light-low','light-mid','light-high','shine','celebrate','move','ambience','chime','wire','glass','gold','candy','ice','bell','silk','leaf','biscuit','cloth','paper','ornament','felt','wreath','heart','wrap','drum','metal','angel'].map(name=>'christmas/'+name));
 }
-export function preloadNoodleAudio(){preloadEffects(['button','choose','move','place','paper','tear','peel','powder','oil','bits','switch','water','ignite','boil','ding','boom','pour','seal','insert','tick','shine','slurp','chew','win'].map(name=>'noodles/'+name));}
+export function preloadNoodleAudio(){preloadEffects(['button','choose','move','place','paper','tear','peel','powder','oil','bits','switch','tap-flow','ignite','boil-bubbles','ding','boom','pour','seal','insert','tick','shine','slurp','chew','win'].map(name=>'noodles/'+name));}
 export function preloadBalloonAudio(){preloadEffects(['button','touch','arrive','release','inflate','pop','win'].map(name=>'balloon/'+name));}
 export function preloadDescentAudio(){preloadEffects(['button','swoosh','near','heal','shield','block','expire','star','hit','low','over','wind'].map(name=>'descent/'+name));}
 export function preloadJumpAudio(){preloadEffects(['bounce','land','perfect','slide','warning','fall','weekend','button'].map(name=>'jump/'+name));}
@@ -197,7 +198,23 @@ export function stopLoopSound(immediate=false){
   loopVersion++;
   loopWanted=undefined;
   loopRetryAt=0;
-  if(loopMedia)loopMedia.pause();
+  if(immediate){
+    for(const media of fadingNoodleMedia)media.pause();
+    fadingNoodleMedia.clear();
+  }
+  if(loopMedia&&!immediate&&!loopMedia.paused&&loopMedia.src.includes('/audio/noodles/')){
+    const media=loopMedia, start=performance.now(), volume=media.volume;
+    fadingNoodleMedia.add(media);
+    loopMedia=undefined;
+    const fade=now=>{
+      if(!fadingNoodleMedia.has(media))return;
+      media.volume=volume*Math.max(0,1-(now-start)/110);
+      if(media.volume>0){requestAnimationFrame(fade);return;}
+      media.pause();
+      fadingNoodleMedia.delete(media);
+    };
+    requestAnimationFrame(fade);
+  }else if(loopMedia)loopMedia.pause();
   if(!loopTrack)return;
   const {source,gain}=loopTrack;
   loopTrack=undefined;
@@ -218,7 +235,7 @@ export function setDescentWind(speed){
   }
 }
 export function setNoodleBoilLevel(ratio){
-  if(loopWanted!=='noodles/boil')return;
+  if(loopWanted!=='noodles/boil-bubbles')return;
   const level=.36+.60*Math.max(0,Math.min(1,ratio));
   if(loopTrack)loopTrack.gain.gain.setTargetAtTime(level,audio.currentTime,.16);
   else if(loopMedia)loopMedia.volume=sfxVolume*level;
@@ -235,7 +252,7 @@ export function playLoopSound(name,{offset=0}={}){
     loopMedia??=new Audio();
     loopMedia.loop=name!=='balloon/inflate';
     loopMedia.playbackRate=1;
-    loopMedia.volume=sfxVolume*(name==='descent/wind'?.42:name==='noodles/boil'?.36:1);
+    loopMedia.volume=sfxVolume*(name==='descent/wind'?.42:name==='noodles/boil-bubbles'?.36:1);
     const url=new URL('/assets/audio/'+name+'.wav',location.href).href;
     if(loopMedia.src!==url)loopMedia.src=url;
     if(name==='balloon/inflate'){
@@ -262,7 +279,7 @@ export function playLoopSound(name,{offset=0}={}){
     source.connect(gain);
     gain.connect(output);
     source.onended=()=>{source.disconnect();gain.disconnect();};
-    gain.gain.setTargetAtTime(name==='descent/wind'?.42:name==='noodles/boil'?.36:1,now,.021);
+    gain.gain.setTargetAtTime(name==='descent/wind'?.42:name==='noodles/boil-bubbles'?.36:1,now,.021);
     source.start(0,Math.min(offset,Math.max(0,buffer.duration-.04)));
     loopTrack={source,gain};
   }).catch(fallback);

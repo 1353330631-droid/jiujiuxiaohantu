@@ -79,10 +79,10 @@ export const KITCHEN_SINK=`
   <ellipse cx="84" cy="269" rx="8" ry="3.7" fill="#846d6a" stroke="#ead5c9" stroke-width="1.6"/>
   <path d="M81 269h6" stroke="#d7bdb3" stroke-width="1.5" stroke-linecap="round"/>
   <ellipse cx="46" cy="253" rx="15" ry="5" fill="#8d7a7d" stroke="#80676d" stroke-width="2"/>
-  <path d="M45 247v-54c0-31 29-33 34-6" fill="none" stroke="#786b7f" stroke-width="14" stroke-linecap="round"/>
-  <path d="M45 246v-53c0-31 29-33 34-6" fill="none" stroke="#bcb5c4" stroke-width="8" stroke-linecap="round"/>
-  <path d="M42 210v-19q1-16 13-19" fill="none" stroke="#ebe2df" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M71 185l13-3 3 8-14 4Z" fill="#a3bfda" stroke="#796c7f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M45 247v-80c0-30 31-32 36-5" fill="none" stroke="#786b7f" stroke-width="14" stroke-linecap="round"/>
+  <path d="M45 246v-79c0-30 31-32 36-5" fill="none" stroke="#bcb5c4" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42 197v-31q1-16 13-19" fill="none" stroke="#ebe2df" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M75 157l12-3 3 10-13 4Z" fill="#a3bfda" stroke="#796c7f" stroke-width="2" stroke-linejoin="round"/>
   <path d="M44 234h15v-7" fill="none" stroke="#786b7f" stroke-width="7" stroke-linecap="round"/>
   <path d="M44 233h14v-6" fill="none" stroke="#d6ccd1" stroke-width="3" stroke-linecap="round"/>`;
 
