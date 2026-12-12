@@ -64,10 +64,15 @@ export function fallingFood(id){
 }
 
 const petals=(x,y)=>`<g transform="translate(${x} ${y})" fill="#ef8367">${[0,72,144,216,288].map(a=>`<ellipse cy="-8" rx="5" ry="8" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#ffd190"/></g>`;
-export function ceramicBowl(){
+export function ceramicBowl(filled=false){
+  const topping=filled?Array.from({length:48},(_,i)=>{
+    const angle=i*2.4,r=Math.sqrt(i/48);
+    return grain(i%5===0?0:i%6===0?2:i%7===0?1:3,110+Math.cos(angle)*r*82,37+Math.sin(angle)*r*24,angle*40,1.15);
+  }).join(''):'';
+
   return svg('0 0 220 132',`<path d="M14 36c10 63 36 92 95 92s86-29 97-92" fill="url(#et-ceramic)" stroke="#ca825f" stroke-width="3.5"/>
     <ellipse cx="110" cy="37" rx="96" ry="30" fill="#f3c9a8" stroke="#fff5e4" stroke-width="6"/>
-    <path d="M18 48Q104 93 203 48" fill="none" stroke="#ec785e" stroke-width="5"/>
+    ${topping}<path d="M18 48Q104 93 203 48" fill="none" stroke="#ec785e" stroke-width="5"/>
     ${petals(76,91)}${petals(145,95)}<path d="M27 62q5 17 18 28" fill="none" stroke="#fff7e4" stroke-width="7" stroke-linecap="round"/>`);
 }
 
@@ -93,7 +98,7 @@ export function cookerLid(){
 
 export function steamer(bottom=false){
   return svg('0 0 300 180',`${bottom?`<ellipse cx="150" cy="150" rx="144" ry="25" fill="#a96343" opacity=".22"/>
-    <path d="M12 105h276v42q-6 24-138 27Q18 173 12 147Z" fill="url(#et-ceramic)" stroke="#cb9270" stroke-width="4"/><circle cx="150" cy="153" r="17" fill="#ef9a42" stroke="#ffd589" stroke-width="3"/><path d="M150 143v8m-6-5a9 9 0 1 0 12 0" fill="none" stroke="#fff2cb" stroke-width="2.5" stroke-linecap="round"/>`:''}
+    <path d="M12 105h276v42q-6 24-138 27Q18 173 12 147Z" fill="url(#et-ceramic)" stroke="#cb9270" stroke-width="4"/><circle cx="150" cy="161" r="13" fill="#ef9a42" stroke="#ffd589" stroke-width="3"/><path d="M150 153v7m-5-4a7 7 0 1 0 10 0" fill="none" stroke="#fff2cb" stroke-width="2.5" stroke-linecap="round"/>`:''}
     <path d="M21 61h258v65q-6 27-128 29Q28 154 21 125Z" fill="url(#et-bamboo)" stroke="#c87939" stroke-width="3"/>
     <ellipse cx="150" cy="61" rx="129" ry="47" fill="#cc8649" stroke="#ffe0a5" stroke-width="7"/>
     <path d="M40 60h220M48 74h204m-181 13h158" stroke="#a35e32" stroke-width="5" opacity=".65" stroke-linecap="round"/>
@@ -101,7 +106,12 @@ export function steamer(bottom=false){
     <path d="M29 76Q77 120 150 116T273 76" fill="none" stroke="#ffe1a1" stroke-width="4"/>`);
 }
 
-export function bambooLid(){
+export function bambooLid(underside=false){
+  if(underside)return svg('0 0 300 135',`<path d="M18 41h264v36c0 30-53 52-132 52S18 107 18 77Z" fill="url(#et-bamboo)" stroke="#f5bb75" stroke-width="4"/>
+    <ellipse cx="150" cy="78" rx="132" ry="51" fill="#d98642" stroke="#ffcc81" stroke-width="7"/>
+    <ellipse cx="150" cy="77" rx="113" ry="39" fill="#e79850"/>
+    <path d="M59 55c20 45 102 62 178 42m-157-58c22 33 78 58 147 57M36 76q99 18 215-13M50 94q97 12 201-11" fill="none" stroke="#d18241" opacity=".68" stroke-width="3"/>`);
+
   return svg('0 0 300 110',`<path d="M18 48h264v35q0 23-132 23T18 83Z" fill="url(#et-bamboo)" stroke="#cc7a35" stroke-width="3"/>
     <ellipse cx="150" cy="46" rx="132" ry="38" fill="#ffc774" stroke="#ffdfa0" stroke-width="5"/>
     <path d="M30 43h240M49 29h202M52 61h194M91 15l95 60m-53-65 94 58m-149-48 81 60m58-56L93 74" stroke="#eaa056" stroke-width="3" fill="none" opacity=".75"/>
@@ -127,7 +137,7 @@ export function finishedRice(standalone=false){
   const topping=Array.from({length:30},(_,i)=>{
     const a=i*2.4,r=14+Math.sqrt(i/30)*65;
     const id=i%7===0?0:i%3===0?1:2;
-    return grain(id,150+Math.cos(a)*r,66+Math.sin(a)*r*.55,a*65,id===0?1.65:.9);
+    return grain(id,150+Math.cos(a)*r,66+Math.sin(a)*r*.55,a*65,id===0?2.08:1.12);
   }).join('');
   const image=svg('0 0 300 180',`<path d="M37 127C47 58 72 21 150 21s105 37 114 106c0 42-227 42-227 0Z" fill="#e4ac73" stroke="#f9d5a4" stroke-width="3"/>
     ${rice}${trim}${topping}<path d="M52 109Q69 56 96 41" fill="none" stroke="#fff6da" stroke-width="4" stroke-linecap="round" opacity=".48"/>`);

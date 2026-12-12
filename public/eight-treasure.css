@@ -164,3 +164,137 @@ body[data-screen=game][data-game=eight-treasure] .site{background:#ffddb0}
 .et-fall:nth-child(6n + 4){--delay:90ms}
 .et-fall:nth-child(6n + 5){--delay:120ms}
 .et-fall:nth-child(6n + 6){--delay:150ms}
+
+/* Per-scene compositions use the full portrait board as their coordinate space. */
+.et-board{background:#f1b180}
+.et-board::before{display:none}
+.et-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:-2}
+.et-lantern{top:-1%;right:-2%;width:24%;height:22%}
+.et-knot{display:none}
+.et-header{inset:2.3% 2.6% auto}
+.et-round svg{display:block;margin:auto;width:78%;height:78%}
+.et-board[data-scene=rice] .et-header{grid-template-columns:12% 1fr 8%;gap:5%}
+.et-board[data-scene=rice] .et-knot{display:block;left:-4%;top:6%;width:24%;height:31%}
+.et-board[data-scene=rice] .et-lantern,.et-board[data-scene=steam] .et-lantern{display:none}
+.et-board[data-scene=layers] .et-header{grid-template-columns:12% 1fr 8%}
+.et-board[data-scene=layers] .et-steps,.et-board:is([data-scene=blessing],[data-scene=results]) .et-header{visibility:hidden;pointer-events:none}
+.et-board:is([data-scene=steam],[data-scene=plate]) .et-back{background:#fff0d8;color:#ad623b}
+.et-board[data-scene=plate] .et-lantern{top:0;right:0;width:20%}
+.et-board[data-scene=blessing] .et-knot{display:block;top:-2%;left:12%;width:22%;height:24%}
+.et-board[data-scene=blessing] .et-lantern{display:none}
+.et-three{background:#fff1d7c4;border-radius:80px;padding:0 4%;margin:0 3%;gap:3%}
+.et-three::before{background:#f4b451}
+.et-three li{width:25%;background:#ffcf85}
+.et-three li:not(.current):not(.done) .et-art{filter:none;opacity:1}
+.et-three li+li::before{content:'›';position:absolute;color:#e8a05e;font-size:7cqw;font-weight:900;left:-61%;top:15%;line-height:1}
+.et-heading{top:11.7%}
+.et-heading h1{display:flex;align-items:center;justify-content:center;gap:2cqw;border:3px solid #fff5df;padding:.9cqw 4.2cqw;line-height:1.22;font-size:7.5cqw}
+.et-heading p{background:#fff0d5;color:#9c3825}
+.et-board[data-scene=rice] .et-heading h1{color:#a9552d;background:#fff1d6;box-shadow:0 0 0 3px #fac998,inset 0 0 0 2px #f6be8a,0 5px #d58d6170;text-shadow:0 2px #fff9e8}
+.et-step-badge{display:grid;place-items:center;border-radius:43% 57% 42% 58% / 53% 47% 53% 47%;width:10cqw;height:10cqw;background:#f4715b;color:#fff5dd;text-shadow:none}
+.et-mark{display:block;width:14cqw;height:10cqw;margin-left:-1cqw}
+.et-board[data-scene=layers] .et-heading{top:2.8%;left:15%;width:69%}
+.et-board[data-scene=layers] .et-heading h1{font-size:6.15cqw;white-space:nowrap;padding-left:2cqw}
+.et-board[data-scene=layers] .et-heading p{margin-top:1%;font-size:4.1cqw}
+.et-stage{inset:0}
+.et-cloth{left:-13%;width:84%;height:18%;bottom:17%;transform:skew(-23deg) rotate(-13deg);opacity:.78}
+.et-rice-scene .et-cloth{left:-12%;width:51%;height:16%;bottom:23%}
+.et-cooker{left:34%;top:48%;width:57%;height:27%;z-index:1}
+.et-lid{left:35%;top:50%;width:55%;height:12%;z-index:1}
+.et-lid.et-open{top:33%;height:25%;transform:rotate(-3deg) scaleY(1.35)}
+.et-cooker svg,.et-steamer-base svg,.et-plate-basket svg{overflow:visible}
+.et-board[data-scene=rice] .et-rice-source{left:0;bottom:25%;width:37%;height:18%;z-index:2}
+.et-rice-scene .et-steam{left:46%;top:38%;height:24%}
+.et-rice-scene .et-falling{left:42%;top:47%;height:30%}
+.et-rice-power{left:55%;top:63%}
+.et-turn-arrow{position:absolute;z-index:2;filter:drop-shadow(0 2px 1px #a5653848);animation:et-bob 1.35s ease-in-out infinite}
+.et-pour-arrow{left:21%;top:51%;width:20%}
+.et-plate-arrow{left:40%;top:40%;width:17%;rotate:111deg}
+.et-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.et-footer{bottom:6.5%}
+.et-cta{min-height:49px;font-size:5.9cqw!important}
+.et-board[data-scene=rice] .et-footer{bottom:12%;gap:1cqw}
+.et-board[data-scene=rice] .et-cta{width:47cqw;min-height:56px}
+.et-board[data-scene=rice] .et-gold{color:#fff5d6;text-shadow:0 1px #c27b2b}
+.et-board[data-scene=rice] .et-gold svg{width:12cqw;height:12cqw}
+.et-layers-scene .et-cloth{bottom:32%;height:16%;width:86%}
+.et-glass{left:3%;top:32%;width:68%;height:32%}
+.et-glass svg{transform:scaleY(1.08)}
+.et-layers-scene .et-falling{left:17%;top:32%;width:46%;height:24%}
+.et-order-case{position:absolute;right:2%;top:22%;width:26%;border:2px solid #fff4df;border-radius:18px;background:#ffebca;box-shadow:0 3px #a768443e;padding:1.15cqw}
+.et-order-case h2{margin:-3.1cqw auto 1.2cqw;text-align:center;border:2px solid #fff4df;border-radius:28px;padding:1cqw 0;background:#e85a43;color:#fff4dc;font-size:4cqw;line-height:1.24}
+.et-order{position:static;width:100%;padding:0;border:0;background:none;box-shadow:none}
+.et-order li{min-height:8.5cqw;padding:.4cqw 0;gap:.8cqw;font-size:3.45cqw;margin:0 0 .7cqw}
+.et-order li.current::before{content:'▸';position:absolute;left:-1.45cqw;font-size:6cqw;color:#ef623f;text-shadow:0 0 2px #fff}
+.et-order-icon{display:block;width:9cqw;height:7.4cqw;flex:none}
+.et-order b{width:3.9cqw;height:3.9cqw;bottom:auto;right:0}
+.et-layer-message{bottom:29.7%;font-size:4cqw}
+.et-layer-footer{left:2%;right:2%;bottom:5.5%;gap:3.1cqw}
+.et-pantry{padding:2cqw;gap:1.65cqw}
+.et-pantry button{padding:1cqw 0 1.5cqw}
+.et-pantry .et-art{height:12.5cqw}
+.et-layer-footer .et-cta{width:53cqw}
+.et-steam-scene .et-cloth{left:87%;bottom:16%;width:27%;height:17%;transform:rotate(26deg);opacity:.6}
+.et-steamer-base{left:3%;width:94%;height:48%;top:35%}
+.et-steam-bowl{width:56%;height:29%;left:22%;top:39%;z-index:1}
+.et-board[data-phase=steaming] .et-steam-bowl{visibility:visible}
+.et-bamboo-lid{left:6%;width:88%;height:28%;top:31%;z-index:2}
+.et-bamboo-lid.et-open{left:69%;top:23%;width:51%;height:23%;transform:rotate(37deg) scale(1.22)}
+.et-basket-power{left:42%;top:74%}
+.et-steam-scene .et-steam{left:12%;top:27%;width:76%;height:22%}
+.et-timer{position:absolute;top:17%;left:25%;width:50%;min-height:12%;padding:1cqw 2cqw;display:flex;align-items:center;justify-content:center;gap:2.6cqw;border:3px solid #fff7e9;border-radius:44% 52% 48% 56% / 52% 49% 51% 48%;background:#fff0de;color:#e65432;z-index:3;filter:drop-shadow(0 3px 1px #dcaa8c53);font-size:13cqw;font-weight:900;line-height:1.05}
+.et-timer svg{width:16cqw;height:17cqw}
+.et-timer output{white-space:nowrap}
+.et-bar{bottom:8.7%;left:13%;width:74%;height:5.7%;border:4px solid #fff2db}
+.et-bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),#fff2d6 calc(20% - 2px) 20%);pointer-events:none}
+.et-board[data-scene=steam] .et-footer{bottom:7.8%}
+.et-plate-scene .et-cloth{bottom:0;left:-26%;width:55%;height:14%;transform:rotate(28deg)}
+.et-plate-basket{top:23%;left:15%;width:66%;height:28%}
+.et-plate-lid{top:11%;left:44%;width:46%;height:24%;transform:rotate(32deg) scale(1.08)}
+.et-plate-scene .et-steam{top:17%;left:24%;width:52%;height:19%}
+.et-serving-plate{left:6%;width:88%;height:24%;top:56%}
+.et-turn-bowl{top:24%;left:32%;width:36%;height:24%;transform:rotate(180deg)}
+.et-turn-bowl.et-upturned{top:54.5%;transform:rotate(180deg) scale(1.32)}
+.et-turn-bowl.et-turning{animation:et-transfer .84s cubic-bezier(.31,.09,.49,1) both}
+@keyframes et-transfer{0%{transform:rotate(0)}35%{transform:translateY(-15%) rotate(41deg)}100%{transform:translateY(127%) rotate(180deg) scale(1.32)}}
+.et-turned-food{left:12%;width:76%;height:33%;top:48%}
+.et-board[data-scene=plate] .et-footer{bottom:7.6%}
+.et-board[data-scene=plate] .et-cta{width:55cqw;min-height:54px}
+.et-finish-scene{inset:0}
+.et-finish-scene .et-cloth{left:-4%;width:109%;height:25%;bottom:19%;transform:skew(-23deg) rotate(18deg)}
+.et-rays{top:22%;height:65%;z-index:0;background:repeating-conic-gradient(from -6deg at 50% 65%,#ffe69090 0deg 14deg,transparent 15deg 32deg)}
+.et-blessing{left:8%;width:84%;top:22%}
+.et-finished-plate{left:5%;top:53%;width:90%;height:31%}
+.et-finished-rice{left:7%;top:43%;width:86%;height:34%}
+.et-finish-scene .et-steam{top:37%;width:44%;height:26%}
+.et-edge-food{position:absolute;width:29%;height:17%}
+.et-left-food{left:-11%;top:41.5%}
+.et-right-food{right:-11%;bottom:3%}
+.et-shines i{top:44%}
+.et-completion{position:absolute;left:3%;right:3%;top:12%;padding:4.7cqw 3cqw 3.5cqw;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4cqw;list-style:none;background:#ffedd0;border:3px solid #ffd6a8;box-shadow:0 4px #cf6e4a40;border-radius:26px;color:#963b27}
+.et-completion li{position:relative;min-width:0;text-align:center;font-size:3.85cqw;font-weight:900;white-space:nowrap}
+.et-completion li>div{position:relative;height:13cqw;border-radius:13px;background:#ffd4a7;margin-bottom:1.7cqw}
+.et-completion li b{position:absolute;right:-1cqw;bottom:-.7cqw;width:5cqw;height:5cqw;display:grid;place-items:center;color:#fff7dd;background:#76ad56;border:1px solid #fff4dc;border-radius:50%;font-size:3.9cqw;line-height:1}
+.et-completion li+li::before{content:'›';position:absolute;left:-3.1cqw;top:3cqw;color:#e76438;font-size:6cqw;line-height:1}
+.et-board[data-scene=results] .et-blessing{top:34%;left:9%;width:82%}
+.et-board[data-scene=results] .et-finished-plate{top:57.5%}
+.et-board[data-scene=results] .et-finished-rice{top:47.5%}
+.et-board[data-scene=results] .et-finish-scene .et-steam{top:42%}
+.et-board[data-scene=results] .et-finish-scene .et-cloth{bottom:15%;background-color:#f05a3d}
+.et-results{bottom:4.5%}
+.et-board[data-scene=blessing] .et-results .et-cta{width:49%}
+@media(prefers-reduced-motion:reduce){.et-board *{animation:none!important;transition:none!important}}
+.et-board[data-phase=rice] .et-lid.et-open{animation:none}
+.et-cooker>.et-art{transform:scaleY(1.48)}
+.et-lid.et-open{top:36.7%;transform:rotate(-3deg) scaleY(1.74)}
+.et-rice-power{top:63.8%}
+.et-rice-scene .et-steam{z-index:2}
+.et-board[data-scene=plate] .et-turn-bowl:not(.et-upturned):not(.et-turning){transform:none}
+.et-board[data-scene=plate] .et-plate-basket>.et-art{transform:scaleY(1.24)}
+.et-steamer-base>.et-art{transform:scaleY(1.38)}
+.et-steam-scene .et-bamboo-lid.et-open{top:24%;animation:et-side-lid .38s ease both}
+@keyframes et-side-lid{0%{transform:rotate(15deg) translate(-14%,18%) scale(1.22)}}
+.et-steam-scene .et-steam i{height:39%;opacity:0;filter:blur(5px)}
+.et-steps li>span{position:absolute;bottom:-4px;right:-3px;width:36%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1px solid #fff5df;background:#7dad50;color:#fff8e0;font-size:3cqw;font-weight:900}
+.et-blessing{filter:drop-shadow(0 3px 0 #dc8a535e)}
+@media(prefers-reduced-motion:reduce){.et-board *{animation:none!important;transition:none!important}}

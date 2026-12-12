@@ -58,7 +58,7 @@ export async function artwork(day,art={}) {
   }else if(day.type==='eight-treasure'){
     if(art['eight-treasure']!==1)ctx.drawImage(await loadImage('./assets/puzzle-3.webp?v=4'),0,0,480,480);
     else{
-      const [room,rice,greeting]=await Promise.all(['/assets/noodles/kitchen.webp','/assets/eight-treasure/rice.svg','/assets/eight-treasure/greeting.svg'].map(loadImage));
+      const [room,rice,greeting]=await Promise.all(['/assets/eight-treasure/scene-blessing.svg','/assets/eight-treasure/rice.svg','/assets/eight-treasure/greeting.svg'].map(loadImage));
       background(ctx,'#ffdfb1');
       ctx.drawImage(room,104,0,272,480);
       ctx.drawImage(greeting,111,90,258,94);
