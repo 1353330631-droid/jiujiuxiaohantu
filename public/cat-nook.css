@@ -1,0 +1,53 @@
+.cat-nook{height:100%;width:100%;display:grid;place-items:center;overflow:hidden;background:#f6dbbd;color:#875334}
+.cat-nook-board{container-type:inline-size;position:relative;aspect-ratio:941 / 1672;width:min(100%,56.28dvh);max-height:100%;overflow:hidden;touch-action:none;isolation:isolate}
+.cat-nook-board [hidden]{display:none!important}
+.cat-nook-board img{position:absolute;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cat-nook-board button{position:absolute;appearance:none;border:0;background:none;padding:0;color:inherit;cursor:pointer;touch-action:manipulation}
+.cat-nook-board button:focus-visible{outline:3px solid #b26936;outline-offset:3px;border-radius:12px}
+.cat-nook-board .cat-nook-room{inset:0;width:100%;height:100%}
+.cat-nook-bed,.cat-nook-rim{left:14.8%;top:57.3%;width:69%;height:22.7%}
+.cat-nook-bed-hit{left:14%;top:57%;width:70%;height:23%}
+.cat-nook-pose{left:32%;bottom:29%;width:35%;height:22%;transform-origin:50% 100%}
+.cat-nook-bubble{left:32%;top:38%;width:36%;height:13%}
+.cat-nook-bubble.guide{top:43%;width:45%;left:27%;height:16%;animation:cat-nook-hover 1.75s ease-in-out infinite}
+.cat-nook-guide-hand{left:44%;top:61%;width:22%;height:11%;animation:cat-nook-hover 1.1s ease-in-out infinite}
+@keyframes cat-nook-hover{50%{translate:0 3px}}
+.cat-nook-prop{left:50%;top:57%;width:39%;height:23%;translate:-50% -50%;z-index:3}
+.cat-nook-prop[data-kind=pet]{left:67%;top:52%;width:47%}
+.cat-nook-prop[data-kind=treat]{left:22%;top:67%;width:48%;opacity:calc(1 - var(--depletion,0) * .2)}
+.cat-nook-prop[data-kind=food]{left:45%;top:67%;width:20%;height:8%}
+.cat-nook-prop[data-kind=water],.cat-nook-companion-bowl{left:65%;top:67%;width:15%;height:7%;translate:-50% -50%;z-index:3}
+.cat-nook-prop[data-kind=wand]{left:79%;top:35%;width:55%;height:16%}
+.cat-nook-feathers{left:54%;top:39%;width:16%;height:10%;translate:-50% -50%;z-index:4;transition:left 55ms linear,top 55ms linear,rotate 95ms ease-out}
+.cat-nook-music,.cat-nook-pause{top:1.4%;width:9.8%;height:5.8%;z-index:6}
+.cat-nook-music{left:78%}.cat-nook-pause{left:89%}
+.cat-nook-tools{position:absolute;inset:86.5% 1% 1%;z-index:5}
+.cat-nook-tool{left:calc(2% + var(--tool) * 19.4%);width:18%;top:4%;height:90%}
+.cat-nook-icon{inset:0;width:100%;height:100%}
+.cat-nook-particle{width:8%;height:5%;z-index:4}
+.cat-nook-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.cat-nook-modal{position:absolute;z-index:9;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;background:#50362370}
+.cat-nook-board .cat-nook-modal-button{position:relative;padding:11px 15px;border-radius:18px;background:#fff0d6;border:2px solid #d9915f;font-size:clamp(13px,4.4cqw,24px);font-weight:700}
+@media (prefers-reduced-motion:reduce){.cat-nook-board *{animation:none!important;transition:none!important}}
+body[data-screen=game][data-game=cat-nook] .site{background:#f6dbbd}
+.cat-nook-bed{left:14.04%;top:56.94%;width:70.43%;height:23.21%}
+.cat-nook-rim{left:14.47%;top:66.75%;width:69.57%;height:13.88%;z-index:2}
+.cat-nook-pose{left:32.34%;top:49.88%;bottom:auto;width:35.53%;height:21.05%;z-index:1}
+.cat-nook-pose[data-pose=pet]{left:32.13%;top:50.6%;width:36.38%;height:20.57%}
+.cat-nook-pose[data-pose=lick]{left:31.28%;top:47.61%;width:39.36%;height:23.8%}
+.cat-nook-pose:is([data-pose=eat],[data-pose=drink]){left:32.77%;top:50.84%;width:39.79%;height:16.03%}
+.cat-nook-pose[data-pose=drink]{translate:6% 2%}
+.cat-nook-pose[data-pose=pounce]{left:24.47%;top:44.38%;width:42.13%;height:22.49%;z-index:3}
+.cat-nook-bubble{z-index:4;left:36.17%;top:39%;width:26.38%;height:11.72%}
+.cat-nook-bubble.guide{left:28.09%;top:43.06%;width:45.53%;height:16.63%}
+.cat-nook-guide-hand{left:43.4%;top:60.41%;width:21.49%;height:11.72%}
+.cat-nook-prop[data-kind=pet]{left:71.91%;top:49.34%;width:56.17%;height:13.28%}
+.cat-nook-prop[data-kind=treat]{left:22.45%;top:67.76%;width:44.89%;height:21.41%}
+.cat-nook-prop[data-kind=food]{left:45.21%;top:66.99%;width:21.06%;height:7.66%}
+.cat-nook-prop[data-kind=water],.cat-nook-companion-bowl{left:64.68%;top:68.06%;width:15.74%;height:6.22%}
+.cat-nook-prop[data-kind=wand]{left:78.72%;top:36.72%;width:42.55%;height:11.72%}
+.cat-nook-feathers{left:54.47%;top:40.79%;width:16.6%;height:9.57%}
+.cat-nook-board .cat-nook-music,.cat-nook-board .cat-nook-pause{top:1.55%;width:9.79%;height:5.5%}
+.cat-nook-board .cat-nook-music{left:78.09%}.cat-nook-board .cat-nook-pause{left:88.72%}
+.cat-nook-tools{inset:87.68% 0 1.67%}
+.cat-nook-tool{left:calc(3.19% + var(--tool)*19%);width:18.09%;top:0;height:100%}

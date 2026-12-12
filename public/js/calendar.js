@@ -87,6 +87,7 @@ const typeInfo = {
   paint:['用画笔绘画，或用填色工具点满封闭区域。',1,'绘制至少一笔'],
   dumpling:['擀皮、做馅、包好，再煮一盘饺子。',9,'煮熟并盛出九个饺子'],
   wood:['轻轻敲，慢慢放松。',1,'至少敲击一次'],
+  'cat-nook':['点两下猫窝，和小猫自由互动。',1,'和小猫互动一次'],
   noodles:['选一种泡面，跟着小猫做一碗热腾腾的面。',1,'完成制作并吃完泡面'],
   balloon:['长按任意气球，充气五秒就会爆破。',BALLOON_COUNT,'爆破全部十个气球'],
   descent:['左右滑动，躲开障碍，收集爱心和星星。',DESCENT_TARGET,'累计降落得分达到 30 分'],
@@ -109,8 +110,8 @@ export const calendar = names.flatMap((group, groupIndex) => group.map((title, i
   const date = dateFor(day);
   const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
   const [festival,term,occasion] = observances[date] ?? ['','',''];
-  const type = ['dumpling','wood','apple','christmas','jump','descent','balloon','noodles'][day-1] ?? groups[groupIndex].type;
-  title = ['包饺子小厨房','敲木鱼','皆平安','开心过圣诞','跳跳方块','降落小冒险','气球爆爆乐','泡面小厨房'][day-1] ?? title;
+  const type = ['dumpling','wood','apple','christmas','jump','descent','balloon','noodles','cat-nook'][day-1] ?? groups[groupIndex].type;
+  title = ['包饺子小厨房','敲木鱼','皆平安','开心过圣诞','跳跳方块','降落小冒险','气球爆爆乐','泡面小厨房','猫咪小窝'][day-1] ?? title;
   const [hint,defaultTarget,condition] = typeInfo[type];
   const target = type === 'match' ? 18 + index : type === 'catch' ? 12 + Math.floor(index / 2)
     : type === 'plant' ? [1,3,1,5,3,1,4,3,1][index] : defaultTarget;

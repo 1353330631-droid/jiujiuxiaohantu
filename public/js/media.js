@@ -44,7 +44,7 @@ export function loadImage(src) {
 }
 export async function artwork(day,art={}) {
   const node=canvas();const ctx=node.getContext('2d');
-  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent'||day.type==='balloon'||day.type==='noodles')&&art.strokes)day={...day,type:'paint'};
+  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent'||day.type==='balloon'||day.type==='noodles'||day.type==='cat-nook')&&art.strokes)day={...day,type:'paint'};
   if(day.type==='wood'&&!art.wood&&art.count===30)day={...day,type:'boss'};
   if(day.type==='dumpling'){
     background(ctx,'#f9ded1');oval(ctx,240,275,198,128,'#fff1db');
@@ -55,6 +55,12 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='cat-nook'&&art.catNook===1){
+    const [room,cat,rim]=await Promise.all(['room','sit','bed-rim'].map(name=>loadImage('/assets/cat-nook/'+name+'.webp')));
+    background(ctx,'#f2cfab');
+    ctx.drawImage(room,105,0,270,480);
+    ctx.drawImage(cat,105+270*152/470,480*417/836,270*167/470,480*176/836);
+    ctx.drawImage(rim,105+270*68/470,480*558/836,270*327/470,480*116/836);
   }else if(day.type==='noodles'&&art.noodles===1){
     ctx.drawImage(await noodleArtwork(art.flavor),0,0);
   }else if(day.type==='balloon'&&art.balloon===1){

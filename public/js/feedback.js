@@ -350,6 +350,12 @@ export function setMusicEnabled(enabled){
   else stopMusic();
   notifyAudio();
 }
+let externalMusic=false;
+export function setExternalMusic(active){
+  externalMusic=active;
+  if(active)stopMusic();
+  else enableMusic();
+}
 export function musicScene(scene){
   melody=tracks.has(scene)?scene:'winter';
   previewScene=undefined;clearTimeout(previewTimer);
@@ -445,7 +451,7 @@ function updateMediaVolume(){
   media.volume=musicVolume*sceneMusicLevel(mediaScene);
 }
 function playMediaMusic(gesture=false){
-  if((!musicOn&&!previewScene)||document.hidden||!foreground){
+  if(externalMusic||(!musicOn&&!previewScene)||document.hidden||!foreground){
     if(media&&!media.paused)stopMusic();
     return;
   }
@@ -492,7 +498,7 @@ function playMediaMusic(gesture=false){
 }
 function enableMusic(){
   if(useMediaMusic){playMediaMusic();return;}
-  if((!musicOn&&!previewScene)||document.hidden||!foreground||audio?.state!=='running'){
+  if(externalMusic||(!musicOn&&!previewScene)||document.hidden||!foreground||audio?.state!=='running'){
     if(musicTrack||wantedTrack)stopMusic({immediate:true,remember:true});
     return;
   }
@@ -507,7 +513,7 @@ function enableMusic(){
   decodedAudio(scene).then(buffer=>{
     if(request!==version)return;
     wantedTrack=undefined;
-    if((!musicOn&&!previewScene)||document.hidden||!foreground||audio.state!=='running')return;
+    if(externalMusic||(!musicOn&&!previewScene)||document.hidden||!foreground||audio.state!=='running')return;
     fadeTrack();
     const source=audio.createBufferSource(),gain=audio.createGain();
     source.buffer=buffer;source.loop=true;

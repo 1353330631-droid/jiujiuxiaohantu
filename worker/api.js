@@ -60,6 +60,7 @@ function checkedArt(day,art) {
   if (!art || typeof art!=='object') return null;
   const count = art.count;
   if(day.type==='dumpling')return count===9?{count}:null;
+  if(day.type==='cat-nook')return art.catNook===1?{catNook:1}:null;
   if(day.type==='noodles')return art.noodles===1&&integerIn(art.flavor,0,4)?{noodles:1,flavor:art.flavor}:null;
   if(day.type==='balloon')return art.balloon===1&&count===BALLOON_COUNT?{balloon:1,count}:null;
   if(day.type==='descent')return art.descent===1&&Number.isSafeInteger(count)&&count>=DESCENT_TARGET?{descent:1,count}:null;
