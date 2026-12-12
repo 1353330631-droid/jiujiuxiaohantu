@@ -7,11 +7,11 @@ const actions={
   treat:{label:'猫条',pose:'lick',prop:'treat',bubble:'tasty',duration:2400},
   food:{label:'猫粮',pose:'eat',prop:'food',bubble:'satisfied',duration:2600},
   water:{label:'清水',pose:'drink',prop:'water',bubble:'satisfied',duration:2400},
-  wand:{label:'逗猫棒',pose:'pounce',prop:'wand',bubble:'playing',duration:690}
+  wand:{label:'逗猫棒',pose:'pounce',prop:'wand',duration:690}
 };
 const index=Object.keys(actions);
 const assetNames=['room','bed-rim','guide','guide-hand','sit','meow','music','music-off','pause',
-  'hand','treat','food','water','wand','feathers','purr','tasty','satisfied','playing','pounce-bubble',
+  'hand','treat','food','water','wand','feathers','purr','tasty','satisfied',
   'pet','lick','eat','drink','pounce','heart','star',...index.flatMap(name=>[name+'-button',name+'-selected',name+'-disabled'])];
 let readiness;
 
@@ -71,7 +71,7 @@ export function catNook(root,{back,complete}){
   let paused=false,drag=null,recorded=false,recording=false,destroyed=false,sound=true,nextIdle=9000;
   let bg,track;
   try{sound=localStorage.getItem('spring:cat-nook:audio')!=='off';}catch{}
-  const signals={meow:'喵～',purr:'咕噜咕噜～',tasty:'好香呀～',satisfied:'满足～',playing:'玩耍中～','pounce-bubble':'扑！'};
+  const signals={meow:'喵～',purr:'咕噜咕噜～',tasty:'好香呀～',satisfied:'满足～'};
   const assets=new Map();
   function sample(name,volume){
     if(!assets.has(name)){
@@ -168,7 +168,6 @@ export function catNook(root,{back,complete}){
     if(name==='treat')audio('wrapper');
     if(name==='food')audio('kibble');
     if(name==='water')audio('water-ripple');
-    if(name==='wand')tip('playing',Infinity);
   }
   function perform(name,x=50,y=60){
     if(motion||paused)return;
@@ -176,7 +175,7 @@ export function catNook(root,{back,complete}){
     const sounds={pet:'purring',treat:'licking',food:'chewing',water:'drinking'};
     const dx=Math.max(-76,Math.min(76,(x-50)*3));
     pose.src=base+action.pose+'.webp';pose.dataset.pose=action.pose;
-    tip(name==='wand'?'pounce-bubble':action.bubble);
+    if(action.bubble)tip(action.bubble);
     const animation=matchMedia('(prefers-reduced-motion: reduce)').matches?null:pose.animate(name==='wand'
       ?[{translate:'0 0'},{translate:`${dx}px -39px`,offset:.44},{translate:'0 0'}]
       :[{scale:'1'},{scale:'1.025 .982'},{scale:'1'}],
@@ -268,7 +267,7 @@ export function catNook(root,{back,complete}){
         if(progress===1){
           const finished=motion.name;
           settle();saveExperience();
-          if(finished==='wand'){audio('land');tip('playing',Infinity);}
+          if(finished==='wand')audio('land');
           else{
             react(actions[finished].bubble);
             prop.hidden=true;companionBowl.hidden=true;
