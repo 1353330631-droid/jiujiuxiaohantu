@@ -1,0 +1,4 @@
+Night sky and city: original vector reconstruction from the six supplied visual references.
+Title and greeting: independently composed Noto Sans CJK outline lettering. See lettering-license.txt.
+Wands, fireworks and the interaction guide: original vector and Canvas artwork.
+Music, chime, blessing and fireworks: original synthesized audio. The fireworks cue is designed Foley, with a short charge, pop and crackle.

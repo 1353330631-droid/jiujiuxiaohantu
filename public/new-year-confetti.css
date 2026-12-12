@@ -1,0 +1,55 @@
+body[data-screen=game][data-game=new-year] .site{background:linear-gradient(#151f5d,#37328e 56%,#8952c1)}
+.ny-game{height:100%;display:grid;place-items:center;overflow:hidden}
+.ny-board{container-type:inline-size;position:relative;isolation:isolate;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*480/854));background:url('/assets/new-year-confetti/city.svg') center bottom/100% auto no-repeat,#262971 url('/assets/new-year-confetti/night.svg') center top/100% 100% no-repeat;color:#fff1d5;touch-action:manipulation;user-select:none;overflow:hidden}
+.ny-board [hidden]{display:none!important}
+.ny-board button{color:inherit;cursor:pointer;touch-action:manipulation}
+.ny-board button:focus-visible{outline:3px solid #fff1bc;outline-offset:3px}
+.ny-board button:disabled{cursor:default}
+.ny-sky-hit{position:absolute;inset:18% 0 18%;width:100%;border:0;background:none;z-index:1}
+.ny-particles{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2}
+.ny-head{position:absolute;inset:0 0 auto;height:18%;z-index:4;pointer-events:none}
+.ny-progress{position:absolute;top:20%;left:2%;height:25%;min-width:20%;padding:0 1.8cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;border-radius:30px;background:#ffedce;box-shadow:inset 0 0 0 2px #fff6e5,0 2px #d7abc3;color:#4c3b82;font-size:4.8cqw;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.ny-progress span{color:#ffc855;font-size:6.4cqw}
+.ny-tools{position:absolute;top:20%;right:2%;display:flex;gap:2.2cqw;pointer-events:auto}
+.ny-tools button{position:relative;display:grid;place-items:center;width:9.3cqw;height:9.3cqw;min-width:33px;min-height:33px;border:0;border-radius:27%;padding:0;background:linear-gradient(#9b76f0,#714ce2);box-shadow:inset 0 2px 0 #b69af8,inset 0 -3px 0 #6043b9;color:#fff8f0;font-size:5.3cqw;font-weight:900}
+.ny-sound::before{content:'♫';font-family:system-ui;font-size:6.3cqw;font-weight:900;line-height:1}
+.ny-sound[aria-pressed=true]::after{content:'';position:absolute;width:70%;height:3px;background:#ffe4a0;border-radius:3px;rotate:-43deg}
+.ny-title{position:absolute;top:40%;left:19%;width:62%;height:48%;object-fit:contain}
+.ny-title-decoration{position:absolute;width:66%;height:99%;left:17%;top:3%;overflow:visible}
+.ny-wand{position:absolute;left:25%;top:21%;width:50%;height:35%;display:grid;place-items:center;z-index:3;border:0;border-radius:36%;padding:0;background:none}
+.ny-wand svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.ny-gold{filter:drop-shadow(0 0 17px #ffba69ba)}
+.ny-rays path{animation:ny-rays 2.4s ease-in-out infinite}
+.ny-rays path:nth-child(3n+1){animation-delay:-.8s}
+.ny-rays path:nth-child(3n+2){animation-delay:-1.6s}
+.ny-board:is([data-phase=intro],[data-phase=ready]) .ny-wand svg{animation:ny-float 2.8s ease-in-out infinite}
+.ny-board[data-phase=appearing] .ny-wand svg{animation:ny-appear .48s both}
+.ny-board[data-phase=launching] .ny-wand svg{animation:ny-charge .18s both}
+.ny-board[data-phase=burst] .ny-wand{pointer-events:none;top:39%;height:23%;animation:ny-recoil 1.2s both}
+.ny-board[data-phase=final] .ny-wand{top:45%;width:44%;left:28%;height:29%}
+.ny-guide{pointer-events:none;position:absolute;top:57%;left:0;width:100%;text-align:center;font-weight:900;z-index:3}
+.ny-guide svg{width:15%;height:auto;overflow:visible;animation:ny-float 1.8s ease-in-out infinite}
+.ny-guide p{position:relative;margin:1.7cqw auto 0;width:max-content;max-width:96%;font-size:5.6cqw;line-height:1.22;letter-spacing:.07em;text-shadow:0 2px 0 #6151aa}
+.ny-guide p::before,.ny-guide p::after{content:'✦';color:#ffcf65;margin-inline:1.8cqw}
+.ny-guide::after{content:'';display:block;width:29%;height:2cqw;border-radius:55%;border-top:3px solid #a98ae3;margin:1.5cqw auto 0;rotate:-3deg}
+.ny-board[data-phase=idle] .ny-guide{top:50%}
+.ny-board[data-phase=burst] .ny-guide,.ny-board[data-phase=launching] .ny-guide{visibility:hidden}
+.ny-primary{z-index:4;position:absolute;top:74.5%;left:22%;width:56%;height:10%;border:0;border-radius:99vw;background:linear-gradient(#ff7787,#f15d76);box-shadow:inset 0 4px 0 #ff99a6,inset 0 -6px 0 #d94c68,0 5px 15px #49287e66;font-weight:900;font-size:10cqw;letter-spacing:.06em;text-shadow:0 2px #c94b66}
+.ny-primary::before,.ny-primary::after{content:'';position:absolute;top:45%;width:7%;height:1.2cqw;border-radius:9px;background:#ffdb6f;box-shadow:0 -2.9cqw #ffdb6f,0 2.9cqw #ffdb6f}
+.ny-primary::before{left:-15%;rotate:14deg}
+.ny-primary::after{right:-15%;rotate:-14deg}
+.ny-greeting{position:absolute;top:29%;left:4%;width:92%;z-index:3;pointer-events:none;animation:ny-appear .65s both}
+.ny-record{position:absolute;top:86.3%;width:100%;margin:0;text-align:center;font-size:3.3cqw;color:#fff1c3;font-weight:700;z-index:4}
+.ny-pop{pointer-events:none;position:absolute;top:40%;left:69%;width:19%;height:7%;display:grid;place-items:center;z-index:3;background:#fff0c0;color:#d94972;clip-path:polygon(50% 5%,62% 13%,79% 2%,82% 23%,99% 33%,91% 52%,100% 64%,81% 74%,78% 99%,60% 88%,45% 98%,35% 84%,12% 92%,15% 72%,0 62%,11% 46%,1% 26%,24% 26%,31% 5%);font-size:5.7cqw;font-weight:900;rotate:-12deg;animation:ny-pop 1s both}
+.ny-overlay{position:absolute;inset:0;z-index:7;background:#171740c9;display:grid;place-items:center}
+.ny-overlay div{width:76%;padding:24px 12px;background:#35245f;border:2px solid #a185e5;border-radius:28px;text-align:center;box-shadow:0 12px 28px #130d42}
+.ny-overlay h2{margin:0 0 18px;color:#fff1d5}
+.ny-overlay button{background:#754fd6;border:0;border-radius:17px;padding:10px 14px;margin:4px;font-size:16px;font-weight:800}
+.ny-board[data-frozen] *{animation-play-state:paused!important}
+@keyframes ny-recoil{0%{opacity:1;transform:translateY(-9%) scale(.9)}24%{transform:translateY(4%) scale(1)}60%{opacity:.9}100%{opacity:0;transform:translateY(10%) scale(.96)}}
+@keyframes ny-float{50%{translate:0 -4px}}
+@keyframes ny-rays{50%{opacity:.55}}
+@keyframes ny-appear{0%{opacity:0;transform:translateY(12%) scale(.67)}70%{opacity:1;transform:scale(1.035)}100%{transform:none}}
+@keyframes ny-charge{55%{transform:scale(.92)}100%{transform:scale(1.06)}}
+@keyframes ny-pop{0%{opacity:0;scale:.5}29%{opacity:1;scale:1.08}48%{scale:1}80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ny-board *{animation:none!important}.ny-board[data-phase=burst] .ny-wand{visibility:hidden}}

@@ -44,7 +44,7 @@ export function loadImage(src) {
 }
 export async function artwork(day,art={}) {
   const node=canvas();const ctx=node.getContext('2d');
-  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent'||day.type==='balloon'||day.type==='noodles'||day.type==='cat-nook')&&art.strokes)day={...day,type:'paint'};
+  if((day.type==='dumpling'||day.type==='apple'||day.type==='christmas'||day.type==='jump'||day.type==='descent'||day.type==='balloon'||day.type==='noodles'||day.type==='cat-nook'||day.type==='new-year')&&art.strokes)day={...day,type:'paint'};
   if(day.type==='wood'&&!art.wood&&art.count===30)day={...day,type:'boss'};
   if(day.type==='dumpling'){
     background(ctx,'#f9ded1');oval(ctx,240,275,198,128,'#fff1db');
@@ -55,6 +55,14 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='new-year'&&art['new-year']!==1){
+    ctx.drawImage(await loadImage('./assets/puzzle-1.webp?v=4'),0,0,480,480);
+  }else if(day.type==='new-year'){
+    const [sky,greeting]=await Promise.all(['sky','greeting'].map(name=>loadImage('/assets/new-year-confetti/'+name+'.svg')));
+    background(ctx,'#25266d');
+    ctx.drawImage(sky,105,0,270,480);
+    ctx.drawImage(greeting,112,146,256,80);
+    text(ctx,'12 月 31 日 · 跨年礼花',240,289,{size:20,align:'center',color:'#fff1c5'});
   }else if(day.type==='cat-nook'&&art.catNook===1){
     const [room,cat,rim]=await Promise.all(['room','sit','bed-rim'].map(name=>loadImage('/assets/cat-nook/'+name+'.webp')));
     background(ctx,'#f2cfab');
