@@ -51,3 +51,9 @@ body[data-screen=game][data-game=cat-nook] .site{background:#f6dbbd}
 .cat-nook-board .cat-nook-music{left:78.09%}.cat-nook-board .cat-nook-pause{left:88.72%}
 .cat-nook-tools{inset:87.68% 0 1.67%}
 .cat-nook-tool{left:calc(3.19% + var(--tool)*19%);width:18.09%;top:0;height:100%}
+
+/* All resting expressions share the clean sitting silhouette. */
+.cat-nook-pose:is([data-pose=pet],[data-pose=lick]){left:32.34%;top:49.88%;width:35.53%;height:21.05%}
+.cat-nook-pose:is([data-pose=eat],[data-pose=drink]){left:32.34%;top:52.1%;width:35.53%;height:18.9%;object-fit:fill}
+.cat-nook-pose[data-pose=drink]{translate:5% 1%}
+.cat-nook-particle{width:5%;height:3.5%}

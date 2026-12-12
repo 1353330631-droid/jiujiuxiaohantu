@@ -10,7 +10,7 @@ const actions={
   wand:{label:'逗猫棒',pose:'pounce',prop:'wand',bubble:'playing',duration:690}
 };
 const index=Object.keys(actions);
-const assetNames=['room','bed','bed-rim','guide','guide-hand','sit','meow','music','music-off','pause',
+const assetNames=['room','bed-rim','guide','guide-hand','sit','meow','music','music-off','pause',
   'hand','treat','food','water','wand','feathers','purr','tasty','satisfied','playing','pounce-bubble',
   'pet','lick','eat','drink','pounce','heart','star',...index.flatMap(name=>[name+'-button',name+'-selected',name+'-disabled'])];
 let readiness;
@@ -63,7 +63,7 @@ export function catNook(root,{back,complete}){
   const resume=control(null,'继续互动','cat-nook-modal-button');resume.textContent='继续互动';
   const exit=control(null,'返回日历','cat-nook-modal-button');exit.textContent='返回日历';
   modal.append(resume,exit);
-  board.append(image('room','cat-nook-room'),image('bed','cat-nook-bed'),bed,pose,prop,feather,
+  board.append(image('room','cat-nook-room'),bed,pose,prop,feather,
     image('bed-rim','cat-nook-rim'),companionBowl,bubble,guideHand,tools,music,pause,status,modal);
   pose.hidden=prop.hidden=feather.hidden=companionBowl.hidden=true;
 
@@ -111,12 +111,24 @@ export function catNook(root,{back,complete}){
     audio('meow-'+(1+Math.floor(Math.random()*3)));
     tip(name);
   }
+  let particle;
+  function clearFeedback(){
+    bubble.hidden=true;bubbleUntil=0;status.textContent='';
+    if(particle){
+      for(const animation of particle.getAnimations())animation.cancel();
+      particle.remove();particle=undefined;
+    }
+  }
   function feedback(name,x,y){
-    const part=image(name,'cat-nook-particle');
+    if(particle){
+      for(const animation of particle.getAnimations())animation.cancel();
+      particle.remove();
+    }
+    const part=particle=image(name,'cat-nook-particle');
     part.style.left=x+'%';part.style.top=y+'%';
     board.append(part);
     const animation=part.animate([{opacity:0,translate:'0 12px'},{opacity:1,offset:.25},{opacity:0,translate:'0 -35px'}],800);
-    animation.onfinish=()=>part.remove();
+    animation.onfinish=()=>{part.remove();if(particle===part)particle=undefined;};
   }
   function saveExperience(){
     if(recorded||recording||destroyed)return;
@@ -144,7 +156,7 @@ export function catNook(root,{back,complete}){
     if(mode===name&&!motion&&['treat','food','water'].includes(name)&&!prop.hidden){
       perform(name);return;
     }
-    settle();syncSound();audio('button');
+    settle();clearFeedback();syncSound();audio('button');
     mode=name;highlight();
     const action=actions[name];
     prop.hidden=false;prop.src=base+action.prop+'.webp';prop.dataset.kind=name;
@@ -185,7 +197,7 @@ export function catNook(root,{back,complete}){
     const tilt=Math.max(-18,Math.min(18,(nx-drag.x)*3));
     const moving=Math.hypot(nx-drag.x,ny-drag.y)>1.5;
     if(mode==='wand'){
-      prop.style.rotate=tilt+'deg';
+      prop.style.left=(nx+20)+'%';prop.style.top=(ny-6)+'%';prop.style.rotate=tilt+'deg';
       feather.style.left=nx+'%';feather.style.top=ny+'%';feather.style.rotate=-tilt+'deg';
       if(moving&&elapsed>=nextPounce&&Math.hypot(nx-49,(ny-53)*1.35)<24){
         nextPounce=elapsed+1100;audio('bell');perform('wand',nx,ny);
@@ -195,7 +207,7 @@ export function catNook(root,{back,complete}){
       if(Math.hypot(nx-49,(ny-58)*1.3)<11)perform(mode,nx,ny);
     }else if(mode==='pet'){
       prop.style.left=(nx+15)+'%';prop.style.top=(ny-4)+'%';
-      if(Math.hypot(nx-49,(ny-56)*1.3)<15)perform(mode,nx,ny);
+      if(Math.hypot(nx-49,(ny-56)*1.3)<15){prop.hidden=false;perform(mode,nx,ny);}
     }else if(!motion){
       prop.style.left=nx+'%';prop.style.top=Math.max(65,ny)+'%';
       if(Math.hypot(nx-49,(ny-66)*1.3)<17){
@@ -259,7 +271,7 @@ export function catNook(root,{back,complete}){
           if(finished==='wand'){audio('land');tip('playing',Infinity);}
           else{
             react(actions[finished].bubble);
-            if(finished!=='pet'){prop.hidden=true;companionBowl.hidden=true;}
+            prop.hidden=true;companionBowl.hidden=true;
           }
         }
       }
