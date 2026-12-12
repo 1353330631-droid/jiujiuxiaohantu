@@ -3,8 +3,16 @@ import {musicScene,musicEnabled,setMusicEnabled,soundEnabled,volumeLevel,wakeAud
 
 const assets='/assets/new-year-sweep/';
 const width=390,height=670;
-const floor={left:24,right:366,top:435,bottom:616};
+const floor={left:18,right:372,top:435,bottom:622};
 const radius=31;
+const hazeBottom=640;
+const hazeEdge=x=>x<175?451:435;
+const floorSamples=[];
+for(let y=437;y<hazeBottom;y+=4){
+  for(let x=2;x<width;x+=4){
+    if(y>=hazeEdge(x))floorSamples.push({x,y});
+  }
+}
 const patches=[[30,456,25],[103,464,31],[204,446,28],[283,448,31],[355,447,24],
   [55,514,31],[151,503,27],[228,492,29],[323,515,34],[88,567,29],[182,556,34],
   [261,558,30],[353,570,25],[27,599,23],[136,603,24],[223,610,25],[310,610,27]];
@@ -87,7 +95,10 @@ export function newYearSweep(root,{back,complete}){
     </div>
     <div class="sweep-results" hidden>
       <p class="sweep-record" role="status"></p>
-      <button type="button" class="sweep-replay">再打扫一次</button>
+      <div class="sweep-result-actions">
+        <button type="button" class="sweep-replay">再玩一次</button>
+        <button type="button" class="sweep-return">返回</button>
+      </div>
     </div>
   </div>`;
   const find=selector=>root.querySelector(selector);
@@ -96,6 +107,44 @@ export function newYearSweep(root,{back,complete}){
   const renderScale=Math.min(2,Math.max(1,devicePixelRatio));
   canvas.width=width*renderScale;canvas.height=height*renderScale;
   ctx.scale(renderScale,renderScale);
+  const haze=document.createElement('canvas');
+  haze.width=canvas.width;haze.height=canvas.height;
+  const hazeCtx=haze.getContext('2d');
+  hazeCtx.scale(renderScale,renderScale);
+  const swept=new Uint8Array(floorSamples.length);
+  let clearedArea=0;
+  function resetHaze(){
+    clearedArea=0;swept.fill(0);
+    hazeCtx.clearRect(0,0,width,height);
+    const tint=hazeCtx.createLinearGradient(0,floor.top,0,hazeBottom);
+    tint.addColorStop(0,'#76696724');
+    tint.addColorStop(.13,'#76696770');
+    tint.addColorStop(.62,'#6c626380');
+    tint.addColorStop(.90,'#776a696b');
+    tint.addColorStop(1,'#776a6918');
+    hazeCtx.save();
+    hazeCtx.beginPath();
+    hazeCtx.moveTo(0,hazeEdge(0));
+    hazeCtx.lineTo(147,hazeEdge(0));hazeCtx.quadraticCurveTo(171,451,182,435);
+    hazeCtx.lineTo(width,435);hazeCtx.lineTo(width,hazeBottom);hazeCtx.lineTo(0,hazeBottom);
+    hazeCtx.closePath();hazeCtx.clip();
+    hazeCtx.fillStyle=tint;hazeCtx.fillRect(0,floor.top,width,hazeBottom-floor.top);
+    hazeCtx.restore();
+  }
+
+  function wipeHaze(from,to){
+    hazeCtx.save();
+    hazeCtx.globalCompositeOperation='destination-out';
+    hazeCtx.strokeStyle='#000';hazeCtx.lineWidth=radius*2;hazeCtx.lineCap='round';
+    hazeCtx.shadowColor='#0008';hazeCtx.shadowBlur=5*renderScale;
+    hazeCtx.beginPath();hazeCtx.moveTo(from.x,from.y);hazeCtx.lineTo(to.x,to.y);hazeCtx.stroke();
+    hazeCtx.restore();
+    for(const [i,cell] of floorSamples.entries()){
+      if(swept[i]||distanceToSweep(cell,from,to)>radius)continue;
+      swept[i]=1;clearedArea++;
+    }
+  }
+
   const fill=find('.sweep-fill'),picker=find('.sweep-picker'),pick=find('.sweep-pick'),music=find('.sweep-music');
   const greeting=find('.sweep-greeting'),results=find('.sweep-results'),record=find('.sweep-record');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -134,7 +183,7 @@ export function newYearSweep(root,{back,complete}){
   }
 
   function progress(){
-    const ratio=(spots.length-remaining)/spots.length;
+    const ratio=(clearedArea+spots.length-remaining)/(floorSamples.length+spots.length);
     meter.setAttribute('aria-valuenow',String(Math.floor(ratio*100)));
     fill.style.width=(ratio*100)+'%';
   }
@@ -160,6 +209,7 @@ export function newYearSweep(root,{back,complete}){
 
   function sweep(from,to){
     const now=performance.now();
+    wipeHaze(from,to);
     let collected=0;
     for(const spot of spots){
       if(spot.cleared||distanceToSweep(spot,from,to)>radius)continue;
@@ -169,12 +219,13 @@ export function newYearSweep(root,{back,complete}){
       if(collected%5===1)dustSpark(spot);
     }
     if(!collected&&now-lastSweep>240){play('sweep');lastSweep=now;}
+    progress();
     if(collected){
-      progress();
       if(now-lastChime>920){play('clear');lastChime=now;lastSweep=now;}
       else if(now-lastSweep>160){play('dust');lastSweep=now;}
     }
-    if(remaining===0){
+    if(remaining===0&&clearedArea===floorSamples.length){
+      hazeCtx.clearRect(0,0,width,height);
       phase='brighten';board.dataset.phase=phase;transitionStart=elapsed;
       tool.classList.add('sweep-retire');
       play('bright');release();
@@ -226,7 +277,9 @@ export function newYearSweep(root,{back,complete}){
       if(age>.45&&!queuedSound){queuedSound=true;play('clear');}
       if(age>(reduced?.75:1.55))celebrate();
     }
-    ctx.clearRect(0,0,width,height);drawDust();
+    ctx.clearRect(0,0,width,height);
+    ctx.drawImage(haze,0,0,width,height);
+    drawDust();
     particles=particles.filter(p=>p.age<p.life);
     for(const p of particles){
       p.age+=dt;
@@ -284,11 +337,15 @@ export function newYearSweep(root,{back,complete}){
   };
   floorHit.onpointermove=event=>{
     if(pointer!==event.pointerId||phase!=='sweep')return;
-    const next=point(event),dx=next.x-lastPoint.x,dy=next.y-lastPoint.y;
-    if(Math.hypot(dx,dy)<2)return;
-    position(next,Math.max(-10,Math.min(10,dx*.45)));
-    sweep(lastPoint,next);
-    if(pointer!==null)lastPoint=next;
+    const samples=event.getCoalescedEvents?.();
+    for(const sample of samples?.length?samples:[event]){
+      if(pointer===null)break;
+      const next=point(sample),dx=next.x-lastPoint.x,dy=next.y-lastPoint.y;
+      if(Math.hypot(dx,dy)<2)continue;
+      position(next,Math.max(-10,Math.min(10,dx*.45)));
+      sweep(lastPoint,next);
+      if(pointer!==null)lastPoint=next;
+    }
   };
   floorHit.onpointerup=floorHit.onpointercancel=floorHit.onlostpointercapture=event=>{
     if(pointer===event.pointerId)release();
@@ -304,10 +361,11 @@ export function newYearSweep(root,{back,complete}){
   find('.sweep-next').onclick=()=>{wakeAudio(true);select(selection+1,true);play('switch');};
   pick.onclick=start;
   find('.sweep-back').onclick=back;
+  find('.sweep-return').onclick=back;
   music.onclick=()=>{setMusicEnabled(!musicEnabled());syncMusic();};
   find('.sweep-replay').onclick=()=>{
     phase='intro';board.dataset.phase=phase;
-    release();spots=dustPattern();remaining=spots.length;particles=[];elapsed=0;previous=0;queuedSound=false;
+    release();resetHaze();spots=dustPattern();remaining=spots.length;particles=[];elapsed=0;previous=0;queuedSound=false;
     lastSweep=-500;lastChime=-500;
     tool.hidden=true;tool.classList.remove('sweep-retire');
     picker.hidden=false;meter.hidden=true;greeting.hidden=true;results.hidden=true;
@@ -320,7 +378,7 @@ export function newYearSweep(root,{back,complete}){
   }
   document.addEventListener('visibilitychange',visibility);
   document.addEventListener('spring-audiochange',syncMusic);
-  select(0);syncMusic();requestFrame();
+  resetHaze();select(0);syncMusic();requestFrame();
   return {destroy(){
     destroyed=true;release();cancelAnimationFrame(frame);activeAudio?.pause();
     document.removeEventListener('visibilitychange',visibility);

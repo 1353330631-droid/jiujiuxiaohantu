@@ -30,10 +30,14 @@ body[data-screen=game][data-game=new-year-sweep] .site{background:#d9b38f}
 .sweep-tray{margin:auto;width:47%;height:20cqw;display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:stretch;background:#fff4e0;border-radius:50% / 45%;box-shadow:0 4px 12px #8e5a3b26}
 .sweep-tray button{border:0;background:none;font-size:4.9cqw;color:#b18b71;padding:0;display:grid;place-items:center}
 .sweep-pick svg{width:70%;height:20cqw;overflow:visible;filter:drop-shadow(0 1px 1px #8a583266)}
-.sweep-greeting{position:absolute;top:31%;left:9%;width:82%;pointer-events:none;animation:sweep-letter-in .58s both;filter:drop-shadow(0 4px 4px #9c60572c)}
+.sweep-greeting{position:absolute;top:50%;translate:0 -50%;left:5%;width:90%;pointer-events:none;animation:sweep-letter-in .58s both;filter:drop-shadow(0 4px 4px #9c60572c)}
 .sweep-greeting img{width:100%;display:block}
-.sweep-results{position:absolute;bottom:7%;width:100%;text-align:center;animation:sweep-letter-in .5s both}
+.sweep-results{position:absolute;top:66%;width:100%;text-align:center;animation:sweep-letter-in .5s both}
 .sweep-record{margin:0 auto 8px;color:#70482f;font-size:4cqw;font-weight:800;text-shadow:0 1px #fff4db}
-.sweep-replay{padding:10px 20px;border:2px solid #fff6e7;border-radius:99px;background:#fff1d6;box-shadow:0 3px #c68d6277;font-weight:800!important}
+.sweep-result-actions{display:flex;justify-content:center;align-items:center;gap:12px}
+.sweep-result-actions button{min-height:48px;min-width:100px;padding:9px 18px;border:2px solid #d99559;border-radius:99px;background:#fff2d8;color:#764c34;box-shadow:inset 0 2px #fffaf0,0 4px #a9754b70;font-size:clamp(15px,4.5cqw,21px);font-weight:850;transition:transform .12s ease,box-shadow .12s ease}
+.sweep-result-actions .sweep-replay{min-width:128px;background:#eda66f;border-color:#bd764a;box-shadow:inset 0 2px #ffd7a8,0 4px #a9754b70;color:#572d1a}
+.sweep-result-actions button:active{transform:translateY(3px);box-shadow:inset 0 1px #fff4df,0 1px #a9754b70}
+.sweep-board[data-phase=brighten] :is(.sweep-moon,.sweep-shade,.sweep-sun){transition-delay:.24s}
 @keyframes sweep-letter-in{0%{transform:scale(.87);opacity:0}70%{transform:scale(1.035);opacity:1}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.sweep-board *{animation:none!important;transition:none!important}}
