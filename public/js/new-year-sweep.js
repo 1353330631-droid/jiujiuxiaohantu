@@ -367,15 +367,26 @@ export function newYearSweep(root,{back,complete}){
   find('.sweep-next').onclick=()=>{wakeAudio(true);select(selection+1,true);play('switch');};
   pick.onclick=start;
   find('.sweep-back').onclick=back;
-  find('.sweep-return').onclick=back;
   music.onclick=()=>{setMusicEnabled(!musicEnabled());syncMusic();};
-  find('.sweep-replay').onclick=()=>{
+  function replay(){
     phase='intro';board.dataset.phase=phase;
     release();resetHaze();spots=dustPattern();remaining=spots.length;particles=[];elapsed=0;previous=0;
     tool.hidden=true;
     picker.hidden=false;meter.hidden=true;greeting.hidden=true;results.hidden=true;
     activeAudio?.pause();progress();requestFrame();pick.focus();
-  };
+  }
+  for(const [control,action] of [[find('.sweep-replay'),replay],[find('.sweep-return'),back]]){
+    let pressing=null;
+    control.onpointerdown=event=>{if(event.isPrimary&&event.button===0)pressing=event.pointerId;};
+    control.onpointercancel=()=>{pressing=null;};
+    control.onpointerup=event=>{
+      if(event.pointerId!==pressing)return;
+      pressing=null;
+      const box=control.getBoundingClientRect();
+      if(event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top&&event.clientY<=box.bottom)action();
+    };
+    control.onclick=event=>{if(event.detail===0)action();};
+  }
 
   function visibility(){
     if(document.hidden){release();activeAudio?.pause();cancelAnimationFrame(frame);frame=0;previous=0;}
