@@ -23,17 +23,11 @@ body[data-screen=game][data-game=new-year] .site{background:linear-gradient(#151
 .ny-rays path:nth-child(3n+1){animation-delay:-.8s}
 .ny-rays path:nth-child(3n+2){animation-delay:-1.6s}
 .ny-board:is([data-phase=intro],[data-phase=ready]) .ny-wand svg{animation:ny-float 2.8s ease-in-out infinite}
+.ny-board[data-phase=ready] .ny-gold{animation:ny-ready 1.8s ease-in-out infinite}
+@keyframes ny-ready{50%{filter:drop-shadow(0 0 24px #ffba69ef)}}
 .ny-board[data-phase=appearing] .ny-wand svg{animation:ny-appear .48s both}
 .ny-board[data-phase=launching] .ny-wand svg{animation:ny-charge .18s both}
-.ny-board[data-phase=burst] .ny-wand{pointer-events:none;top:39%;height:23%;animation:ny-recoil 1.2s both}
 .ny-board[data-phase=final] .ny-wand{top:45%;width:44%;left:28%;height:29%}
-.ny-guide{pointer-events:none;position:absolute;top:57%;left:0;width:100%;text-align:center;font-weight:900;z-index:3}
-.ny-guide svg{width:15%;height:auto;overflow:visible;animation:ny-float 1.8s ease-in-out infinite}
-.ny-guide p{position:relative;margin:1.7cqw auto 0;width:max-content;max-width:96%;font-size:5.6cqw;line-height:1.22;letter-spacing:.07em;text-shadow:0 2px 0 #6151aa}
-.ny-guide p::before,.ny-guide p::after{content:'✦';color:#ffcf65;margin-inline:1.8cqw}
-.ny-guide::after{content:'';display:block;width:29%;height:2cqw;border-radius:55%;border-top:3px solid #a98ae3;margin:1.5cqw auto 0;rotate:-3deg}
-.ny-board[data-phase=idle] .ny-guide{top:50%}
-.ny-board[data-phase=burst] .ny-guide,.ny-board[data-phase=launching] .ny-guide{visibility:hidden}
 .ny-primary{z-index:4;position:absolute;top:74.5%;left:22%;width:56%;height:10%;border:0;border-radius:99vw;background:linear-gradient(#ff7787,#f15d76);box-shadow:inset 0 4px 0 #ff99a6,inset 0 -6px 0 #d94c68,0 5px 15px #49287e66;font-weight:900;font-size:10cqw;letter-spacing:.06em;text-shadow:0 2px #c94b66}
 .ny-primary::before,.ny-primary::after{content:'';position:absolute;top:45%;width:7%;height:1.2cqw;border-radius:9px;background:#ffdb6f;box-shadow:0 -2.9cqw #ffdb6f,0 2.9cqw #ffdb6f}
 .ny-primary::before{left:-15%;rotate:14deg}
@@ -46,10 +40,9 @@ body[data-screen=game][data-game=new-year] .site{background:linear-gradient(#151
 .ny-overlay h2{margin:0 0 18px;color:#fff1d5}
 .ny-overlay button{background:#754fd6;border:0;border-radius:17px;padding:10px 14px;margin:4px;font-size:16px;font-weight:800}
 .ny-board[data-frozen] *{animation-play-state:paused!important}
-@keyframes ny-recoil{0%{opacity:1;transform:translateY(-9%) scale(.9)}24%{transform:translateY(4%) scale(1)}60%{opacity:.9}100%{opacity:0;transform:translateY(10%) scale(.96)}}
 @keyframes ny-float{50%{translate:0 -4px}}
 @keyframes ny-rays{50%{opacity:.55}}
 @keyframes ny-appear{0%{opacity:0;transform:translateY(12%) scale(.67)}70%{opacity:1;transform:scale(1.035)}100%{transform:none}}
 @keyframes ny-charge{55%{transform:scale(.92)}100%{transform:scale(1.06)}}
 @keyframes ny-pop{0%{opacity:0;scale:.5}29%{opacity:1;scale:1.08}48%{scale:1}80%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.ny-board *{animation:none!important}.ny-board[data-phase=burst] .ny-wand{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.ny-board *{animation:none!important}}

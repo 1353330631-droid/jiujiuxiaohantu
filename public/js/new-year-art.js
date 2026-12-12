@@ -13,7 +13,7 @@ const silhouettes=[
   'M22 97C22 51 63 43 100 43S178 51 178 97C178 139 143 155 100 155S22 139 22 97Z',
 ];
 export const bow='<path fill="#f65d74" d="M-7 4C-18 17-26 40-48 51l-5-14-17-4C-49 13-32 0-19-4m26 8C18 17 26 40 48 51l5-14 17-4C49 13 32 0 19-4"/><path fill="#f65f76" d="M0 4C-19-17-60-32-62-13c-3 12-3 45 13 47C-28 37-10 25 0 16c10 9 28 21 49 18 16-2 16-35 13-47C60-32 19-17 0 4Z"/><path d="M-51 28Q-26 26-10 15m61 13Q26 26 10 15m-37-9 15 4m39-4-15 4" stroke="#cc405e" stroke-width="4" stroke-linecap="round" fill="none"/><circle r="12" cy="10" fill="#f97984"/>';
-export function wandArt(index){
+export function wandArt(index,{sprite=false}={}){
   const shape=silhouettes[index];
   const accent=[
     '', '', '', '', '<path d="M100 78v46m0-43-13-14m13 14 13-14" stroke="#e9a842" stroke-width="5" stroke-linecap="round"/>',
@@ -24,10 +24,10 @@ export function wandArt(index){
     '<path d="M78 48h44m-46 101h48" stroke="#f47770" stroke-width="20" stroke-linecap="round"/><path d="M100 39C66 0 134 0 100 39Zm-16 10c-21 20-21 80 0 99m32-99c21 20 21 80 0 99" stroke="#f1ad43" stroke-width="6" fill="none"/>'
   ][index];
   const rays=Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30+10} 100 94)" d="M97 -38Q102 -47 106 -38L102 -13Q100 -8 98 -13Z" fill="${i%3===0?'#ff819a':'#ffe2a1'}"/>`).join('');
-  return `<svg viewBox="-45 -51 290 355" aria-hidden="true"><defs>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="290" height="355" viewBox="-45 -51 290 355" aria-hidden="true"><defs>
     <linearGradient id="ny-wand-gold" x2="0" y2="1"><stop stop-color="#ffeaa4"/><stop offset="1" stop-color="#ffda77"/></linearGradient>
     <pattern id="ny-wand-stripe" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(58)"><path fill="#ffebc6" d="M0 0h28v28H0z"/><path fill="#f8677a" d="M0 0h14v28H0z"/></pattern>
-    </defs><g class="ny-rays">${rays}</g><rect x="87" y="155" width="26" height="143" rx="13" fill="url(#ny-wand-stripe)"/>
+    </defs>${sprite?'':`<g class="ny-rays">${rays}</g>`}<rect x="87" y="155" width="26" height="143" rx="13" fill="url(#ny-wand-stripe)"/>
     <path class="ny-gold" d="${shape}" fill="${index===7?'none':'url(#ny-wand-gold)'}" stroke="#ffcb58" stroke-width="${index===7?12:14}" stroke-linejoin="round" stroke-linecap="round"/>
     ${accent}<g transform="translate(100 173) scale(.9)">${bow}</g></svg>`;
 }

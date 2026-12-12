@@ -1,20 +1,24 @@
+import {prepareWandFragments,burstWand,paintFragments} from './new-year-fragments.js';
 import {loadImage} from './media.js';
 import {setExternalMusic,soundEnabled,musicEnabled,volumeLevel} from './feedback.js';
 import {bow,newYearAssets,wandArt,wandNames} from './new-year-art.js';
 
 const width=480,height=854;
 const palette=['#ff82ad','#ffdb69','#cd93ff','#8cdbfa','#8ae5bc','#ffc08e'];
-const clusters=[[239,270,125],[78,194,48],[341,184,40],[64,300,36],[411,283,48],[92,389,49],[389,406,39],[133,463,27],[355,475,23],[226,182,46],[413,352,28],[80,469,30]];
+const clusters=[[75,233,73],[405,237,73],[75,395,78],[404,394,76],
+  [224,506,91],[105,578,66],[377,570,71],[48,695,58],[433,686,60],
+  [205,672,75],[305,327,54],[174,170,53],[324,742,63],[134,750,62]];
+
 const finishClusters=[[90,206,49],[245,205,88],[378,221,43],[81,437,49],[398,437,46],[358,523,25]];
-const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
 
 function firework(x,y,radius,group,round,delay,count=15){
   return Array.from({length:count},(_,i)=>{
     const angle=i/count*Math.PI*2+group*.47+round*.23;
-    const distance=radius*(.57+Math.random()*.43);
-    return {x,y,angle,distance,delay:delay+Math.random()*.24,
+    const distance=radius*(.4+Math.random()*.60);
+    return {x,y,angle,distance,delay:delay+(group===0?0:Math.random()*.16),
       color:palette[(i+group+round*2)%palette.length],size:Math.min(16,radius*.124)*(.55+Math.random()*.48),
-      kind:i%7===0?'star':i%5===0?'dot':i%6===0?'paper':'drop',
+      kind:i%11===0?'star':i%7===0?'dot':i%9===0?'paper':'drop',
       tilt:Math.random()-.5,drift:Math.random()*25-12.5,fall:26+Math.random()*44,life:2.8+Math.random()*.8};
   });
 }
@@ -44,7 +48,17 @@ function paintParticle(ctx,p,age,settled){
     ctx.bezierCurveTo(-size*.3,-size*1.85,size*.85,-size*1.55,size*.88,-size*.68);
     ctx.bezierCurveTo(size*1.1,size*.12,size*.3,size*1.9,0,size*3.2);
   }
-  ctx.fill();ctx.restore();
+  ctx.fill();
+  if(!settled&&p.kind==='drop'&&age>.10&&age<1.7){
+    ctx.globalAlpha=alpha*.38*(1-age/1.7);
+    ctx.lineWidth=Math.max(1,size*.23);
+    ctx.lineCap='round';
+    ctx.strokeStyle=p.color;
+    ctx.beginPath();ctx.moveTo(0,size*2.4);
+    ctx.quadraticCurveTo(-p.tilt*size,size*4.0,-p.tilt*size*3,size*5.4);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export function prepareNewYearConfetti(){
@@ -78,10 +92,6 @@ export function newYearConfetti(root,{back,complete}){
     </header>
     <button class="ny-wand" aria-label="点亮礼花棒" type="button"></button>
     <div class="ny-pop" aria-hidden="true" hidden>砰！</div>
-    <div class="ny-guide" aria-hidden="true">
-      <svg viewBox="0 0 90 81"><g fill="none" stroke="#ae9be3" stroke-linecap="round"><path stroke-width="5" d="M31 55A26 26 0 1 1 64 32"/><path stroke-width="4" d="M35 47A16 16 0 1 1 55 32"/><path stroke-width="3.5" d="M38 39a8 8 0 1 1 11-7"/></g><path fill="#ffebca" d="M36 34q3-7 9-1l10 16q2-8 9-3 4-5 9 0 6-2 9 5l4 13c5 17-14 24-29 15L39 66q-7-6-1-10l10 4Z"/></svg>
-      <p></p>
-    </div>
     <img class="ny-greeting" src="${newYearAssets}greeting.svg" alt="跨年快乐" hidden>
     <p class="ny-record" role="status" hidden></p>
     <button class="ny-primary" type="button">开始</button>
@@ -90,7 +100,7 @@ export function newYearConfetti(root,{back,complete}){
     </div></div>`;
   const find=selector=>root.querySelector(selector);
   const board=find('.ny-board'),wand=find('.ny-wand'),sky=find('.ny-sky-hit'),primary=find('.ny-primary');
-  const guide=find('.ny-guide p'),progress=find('output'),greeting=find('.ny-greeting'),pop=find('.ny-pop');
+  const progress=find('output'),greeting=find('.ny-greeting'),pop=find('.ny-pop');
   const overlay=find('.ny-overlay'),pause=find('.ny-pause'),resume=find('.ny-resume'),mute=find('.ny-sound');
   const record=find('.ny-record'),canvas=find('canvas'),ctx=canvas.getContext('2d');
   const music=new Audio(newYearAssets+'music.mp3');
@@ -104,7 +114,7 @@ export function newYearConfetti(root,{back,complete}){
   ctx.scale(renderScale,renderScale);
   let phase='intro',count=0,elapsed=0,frame=0,last=0,round=0,destroyed=false,started=false;
   let paused=false,hidden=document.hidden,muted=false,particles=[],recorded=false,saving=false;
-  let finish=0;
+  let finish=0,fragments=null;
   try{muted=localStorage.getItem('spring:new-year:sound')==='off';}catch{}
   setExternalMusic(true);
   const blocked=()=>paused||hidden;
@@ -128,12 +138,13 @@ export function newYearConfetti(root,{back,complete}){
   const phaseTo=next=>{phase=next;board.dataset.phase=next;elapsed=0;};
   function clear(){ctx.clearRect(0,0,width,height);}
   function setWand(index){
+    prepareWandFragments(index);
     wand.innerHTML=wandArt(index);
     wand.setAttribute('aria-label',wandNames[index]+'礼花棒');
   }
   function render(){
     const summoning=phase==='idle';
-    const showing=phase==='intro'||phase==='appearing'||phase==='ready'||phase==='launching'||phase==='burst'||phase==='final';
+    const showing=phase==='intro'||phase==='appearing'||phase==='ready'||phase==='launching'||phase==='final';
     sky.disabled=!summoning||blocked();
     wand.hidden=!showing;
     wand.disabled=phase!=='ready'||blocked();
@@ -143,8 +154,6 @@ export function newYearConfetti(root,{back,complete}){
     primary.textContent=phase==='final'?'再玩一次':'开始';
     greeting.hidden=phase!=='final';
     record.hidden=phase!=='final'||!record.textContent;
-    find('.ny-guide').hidden=phase==='final';
-    guide.textContent=phase==='ready'||phase==='appearing'?'点击礼花棒放烟花':count?'继续点亮':'点击出现礼花棒';
     overlay.hidden=!paused;
     mute.setAttribute('aria-label',muted?'开启声音':'关闭声音');
     mute.setAttribute('aria-pressed',String(muted));
@@ -167,16 +176,19 @@ export function newYearConfetti(root,{back,complete}){
     render();play('blessing');saveCompletion();
   }
   function burst(){
+    fragments=burstWand(round,wand.querySelector('svg'),canvas,width,height);
     phaseTo('burst');
     pop.hidden=false;
     const finaleRound=count===wandNames.length;
-    const groupCount=finaleRound?clusters.length:8+(round%3);
+    const groupCount=finaleRound?clusters.length:9;
     const mobileBudget=(navigator.hardwareConcurrency||4)<=4?12:16;
-    particles=clusters.slice(0,groupCount).flatMap(([x,y,r],i)=>{
-      const offset=i===0?0:(round%4-1.5)*9;
-      return firework(x+offset,y+Math.sin(i+round)*13,r*(.84+(round%4)*.06),i,round,
-        i*(finaleRound?.16:.064+(round%3)*.012),reducedMotion()?7:mobileBudget);
-    });
+    const {x,y}=fragments.origin;
+    particles=firework(x,y,finaleRound?181:155,0,round,0,motion.matches?12:31);
+    for(const [i,[cx,cy,r]] of clusters.slice(0,groupCount).entries()){
+      const delay=.18+i*(finaleRound?.135:.087+(round%3)*.014);
+      particles.push(...firework(cx+(round%4-1.5)*8,cy+Math.sin(i+round)*12,r,i+1,round,
+        delay,motion.matches?7:mobileBudget));
+    }
     finish=Math.max(...particles.map(p=>p.delay+p.life))+.06;
     render();
   }
@@ -188,13 +200,17 @@ export function newYearConfetti(root,{back,complete}){
     if(phase==='appearing'&&elapsed>=.48){phaseTo('ready');render();
       if(!root.contains(document.activeElement)||document.activeElement===sky)wand.focus({preventScroll:true});
     }
-    if(phase==='launching'&&elapsed>=.18)burst();
+    if(phase==='launching'&&elapsed>=.18){
+      const cue=effects.burst;
+      if(!audioAllowed()||cue.paused||cue.currentTime>=.17||elapsed>=.38)burst();
+    }
     if(phase==='burst'){
       clear();
       pop.hidden=elapsed>1;
-      for(const p of particles)paintParticle(ctx,p,elapsed-p.delay,reducedMotion());
+      for(const p of particles)paintParticle(ctx,p,elapsed-p.delay,motion.matches);
+      paintFragments(ctx,fragments,elapsed,motion.matches);
       if(elapsed>=finish){
-        clear();particles=[];pop.hidden=true;
+        clear();particles=[];fragments=null;pop.hidden=true;
         if(count===wandNames.length)finale();
         else{phaseTo('idle');render();
           if(!root.contains(document.activeElement)||document.activeElement===wand)sky.focus({preventScroll:true});
@@ -203,7 +219,7 @@ export function newYearConfetti(root,{back,complete}){
     }
     if(phase==='final'){
       clear();
-      for(const p of particles)paintParticle(ctx,p,Math.min(1,(elapsed-p.delay)*1.8),elapsed-p.delay>.75||reducedMotion());
+      for(const p of particles)paintParticle(ctx,p,Math.min(1,(elapsed-p.delay)*1.8),elapsed-p.delay>.75||motion.matches);
       if(elapsed>=1.55){last=0;return;}
     }
     if(['appearing','launching','burst','final'].includes(phase))frame=requestAnimationFrame(tick);
