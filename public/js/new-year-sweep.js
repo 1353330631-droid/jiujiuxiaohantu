@@ -21,7 +21,7 @@ const colors=['#f4c16c','#e5af76','#eeb761'];
 const bands=['#d58851','#ad7854','#507cbd'];
 
 export function prepareNewYearSweep(){
-  return Promise.all(['room','moon','greeting'].map(name=>loadImage(assets+name+'.svg')));
+  return Promise.all(['room','moon','foreground','greeting'].map(name=>loadImage(assets+name+'.svg')));
 }
 
 function broomArt(index){
@@ -73,6 +73,7 @@ export function newYearSweep(root,{back,complete}){
     <img class="sweep-moon" src="${assets}moon.svg" alt="">
     <div class="sweep-shade"></div><div class="sweep-sun"></div>
     <canvas class="sweep-dust" width="${width}" height="${height}" aria-hidden="true"></canvas>
+    <img class="sweep-foreground" src="${assets}foreground.svg" alt="">
     <div class="sweep-floor" aria-label="地面清扫区域"></div>
     <div class="sweep-tool" aria-hidden="true" hidden></div>
     <div class="sweep-meter" role="progressbar" aria-label="清扫进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
@@ -148,22 +149,36 @@ export function newYearSweep(root,{back,complete}){
   const fill=find('.sweep-fill'),picker=find('.sweep-picker'),pick=find('.sweep-pick'),music=find('.sweep-music');
   const greeting=find('.sweep-greeting'),results=find('.sweep-results'),record=find('.sweep-record');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cues={select:'tap',switch:'flip',sweep:'brush',dust:'erase',clear:'collect',bright:'unlock',win:'celebrate'};
+  const cues={select:'tap',switch:'flip',win:'celebrate'};
   const audio=Object.fromEntries(Object.entries(cues).map(([name,file])=>{
     const clip=new Audio('/assets/audio/fx/'+file+'.wav');clip.preload='auto';
     return [name,clip];
   }));
-  let activeAudio,queuedSound,selection=0,phase='intro',spots=dustPattern(),remaining=spots.length,particles=[];
+  const broomSound=new Audio(assets+'broom-foley.mp3');
+  broomSound.loop=true;broomSound.preload='auto';
+  let lastMotion=-Infinity;
+  let activeAudio,selection=0,phase='intro',spots=dustPattern(),remaining=spots.length,particles=[];
   let pointer=null,lastPoint=null,frame=0,elapsed=0,previous=0,destroyed=false,recorded=false,saving=false;
-  let lastSweep=-500,lastChime=-500,transitionStart=0;
   musicScene('winter');
+
+  function brushMotion(){
+    lastMotion=performance.now();
+    if(!soundEnabled()||volumeLevel('effects')===0||document.hidden)return;
+    broomSound.volume=volumeLevel('effects')*.57;
+    if(broomSound.paused)broomSound.play().catch(()=>{});
+  }
+
+  function stopBrushing(){
+    broomSound.pause();
+    lastMotion=-Infinity;
+  }
 
   function play(name){
     if(destroyed||document.hidden||!soundEnabled()||volumeLevel('effects')===0)return;
     const clip=audio[name];
     activeAudio?.pause();
     activeAudio=clip;
-    clip.volume=volumeLevel('effects')*(name==='sweep'||name==='dust'?.36:.57);
+    clip.volume=volumeLevel('effects')*.57;
     clip.currentTime=0;
     clip.play().catch(()=>{});
   }
@@ -208,7 +223,7 @@ export function newYearSweep(root,{back,complete}){
   }
 
   function sweep(from,to){
-    const now=performance.now();
+    brushMotion();
     wipeHaze(from,to);
     let collected=0;
     for(const spot of spots){
@@ -218,17 +233,11 @@ export function newYearSweep(root,{back,complete}){
       collected++;
       if(collected%5===1)dustSpark(spot);
     }
-    if(!collected&&now-lastSweep>240){play('sweep');lastSweep=now;}
     progress();
-    if(collected){
-      if(now-lastChime>920){play('clear');lastChime=now;lastSweep=now;}
-      else if(now-lastSweep>160){play('dust');lastSweep=now;}
-    }
     if(remaining===0&&clearedArea===floorSamples.length){
       hazeCtx.clearRect(0,0,width,height);
-      phase='brighten';board.dataset.phase=phase;transitionStart=elapsed;
-      tool.classList.add('sweep-retire');
-      play('bright');release();
+      release();
+      celebrate();
     }
     requestFrame();
   }
@@ -272,11 +281,7 @@ export function newYearSweep(root,{back,complete}){
     if(destroyed||document.hidden){previous=0;return;}
     const dt=previous?Math.min(.045,(now-previous)/1000):0;
     elapsed+=dt;previous=now;
-    if(phase==='brighten'){
-      const age=elapsed-transitionStart;
-      if(age>.45&&!queuedSound){queuedSound=true;play('clear');}
-      if(age>(reduced?.75:1.55))celebrate();
-    }
+    if(!broomSound.paused&&(now-lastMotion>150||!soundEnabled()||volumeLevel('effects')===0))stopBrushing();
     ctx.clearRect(0,0,width,height);
     ctx.drawImage(haze,0,0,width,height);
     drawDust();
@@ -292,7 +297,7 @@ export function newYearSweep(root,{back,complete}){
       }else{ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();}
     }
     ctx.globalAlpha=1;
-    if(['brighten','final'].includes(phase)){
+    if(phase==='final'){
       for(const [i,[x,y]] of [[60,196],[228,220],[346,405],[130,476],[273,499],[92,574],[317,610],[186,546]].entries()){
         ctx.globalAlpha=reduced?.8:.65+Math.sin(elapsed*2+i)*.29;
         ctx.fillStyle='#fff5c7';sparkle(ctx,x,y,7+i%3*4);
@@ -305,7 +310,7 @@ export function newYearSweep(root,{back,complete}){
       }
     }
     const fading=spots.some(spot=>spot.cleared&&elapsed-spot.cleared<.28);
-    if(pointer!==null||particles.length||fading||phase==='brighten')requestFrame();
+    if(pointer!==null||particles.length||fading)requestFrame();
     else previous=0;
   }
 
@@ -326,6 +331,7 @@ export function newYearSweep(root,{back,complete}){
   }
 
   function release(){
+    stopBrushing();
     const id=pointer;pointer=null;lastPoint=null;
     if(id!==null&&floorHit.hasPointerCapture(id))floorHit.releasePointerCapture(id);
   }
@@ -365,9 +371,8 @@ export function newYearSweep(root,{back,complete}){
   music.onclick=()=>{setMusicEnabled(!musicEnabled());syncMusic();};
   find('.sweep-replay').onclick=()=>{
     phase='intro';board.dataset.phase=phase;
-    release();resetHaze();spots=dustPattern();remaining=spots.length;particles=[];elapsed=0;previous=0;queuedSound=false;
-    lastSweep=-500;lastChime=-500;
-    tool.hidden=true;tool.classList.remove('sweep-retire');
+    release();resetHaze();spots=dustPattern();remaining=spots.length;particles=[];elapsed=0;previous=0;
+    tool.hidden=true;
     picker.hidden=false;meter.hidden=true;greeting.hidden=true;results.hidden=true;
     activeAudio?.pause();progress();requestFrame();pick.focus();
   };

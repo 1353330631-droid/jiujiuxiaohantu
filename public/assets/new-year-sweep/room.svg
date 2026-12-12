@@ -24,7 +24,7 @@
 <path fill="#ccdfeb" d="M6 121C12 107 22 109 27 117q13-5 23 8H4ZM69 151q12-15 24-8 13-14 35 1v14H69Z"/>
 <path d="M0 221q25-21 57-6 44-25 71 5v56H0z" fill="#7593ab"/><path d="M0 241q20-25 61-9 18 5 25 19 23-17 42-6v31H0z" fill="#9aab72"/>
 <path d="M59 96h10v181H59zM0 184h130v9H0z" fill="#c89063"/><path d="M0 274h149v12H0z" fill="#db9f6a"/>
-<path d="M0 77l155 7-1 12L0 91Z" fill="#bd875e"/><path d="M128 94q-2 46-8 91l18 6q15-49 16-95Z" fill="#f7d5b5" opacity=".66"/>
+<path d="M0 77l155 7-1 12L0 91Z" fill="#bd875e"/><path d="M128 94h11v180h-11z" fill="#bf8a61"/>
 <path d="M256 0v52" stroke="#927559" stroke-width="3"/><ellipse cx="256" cy="70" rx="72" ry="58" fill="url(#light)"/>
 <path d="M244 54a11 11 0 0 1 24 0q15 5 22 22h-68q7-17 22-22Z" fill="#9d8167"/><ellipse cx="256" cy="76" rx="34" ry="5.4" fill="#f3dabb"/><ellipse cx="256" cy="76" rx="9" ry="3.6" fill="#ffebad"/>
 <path d="M205 177h104v11H205zM280 115h96v12h-96z" fill="#cd986f"/><path d="M211 188h93v6h-93zm75-61h80v6h-80z" fill="#c39779" opacity=".24"/>
