@@ -1,5 +1,8 @@
 export const DESCENT_TARGET=30;
 export const WIDTH=390;
+const BASE_DESCENT_SPEED=96;
+export const DESCENT_ACCELERATION_SECONDS=30;
+const MAX_DESCENT_MULTIPLIER=3;
 const obstacles=['bird','spike','island','crate','barrier','cone','robot'];
 const lanes=[75,195,315];
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -9,7 +12,11 @@ export function createDescent(height,random=Math.random){
     shield:0,invulnerable:0,nextRow:1,safeLane:1,row:0,items:[],over:false,tilt:0};
 }
 export const actorY=m=>m.height*.515;
-export const descentSpeed=m=>96+Math.min(96,m.time*.84);
+export function descentSpeed(m){
+  const progress=clamp(m.time/DESCENT_ACCELERATION_SECONDS,0,1);
+  const eased=progress*progress*(3-2*progress);
+  return BASE_DESCENT_SPEED*(1+(MAX_DESCENT_MULTIPLIER-1)*eased);
+}
 
 function addRow(m){
   const previous=m.safeLane;
