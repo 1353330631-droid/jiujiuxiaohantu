@@ -1207,7 +1207,9 @@ body[data-screen=game][data-game=noodles] .site{background:#f8c8aa}
 .trail-range span{padding:4px 10px;border-radius:20px;background:#e1eae9;white-space:nowrap}
 .trail-scroll{overflow-anchor:none}
 .trail-paged .trail-node{width:clamp(49px,15vw,69px);height:clamp(49px,15vw,69px);border:3px solid #fffaf0;border-radius:50%;background:linear-gradient(145deg,#fffdf2,#cce7ed);box-shadow:0 3px 2px #48788c52}
-.trail-paged .trail-node canvas{width:88%;height:88%}
+.trail-paged .trail-node canvas,.trail-paged .trail-icon{width:88%;height:88%}
+.trail-icon{position:absolute;inset:0;margin:auto;object-fit:contain;pointer-events:none}
+.trail-locked .trail-icon{filter:saturate(.44);opacity:.6}
 .trail-paged .trail-locked,.trail-paged .trail-missed{opacity:.78}
 .trail-paged .trail-today{background:#ffe4a0;box-shadow:0 0 0 4px #ffefbd}
 .trail-paged .trail-done{background:linear-gradient(145deg,#ffffed,#c4e7c7)}

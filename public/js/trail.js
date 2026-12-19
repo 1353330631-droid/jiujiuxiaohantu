@@ -2,6 +2,7 @@ import {canvas,make} from './media.js';
 import {symbol,oval,path,rect} from './art.js';
 import {appleArt,dumplingArt,woodenFish,mallet} from './festival-art.js';
 import {feedback,playSound} from './feedback.js';
+import {trailIcons,trailIconAssets,trailIconDrawings} from './trail-icons.js';
 
 const route=[[188,627],[94,559],[76,487],[175,415],[273,353],[272,271],[186,212],[110,148],[170,76]];
 const winterRoute=[[217,635],[125,551],[65,455],[174,383],[282,310],[277,236],[183,170],[106,111],[168,55]];
@@ -10,17 +11,6 @@ const routePath='M180 685C180 660 205 644 188 627S113 599 94 559S46 517 76 487S1
 const palettes=[['#bbdce7','#dceced'],['#dceced','#dee7dd'],['#dee7dd','#c5e2e5'],['#c5e2e5','#d9e8c1'],['#d9e8c1','#eed7aa'],['#eed7aa','#c6e4b8'],['#c6e4b8','#bdddb0'],['#bdddb0','#b6dda6'],['#b6dda6','#a9d29b']];
 const skies=['#91c3ed','#9caee5','#aec6eb','#a6cdf0','#97c8ea','#b6deeb','#aaecf0','#a8e9f3','#b0eaf6'];
 const names=['冬日初遇','暖冬小镇','冰雪森林','冬日暖阳','新春小镇','春意渐生','春日萌芽','春日花园','春日抵达'];
-const props=[
- ['dumpling','wood','apple','pine','cup','star','gift','moon','sun'],
- ['spark','gift','house','bread','book','cup','scarf','rabbit','lamp'],
- ['cake','fox','pencil','candle','pear','mitten','smile','cookie','pine'],
- ['cloud','book','cocoa','heart','orange','cake','tulip','star','sun'],
- ['lantern','window','redpack','broom','orange','fish','knot','dumpling','flower'],
- ['dumpling','redpack','heart','star','candy','coin','leaf','bell','tulip'],
- ['heart','bird','cup','spark','flower','rain','lantern','petal','cloud'],
- ['window','plant','leaf','flower','bread','book','rabbit','bird','tulip'],
- ['plant','leaf','spark','rain','flower','sun','broom','petal','pine'],
-];
 const nature=[
  [['house',65,365,91,'#bd927c'],['pine',299,500,85,'#65958e'],['snow',53,224,28,'#ebf6f5'],['mitten',294,119,48,'#ce817a']],
  [['house',73,370,104,'#ce9a73'],['house',306,182,79,'#dfaa81'],['pine',292,534,72,'#668f81'],['cup',62,233,49,'#dda988']],
@@ -171,8 +161,20 @@ export function buildTrail({focusDay,jumpDay,scrollTop,calendar,groups,state,isT
    const [x,y]=positions[i];tile.style.left=x/3.6+'%';tile.style.top=y/6.85+'%';
    const labelText=done?'已点亮':now?'今日游戏':locked?'未解锁':missed?'已错过':'可试玩';
    tile.setAttribute('aria-label',`第 ${day.day} 天，${day.title}，${labelText}`);
-   const tint=stage===0?['#ffcf85','#ba8057','#ec695c','#5b9291','#e77c6d','#efbf60','#e6ad74','#ffe1a1','#f2c76e'][i]:'#d98972';
-   tile.append(art(({dumpling:'dumpling',wood:'wood',apple:'apple',christmas:'pine',jump:'cake',descent:'cloud',balloon:'gift',noodles:'dumpling','cat-nook':'fox','new-year':'spark','new-year-sweep':'broom','eight-treasure':'cake'})[day.type]??props[stage][i],tint),make('small','trail-date',day.date.slice(5).replace('-','/')));
+   const [icon,,color]=trailIcons[day.date];
+   tile.dataset.icon=icon;
+   const asset=trailIconAssets[icon];
+   let illustration;
+   if(asset){
+    illustration=make('img','trail-icon');
+    illustration.alt='';
+    illustration.src=asset;
+   }else if(trailIconDrawings[icon]){
+    illustration=canvas(96);
+    trailIconDrawings[icon](illustration.getContext('2d'));
+    illustration.setAttribute('aria-hidden','true');
+   }else illustration=art(icon,color);
+   tile.append(illustration,make('small','trail-date',day.date.slice(5).replace('-','/')));
    if(day.day===litDay&&done)tile.classList.add('trail-fresh');
    if(done)tile.append(make('b','trail-done-mark','✓'));
    if(now&&!done)tile.append(make('b','trail-today-tag',isTest?'当前试玩':'今日游戏'));
