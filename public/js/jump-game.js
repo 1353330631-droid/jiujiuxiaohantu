@@ -24,7 +24,8 @@ export function jumpGame(root,{back,complete}){
   function button(text,action,cls){
     const node=make('button',cls,text);node.type='button';node.addEventListener('click',action);return node;
   }
-  const exit=button('‹',back,'jump-exit');exit.setAttribute('aria-label','返回消寒地图');
+  const exit=button('返回地图',back,'jump-exit');
+  const arrow=make('span','jump-exit-arrow','←');arrow.setAttribute('aria-hidden','true');exit.prepend(arrow);
   let muted=false,paused=false,active=false,view='ready',first=true,frame=0,last=0,debt=0,idle=0,unlockTimer,restoreTimer;
   let model=newJump(844),h=844,ratio=1,dpr=1;
   try{muted=localStorage.getItem('spring:jump:mute')==='on';}catch{}
@@ -41,7 +42,7 @@ export function jumpGame(root,{back,complete}){
     speaker.setAttribute('aria-pressed',String(!muted));speaker.classList.toggle('muted',muted);
     setJumpAudio(muted||paused);
   }
-  hud.append(pill,exit,speaker);
+  hud.append(exit,pill,speaker);
   const heading=title('跳跳','方块');
   const failTitle=title('摔倒','啦');failTitle.classList.add('jump-fail-title');
   const weekend=title('周末','愉快');weekend.classList.add('jump-weekend');weekend.hidden=true;
