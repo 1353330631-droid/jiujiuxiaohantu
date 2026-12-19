@@ -76,7 +76,10 @@ async function getRecord(day) {
   return recordCache.get(day);
 }
 function clearGame() {controller?.destroy?.();controller=undefined;}
-function setScreen(name){clearGame();clearFeedback();screen=name;const version=++renderVersion;
+function setScreen(name){
+  const trail=main.querySelector('.trail-scroll');
+  if(trail)mapScrollTop=trail.scrollTop;
+  clearGame();clearFeedback();screen=name;const version=++renderVersion;
   document.body.dataset.screen=name;
   if(name!=='game')musicScene(name==='home'?(state?.activeDay>=46?'spring':'winter'):'opening');
   document.body.dataset.season = !state||state.activeDay<28?'winter':state.activeDay<55?'thaw':'spring';main.removeAttribute('aria-busy');drawShell();main.replaceChildren();return version;}
@@ -188,15 +191,15 @@ async function selectDay(day){
   if(day<1||day>81||refreshing)return;
   refreshing=true;
   const previous=activeTestDay;
-  activeTestDay=day;viewedNine=calendar[day-1].group;
-  try{state=await readState();try{sessionStorage.setItem('spring:try:day',String(day));}catch{}goHome('calendar');}
+  activeTestDay=day;
+  try{state=await readState();try{sessionStorage.setItem('spring:try:day',String(day));}catch{}goHome('calendar',day);}
   catch(error){activeTestDay=previous;showLoadError(error);}
   finally{refreshing=false;}
 }
 
-let viewedNine;
+let mapScrollTop;
 let returnMapDay;
-function goHome(next=tab){
+function goHome(next=tab,jumpDay){
   if(calendar[state?.activeDay-1]?.type==='noodles')void prepareNoodleShop().catch(()=>{});
   tab=next;
   setScreen('home');
@@ -204,12 +207,12 @@ function goHome(next=tab){
   if(tab==='calendar'){
     const hud=make('header','trail-hud');
     const active=calendar[clampDay(state.activeDay)-1];
-    const stage=viewedNine??active.group;
+    const phase=make('span','trail-phase');
     const destination=returnMapDay;
     returnMapDay=undefined;
     const count=state.records.length;
     const title=make('strong');title.innerHTML=brandWordmark();
-    hud.append(title,make('span','trail-phase',groups[stage].nine),make('span','trail-progress',`${count} / 81`));
+    hud.append(title,phase,make('span','trail-progress',`${count} / 81`));
     const music=button('',{className:'trail-music',handler:()=>{
       setMusicEnabled(!musicEnabled()||(!musicPlaying()&&volumeLevel('music')>0));updateMapMusic();
     }});
@@ -218,17 +221,17 @@ function goHome(next=tab){
     hud.append(music);
     main.append(hud);updateMapMusic();
     if(isTest)main.append(tryControls());
-    const paging=make('nav','trail-paging');paging.setAttribute('aria-label','按九浏览日期');
-    const shift=offset=>{viewedNine=stage+offset;goHome('calendar');main.querySelector('.trail-paging [data-shift="'+offset+'"]:not(:disabled)')?.focus();};
-    const previous=button('‹ 上一九',{handler:()=>shift(-1)});
-    const next=button('下一九 ›',{handler:()=>shift(1)});
-    previous.disabled=stage===0;next.disabled=stage===8;
-    previous.dataset.shift='-1';next.dataset.shift='1';
+    const dates=make('div','trail-range');
+    const range=make('span');
+    dates.append(range);
     const short=day=>day.date.slice(5).replace('-','/');
-    paging.append(previous,make('span','',short(calendar[stage*9])+' – '+short(calendar[stage*9+8])),next);
-    main.append(paging);
-    main.append(buildTrail({stage,destination,calendar,groups,state,isTest,has,litDay,onDay(day,done){
-      viewedNine=day.group;
+    const showStage=stage=>{
+      phase.textContent=groups[stage].nine;
+      range.textContent=short(calendar[stage*9])+' – '+short(calendar[stage*9+8]);
+    };
+    showStage(calendar[(jumpDay??active.day)-1].group);
+    main.append(dates);
+    main.append(buildTrail({focusDay:destination,jumpDay,scrollTop:mapScrollTop,calendar,groups,state,isTest,has,litDay,onStage:showStage,onDay(day,done){
       returnMapDay=day.day;
       if(done&&!(day.type==='wood'&&(isTest||day.day===state.activeDay)))showRecord(day.day);
       else startGame(day.day);

@@ -129,11 +129,16 @@ function terrain(stage){
  for(const [name,x,y,k,tint] of nature[stage]){
    oval(c,x,y+k*.27,k*.46,k*.1,'#5e826f23');symbol(c,name==='tree'?'plant':name,x,y,k,tint);
  }
+ const seamColor=stage===1?'#85bae4':skies[stage-1];
+ const seam=c.createLinearGradient(0,625,0,685);
+ seam.addColorStop(0,seamColor+'00');
+ seam.addColorStop(1,seamColor);
+ c.fillStyle=seam;c.fillRect(0,625,360,60);
  c.lineCap='round';c.setLineDash([8,10]);
  path(c,routePath,null,'#fffaf1',5.5);
  node.className='trail-land';node.setAttribute('aria-hidden','true');return node;
 }
-export function buildTrail({stage,destination,calendar,groups,state,isTest,onDay,onLocked,has,litDay}){
+export function buildTrail({focusDay,jumpDay,scrollTop,calendar,groups,state,isTest,onStage,onDay,onLocked,has,litDay}){
  const wrapper=make('section','trail-scroll');
  wrapper.setAttribute('aria-label','消寒地图');
  const map=make('div','trail-map');wrapper.append(map);
@@ -143,7 +148,8 @@ export function buildTrail({stage,destination,calendar,groups,state,isTest,onDay
   const key='spring:trail:'+ (isTest?'try:':'')+state.today;
   try{reveal=!localStorage.getItem(key);if(reveal)localStorage.setItem(key,'1');}catch{}
  }
- {
+ const regions=[];
+ for(let stage=groups.length-1;stage>=0;stage--){
   const region=make('section','trail-region');region.setAttribute('aria-label',groups[stage].nine+' '+names[stage]);
   region.append(terrain(stage));
   region.classList.add('trail-paged');
@@ -198,19 +204,29 @@ export function buildTrail({stage,destination,calendar,groups,state,isTest,onDay
    };
    region.append(tile);
   }
-  map.append(region);
+  map.append(region);regions.push(region);
  }
+ let visibleStage;
+ const updateStage=()=>{
+  const sectionHeight=regions[0].getBoundingClientRect().height;
+  if(!sectionHeight)return;
+  const index=Math.min(regions.length-1,Math.floor((wrapper.scrollTop+wrapper.clientHeight/2)/sectionHeight));
+  const stage=regions.length-1-index;
+  if(stage!==visibleStage){visibleStage=stage;onStage(stage);}
+ };
+ wrapper.addEventListener('scroll',updateStage,{passive:true});
  requestAnimationFrame(()=>{
+  if(!wrapper.isConnected)return;
   const tile=wrapper.querySelector(`[data-day="${current}"]`);
-  const target=destination?wrapper.querySelector(`[data-day="${destination}"]`):tile;
-  wrapper.scrollTop=target?target.offsetTop-wrapper.clientHeight*.6:wrapper.scrollHeight;
-  if(destination)target?.focus({preventScroll:true});
+  const target=jumpDay?wrapper.querySelector(`[data-day="${jumpDay}"]`):tile;
+  if(jumpDay||scrollTop===undefined){
+   wrapper.scrollTop+=target.getBoundingClientRect().top-wrapper.getBoundingClientRect().top+target.offsetHeight/2-wrapper.clientHeight/2;
+  }else wrapper.scrollTop=scrollTop;
+  updateStage();
+  if(focusDay)wrapper.querySelector(`[data-day="${focusDay}"]`)?.focus({preventScroll:true});
   const completed=wrapper.querySelector('.trail-fresh');
   if(completed)feedback('collect',completed);
-  if(reveal&&!isTest&&tile&&!destination){
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    requestAnimationFrame(()=>wrapper.scrollBy({top:tile.getBoundingClientRect().top-wrapper.getBoundingClientRect().top-wrapper.clientHeight*.73,behavior:'smooth'}));
-   }
+  if(reveal&&!isTest&&tile&&scrollTop===undefined){
    playSound('cloud');
    setTimeout(()=>{if(tile.isConnected)feedback('unlock',tile);},350);
   }
