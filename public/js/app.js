@@ -188,12 +188,14 @@ async function selectDay(day){
   if(day<1||day>81||refreshing)return;
   refreshing=true;
   const previous=activeTestDay;
-  activeTestDay=day;
+  activeTestDay=day;viewedNine=calendar[day-1].group;
   try{state=await readState();try{sessionStorage.setItem('spring:try:day',String(day));}catch{}goHome('calendar');}
   catch(error){activeTestDay=previous;showLoadError(error);}
   finally{refreshing=false;}
 }
 
+let viewedNine;
+let returnMapDay;
 function goHome(next=tab){
   if(calendar[state?.activeDay-1]?.type==='noodles')void prepareNoodleShop().catch(()=>{});
   tab=next;
@@ -202,9 +204,12 @@ function goHome(next=tab){
   if(tab==='calendar'){
     const hud=make('header','trail-hud');
     const active=calendar[clampDay(state.activeDay)-1];
+    const stage=viewedNine??active.group;
+    const destination=returnMapDay;
+    returnMapDay=undefined;
     const count=state.records.length;
     const title=make('strong');title.innerHTML=brandWordmark();
-    hud.append(title,make('span','trail-phase',groups[active.group].nine),make('span','trail-progress',`${count} / 81`));
+    hud.append(title,make('span','trail-phase',groups[stage].nine),make('span','trail-progress',`${count} / 81`));
     const music=button('',{className:'trail-music',handler:()=>{
       setMusicEnabled(!musicEnabled()||(!musicPlaying()&&volumeLevel('music')>0));updateMapMusic();
     }});
@@ -213,12 +218,18 @@ function goHome(next=tab){
     hud.append(music);
     main.append(hud);updateMapMusic();
     if(isTest)main.append(tryControls());
-    if(!isTest&&state.activeDay<=0)main.append(make('p','trail-notice','12 月 22 日冬至，第一站开启'));
-    if(!isTest&&state.activeDay>=1&&state.activeDay<=81&&count!==81){
-      main.append(make('p','trail-notice',`${dateLabel(active.date)} · ${active.festival||active.term||active.title} · ${has(active.day)?'今日已打卡':'今日已开启'}`));
-    }
-    if(count===81)main.append(make('p','trail-notice','九九消寒，光明已抵达。'));
-    main.append(buildTrail({calendar,groups,state,isTest,has,litDay,onDay(day,done){
+    const paging=make('nav','trail-paging');paging.setAttribute('aria-label','按九浏览日期');
+    const shift=offset=>{viewedNine=stage+offset;goHome('calendar');main.querySelector('.trail-paging [data-shift="'+offset+'"]:not(:disabled)')?.focus();};
+    const previous=button('‹ 上一九',{handler:()=>shift(-1)});
+    const next=button('下一九 ›',{handler:()=>shift(1)});
+    previous.disabled=stage===0;next.disabled=stage===8;
+    previous.dataset.shift='-1';next.dataset.shift='1';
+    const short=day=>day.date.slice(5).replace('-','/');
+    paging.append(previous,make('span','',short(calendar[stage*9])+' – '+short(calendar[stage*9+8])),next);
+    main.append(paging);
+    main.append(buildTrail({stage,destination,calendar,groups,state,isTest,has,litDay,onDay(day,done){
+      viewedNine=day.group;
+      returnMapDay=day.day;
       if(done&&!(day.type==='wood'&&(isTest||day.day===state.activeDay)))showRecord(day.day);
       else startGame(day.day);
     },onLocked(day,locked){showSimpleDialog(day.title,locked?`${dateLabel(day.date)}开启，届时再来探索吧。`:'这一天已经过去，后面的旅程仍会照常开启。');}}));
@@ -237,7 +248,7 @@ function updateMapMusic(){
   const music=main.querySelector('.trail-music');
   if(!music)return;
   const playing=musicPlaying();
-  music.querySelector('span').textContent=playing?'音乐开':musicEnabled()&&volumeLevel('music')>0?'轻触开启音乐':'音乐关';
+  music.querySelector('span').textContent=playing?'音乐开':'音乐关';
   music.setAttribute('aria-pressed',String(playing));
 }
 document.addEventListener('spring-audiochange',updateMapMusic);
