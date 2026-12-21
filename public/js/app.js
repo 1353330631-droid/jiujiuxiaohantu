@@ -1,3 +1,4 @@
+import {adCleanupGame,prepareAdCleanup} from './ad-cleanup-game.js';
 import {coupletGame,prepareCouplet} from './couplet-game.js';
 import {eightTreasure,prepareEightTreasure} from './eight-treasure.js';
 import {newYearSweep,prepareNewYearSweep} from './new-year-sweep.js';
@@ -438,7 +439,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushWood()
 window.addEventListener('pagehide',()=>flushWood().catch(()=>{}));
 
 async function startGame(dayIndex,replay=false){
-  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(replay&&(isTest||([4,5,13].includes(dayIndex)&&state.activeDay===dayIndex)))){showRecord(dayIndex);return;}
+  if(has(dayIndex)&&!(dayIndex===2&&(isTest||state.activeDay===2))&&!(replay&&(isTest||([4,5,13,14].includes(dayIndex)&&state.activeDay===dayIndex)))){showRecord(dayIndex);return;}
   if(isTest&&dayIndex!==activeTestDay){
     try{
       const prior=activeTestDay;activeTestDay=dayIndex;
@@ -448,14 +449,15 @@ async function startGame(dayIndex,replay=false){
   }
   if(dayIndex!==state.activeDay||screen==='game')return;
   const day=calendar[dayIndex-1];
-  let shopCups;
-  if(['noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet'].includes(day.type)){
+  let shopCups,images;
+  if(['noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet','ad-cleanup'].includes(day.type)){
     const pendingVersion=renderVersion;
     try{
       if(day.type==='noodles')shopCups=await prepareNoodleShop();
       else if(day.type==='cat-nook')await prepareCatNook();
       else if(day.type==='new-year')await prepareNewYearConfetti();
       else if(day.type==='new-year-sweep')await prepareNewYearSweep();
+      else if(day.type==='ad-cleanup')images=await prepareAdCleanup();
       else if(day.type==='couplet')await prepareCouplet();
       else await prepareEightTreasure();
     }
@@ -470,17 +472,17 @@ async function startGame(dayIndex,replay=false){
   document.body.dataset.game=day.type;
   if(day.type==='christmas'){openChristmas(day,version);return;}
   if(day.type==='jump'){openJump(day,version);return;}
-  if(['descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet'].includes(day.type)){
+  if(['descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet','ad-cleanup'].includes(day.type)){
     if(day.type==='eight-treasure')musicScene('dumpling');
     else if(!['cat-nook','new-year','new-year-sweep'].includes(day.type))musicScene(day.type);
-    const mount={balloon:balloonGame,descent:descentGame,noodles:noodleGame,'cat-nook':catNook,'new-year':newYearConfetti,'new-year-sweep':newYearSweep,'eight-treasure':eightTreasure,couplet:coupletGame}[day.type];
+    const mount={balloon:balloonGame,descent:descentGame,noodles:noodleGame,'cat-nook':catNook,'new-year':newYearConfetti,'new-year-sweep':newYearSweep,'eight-treasure':eightTreasure,couplet:coupletGame,'ad-cleanup':adCleanupGame}[day.type];
     const stage=make('section');main.append(stage);
     controller=mount(stage,{
-      shopCups,
+      shopCups,images,
       back:()=>goHome('calendar'),
       complete:async value=>{
-        if(has(day.day)&&day.type!=='couplet')return;
-        const art=day.type==='couplet'?value:day.type==='cat-nook'?{catNook:1}:day.type==='noodles'?{noodles:1,flavor:value}:{[day.type]:1,count:value};
+        if(has(day.day)&&!['couplet','ad-cleanup'].includes(day.type))return;
+        const art=['couplet','ad-cleanup'].includes(day.type)?value:day.type==='cat-nook'?{catNook:1}:day.type==='noodles'?{noodles:1,flavor:value}:{[day.type]:1,count:value};
         const result=await api('checkin',{day:day.day,art});
         if(renderVersion!==version)return;
         const next=await readState();
@@ -755,7 +757,7 @@ async function showRecord(dayNumber){
   if(dayNumber===45&&expectedModal===modalVersion){
     dialogBody.querySelector('.output-actions')?.append(button('查看九天装修全景',{glyph:'house',className:'outline-button',handler:()=>showRenovation()}));
   }
-  if((isTest||(['christmas','jump','descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
+  if((isTest||(['christmas','jump','descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet','ad-cleanup'].includes(day.type)&&state.activeDay===dayNumber))&&expectedModal===modalVersion){
     const actions=dialogBody.querySelector('.output-actions');
     actions?.append(button('再试玩一次',{glyph:'redo',className:'outline-button',handler:()=>{closeDialog();startGame(dayNumber,true);}}));
   }

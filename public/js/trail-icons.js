@@ -15,7 +15,7 @@ export const trailIcons = {
   '2027-01-01':['broom','扫把','#e3b663'],
   '2027-01-02':['rice','装盘八宝饭'],
   '2027-01-03':['fortune','红色福字'],
-  '2027-01-04':['pencil','办公铅笔','#e8af6b'],
+  '2027-01-04':['ads','彩色小广告'],
   '2027-01-05':['cup','小寒热茶','#de9079'],
   '2027-01-06':['scarf','保暖围巾','#bf839e'],
   '2027-01-07':['rabbit','雪地兔子','#a1bad7'],
@@ -86,6 +86,7 @@ export const trailIcons = {
 };
 
 export const trailIconAssets = {
+  ads:'/assets/jan04/pink.webp',
   chute:'/assets/descent/chute.svg',
   balloon:'/assets/balloon/b0.svg',
   rice:'/assets/eight-treasure/rice.svg',

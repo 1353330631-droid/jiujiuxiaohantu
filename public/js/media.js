@@ -56,6 +56,14 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='ad-cleanup'){
+    if(art.cleanup!==1)ctx.drawImage(await loadImage('./assets/puzzle-5.webp?v=4'),0,0,480,480);
+    else {
+      background(ctx,'#f9dfda');
+      ctx.drawImage(await loadImage('/assets/jan04/finish.webp'),92,0,296,480);
+      const seconds=Math.floor(art.milliseconds/1000);
+      text(ctx,`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`,242,185,{size:30,align:'center',color:'#603b73'});
+    }
   }else if(day.type==='couplet'){
     const design=coupletResult(art.door,art.window);
     if(!design)ctx.drawImage(await loadImage('./assets/puzzle-4.webp?v=4'),0,0,480,480);

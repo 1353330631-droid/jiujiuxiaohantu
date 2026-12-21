@@ -1,3 +1,4 @@
+import {AD_COUNT,RESIDUE_COUNT} from '../public/js/ad-cleanup-model.js';
 import {coupletResult} from '../public/js/couplet-model.js';
 import {BALLOON_COUNT} from '../public/js/balloon-model.js';
 import {DESCENT_TARGET} from '../public/js/descent-model.js';
@@ -204,6 +205,29 @@ export function createApi(clock=()=>Date.now()) {
         const created=await storeWood(count,realTimestamp);
         const record=existing??await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? AND day = 2`).bind(id).first();
         return json({record,created});
+      }
+      if (day.type==='ad-cleanup') {
+        const art=data.art;
+        if(art?.cleanup!==1||art.count!==AD_COUNT||art.residues!==RESIDUE_COUNT||!integerIn(art.milliseconds,1,Number.MAX_SAFE_INTEGER))
+          return fail('请先清理全部广告、胶带和纸屑。',422);
+        const accepted={cleanup:1,count:AD_COUNT,residues:RESIDUE_COUNT,milliseconds:art.milliseconds};
+        const timestamp=new Date(clock()).toISOString();
+        const inserted=await env.DB.prepare(`INSERT INTO ${entries} (player_id,day,date,art,created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(player_id,day) DO NOTHING`)
+          .bind(id,day.day,day.date,JSON.stringify(accepted),timestamp).run();
+        const created=(inserted.meta?.changes??0)>0;
+        const read=()=>env.DB.prepare(`SELECT day,date,created_at,art FROM ${entries} WHERE player_id = ? AND day = ?`).bind(id,day.day).first();
+        let row=await read();
+        let saved=JSON.parse(row.art);
+        while(!created){
+          const update={...accepted,
+            milliseconds:Math.min(accepted.milliseconds,saved.cleanup===1?saved.milliseconds:Infinity),
+            lastMilliseconds:accepted.milliseconds,legacy:saved.cleanup===1?saved.legacy:saved};
+          const changed=await env.DB.prepare(`UPDATE ${entries} SET art = ? WHERE player_id = ? AND day = ? AND art = ?`)
+            .bind(JSON.stringify(update),id,day.day,row.art).run();
+          if(changed.meta?.changes>0){saved=update;break;}
+          row=await read();saved=JSON.parse(row.art);
+        }
+        return json({record:{day:row.day,date:row.date,created_at:row.created_at},created,best:saved.milliseconds});
       }
       if (day.type==='couplet') {
         const accepted=coupletResult(data.art?.door,data.art?.window);
