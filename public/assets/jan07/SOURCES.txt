@@ -1,0 +1,12 @@
+The pastel kitchen background, mint oven, mixing bowl, plate and rolling pin are
+generated illustrations for January 7, separated into individual WebP layers.
+Dough, ingredients, toppings, steam and crumbs are drawn on Canvas.
+The cookie-bake.mp3 score is an original synthesized instrumental loop.
+
+Recorded Foley extracts (CC0):
+- crack: “egg - crack 01.wav” by Anthousai, https://freesound.org/s/336613/
+- fan: “oven_fan_low 01.wav” by ShadowSilhouette, https://freesound.org/s/489727/
+- tray: “baking-tray-inserting-into-oven” by BogumilaMerc, https://freesound.org/s/835789/
+- door: “Oven Open_Close.wav” by cMilan, https://freesound.org/s/426783/
+- crunch: “Cookie Crunch.wav” by ross_sinc, https://freesound.org/s/444786/
+- knob and smaller kitchen/decoration actions use the existing kitchen cue library.

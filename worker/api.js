@@ -1,3 +1,4 @@
+import {checkedCookies} from '../public/js/cookie-bake-model.js';
 import {teas} from '../public/js/warm-tea-model.js';
 import {AD_COUNT,RESIDUE_COUNT} from '../public/js/ad-cleanup-model.js';
 import {coupletResult} from '../public/js/couplet-model.js';
@@ -206,6 +207,28 @@ export function createApi(clock=()=>Date.now()) {
         const created=await storeWood(count,realTimestamp);
         const record=existing??await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? AND day = 2`).bind(id).first();
         return json({record,created});
+      }
+      if(day.type==='cookie-bake'){
+        const art=data.art,cookies=art?.cookieBake===1?checkedCookies(art.cookies):null;
+        if(!cookies||typeof art.run!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(art.run))
+          return fail('请先烤好并尝完自制饼干。',422);
+        const accepted={cookieBake:1,count:cookies.length,baked:cookies.length,cookies,runs:[art.run]};
+        const timestamp=new Date(clock()).toISOString();
+        const inserted=await env.DB.prepare(`INSERT INTO ${entries} (player_id,day,date,art,created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(player_id,day) DO NOTHING`)
+          .bind(id,day.day,day.date,JSON.stringify(accepted),timestamp).run();
+        const created=(inserted.meta?.changes??0)>0;
+        const read=()=>env.DB.prepare(`SELECT day,date,art,created_at FROM ${entries} WHERE player_id = ? AND day = ?`).bind(id,day.day).first();
+        let row=await read(),saved=JSON.parse(row.art);
+        while(!created&&!saved.runs?.includes(art.run)){
+          const update=saved.cookieBake===1
+            ?{...accepted,baked:saved.baked+cookies.length,runs:[...saved.runs,art.run],legacy:saved.legacy}
+            :{...accepted,legacy:saved};
+          const change=await env.DB.prepare(`UPDATE ${entries} SET art = ? WHERE player_id = ? AND day = ? AND art = ?`)
+            .bind(JSON.stringify(update),id,day.day,row.art).run();
+          if(change.meta?.changes>0){saved=update;break;}
+          row=await read();saved=JSON.parse(row.art);
+        }
+        return json({record:{day:row.day,date:row.date,created_at:row.created_at},created,baked:saved.baked});
       }
       if(day.type==='warm-tea'){
         const art=data.art;

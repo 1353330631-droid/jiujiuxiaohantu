@@ -130,7 +130,7 @@ const balloonEffect=name=>name.startsWith('balloon/');
 const cleanupEffect=name=>name.startsWith('ad-cleanup/');
 const noodleEffect=name=>name.startsWith('noodles/');
 const sceneEffectMuted=name=>(jumpEffect(name)&&jumpMuted)||(descentEffect(name)&&descentMuted)||(balloonEffect(name)&&balloonMuted)||(noodleEffect(name)&&noodleMuted);
-const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name)||balloonEffect(name)||noodleEffect(name)||cleanupEffect(name)||name.startsWith('warm-tea/');
+const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name)||balloonEffect(name)||noodleEffect(name)||cleanupEffect(name)||name.startsWith('warm-tea/')||name.startsWith('cookie-bake/');
 function playNativeEffect(name,preview){
   if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview)||sceneEffectMuted(name))return;
   nativeEffect??=new Audio();
@@ -173,7 +173,7 @@ export function playSound(name,{preview=false}={}){
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480&&(!noodleEffect(name)||generation===noodleEffectGeneration))playNativeEffect(name,preview);});
 }
-const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/tap-flow','noodles/boil-bubbles','noodles/pour','noodles/peel','couplet/paper','ad-cleanup/paper','ad-cleanup/tape','warm-tea/boil','warm-tea/water','warm-tea/pour']);
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/tap-flow','noodles/boil-bubbles','noodles/pour','noodles/peel','couplet/paper','ad-cleanup/paper','ad-cleanup/tape','warm-tea/boil','warm-tea/water','warm-tea/pour','cookie-bake/fan']);
 let loopTrack,loopMedia;
 const fadingNoodleMedia=new Set();
 let loopVersion=0;
@@ -345,7 +345,7 @@ export function feedback(name,anchor,point,label){
   showEffect(name,anchor,point,label);
 }
 
-const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent','balloon','noodles','couplet','ad-cleanup','warm-tea']);
+const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent','balloon','noodles','couplet','ad-cleanup','warm-tea','cookie-bake']);
 function preference(key){try{return localStorage.getItem('spring:'+key)!=='off';}catch{return true;}}
 let musicOn=preference('music'),hapticsOn=preference('haptics');
 let melody='opening',musicTrack,wantedTrack,version=0,foreground=true,previewTimer,quietUntil=0;

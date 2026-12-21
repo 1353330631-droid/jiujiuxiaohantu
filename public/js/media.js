@@ -1,3 +1,5 @@
+import {checkedCookies} from './cookie-bake-model.js';
+import {dessertArt} from './cookie-bake-art.js';
 import {doorSlots,coupletResult} from './couplet-model.js';
 import {noodleArtwork} from './noodle-art.js';
 import {balloonArtwork} from './balloon-art.js';
@@ -56,6 +58,10 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='cookie-bake'){
+    const cookies=checkedCookies(art.cookies);
+    if(!cookies)ctx.drawImage(await loadImage('./assets/puzzle-8.webp?v=4'),0,0,480,480);
+    else dessertArt(ctx,await loadImage('/assets/jan07/plate.webp'),cookies,480,480,false);
   }else if(day.type==='warm-tea'){
     if(art.warmTea!==1)ctx.drawImage(await loadImage('./assets/puzzle-6.webp?v=4'),0,0,480,480);
     else{
