@@ -86,7 +86,15 @@ export function dessertArt(c,plate,cookies,width,height,bites=true){
 }
 export function doughArt(c,path,scale,thickness,press){
  const cookie={path,scale,thickness,rotation:0,decor:[]};
- ellipse(c,doughOrigin[0],doughOrigin[1]+111,112,14,'#79523722');
+ const low=Math.max(...path.map(p=>p[1]))*doughRadius*scale;
+ const depth=3+thickness*11;
+ c.save();c.globalAlpha=.73;
+ ellipse(c,doughOrigin[0],doughOrigin[1]+low+depth*.6,103*scale,5+thickness*8,'#8c572c45');
+ c.restore();
+ const side=c.createLinearGradient(0,0,0,depth);
+ side.addColorStop(0,'#dfac68');side.addColorStop(1,'#bc854d');
+ c.save();c.translate(...doughOrigin);c.translate(0,depth);c.scale(doughRadius*scale,doughRadius*scale);
+ c.beginPath();traceCookie(c,path);c.fillStyle=side;c.fill();c.restore();
  cookieArt(c,cookie,...doughOrigin,doughRadius);
  if(press){
   c.save();c.translate(...doughOrigin);c.scale(doughRadius*scale,doughRadius*scale);

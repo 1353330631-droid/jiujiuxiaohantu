@@ -1,9 +1,10 @@
+import {drawMixBowl,dropDuration,eggSounds} from './cookie-mix-art.js';
 import {canvas,loadImage,make} from './media.js';
 import {musicScene,wakeAudio,playSound,playLoopSound,stopLoopSound} from './feedback.js';
 import {COOKIE_LIMIT,BAKE_SECONDS,INGREDIENTS,MOLDS,FROSTING,TOPPINGS,clampCookie,roundDough,
- containsPoint,deform,cutOutline,moldOutline,biteCount,checkedCookies} from './cookie-bake-model.js';
+ containsPoint,grabDough,pullDough,rollDough,cutOutline,moldOutline,biteCount,checkedCookies} from './cookie-bake-model.js';
 import {BW,BH,ingredients,doughOrigin,doughRadius,traySlots,plateSlots,storageSlots,
- ellipse,box,sprite,ingredientArt,spoonArt,boardArt,doughArt,cookieArt,trayArt,ovenArt,dessertArt,nextBite} from './cookie-bake-art.js';
+ ellipse,box,sprite,ingredientArt,boardArt,doughArt,cookieArt,trayArt,ovenArt,dessertArt,nextBite} from './cookie-bake-art.js';
 
 let loading;
 export function prepareCookieBake(){
@@ -12,7 +13,7 @@ export function prepareCookieBake(){
 }
 const stages={
  mix:['做一团面','拖入食材，轻点鸡蛋打进碗'],knead:['揉揉软面团','按压、拉伸，或拿起擀面杖'],
- shape:['捏出喜欢的形状','自由切割时，请把线条首尾连起来'],
+ shape:['捏出喜欢的形状','拉出耳朵，或把边缘向里推'],
  decor:['给饼干添点甜','挑一种装饰，在饼干上点一点、画一画'],
  oven:['准备烤饼干','把饼干逐块拖进烤盘'],
  plate:['甜甜出炉啦！','把烤盘上的饼干拖到盘子上'],
@@ -49,8 +50,8 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
  hud.append(top,header,tools,timer,status);stage.append(bg,paper,hud);root.append(stage);
  paper.className='cb-canvas';paper.setAttribute('aria-label','烘焙操作区');
  const c=paper.getContext('2d');c.scale(2,2);
- let phase='mix',added,mix,dough,scale,thickness,tool,trace,dirty,cookies,history;
- let decorKind,frost,tip,oven,plated,falling,crumbs,press,drag,pinch,toast,dead=false;
+ let phase='mix',added,mix,stirPath,dough,scale,thickness,tool,trace,dirty,cookies,history;
+ let decorKind,frost,tip,oven,plated,falling,crumbs,press,drag,pinch,rebound,toast,dead=false;
  let t=0,last=0,frame,loopName='',saved=false,saving=false,result,lastNoise=0;
  const pointers=new Map();
  function fit(){
@@ -63,14 +64,14 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
  }
  function notify(text){status.textContent=text;clearTimeout(toast);toast=setTimeout(()=>{if(phase!=='done')status.textContent='';},1800);}
  function show(next){
-  setLoop('');phase=next;stage.dataset.phase=next;[title.textContent,hint.textContent]=stages[next];
+  rebound=null;setLoop('');phase=next;stage.dataset.phase=next;[title.textContent,hint.textContent]=stages[next];
   status.textContent='';timer.hidden=true;controls();
  }
  function initialize(){
-  added=new Set();mix=0;dough=roundDough();scale=1;thickness=.75;tool='knead';trace=[];dirty=false;cookies=[];history=[];
+  added=new Set();mix=0;stirPath=[];dough=roundDough();scale=1;thickness=.75;tool='knead';trace=[];dirty=false;cookies=[];history=[];
   decorKind=0;frost=0;tip=.06;
   oven={door:0,open:false,state:'load',progress:0,loaded:new Set(),knobAngle:0};
-  plated=new Set();falling=[];crumbs=[];press=drag=pinch=null;result=undefined;saved=saving=false;stage.dataset.cookies='0';
+  plated=new Set();falling=[];crumbs=[];press=drag=pinch=rebound=null;result=undefined;saved=saving=false;stage.dataset.cookies='0';
   show('mix');
  }
  function row(...nodes){const r=make('div','cb-row');r.append(...nodes);tools.append(r);}
@@ -81,12 +82,14 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
   history.push(phase==='decor'?clone(cookies):{dough:clone(dough),scale,thickness,dirty});
  }
  function undo(){
+  rebound=null;
   const previous=history.pop();if(!previous)return;
   if(phase==='decor')cookies=previous;
   else ({dough,scale,thickness,dirty}=previous);
   sfx('switch');controls();
  }
  function addCookie(){
+  rebound=null;
   if(cookies.length>=COOKIE_LIMIT)return;
   const max=Math.max(...dough.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))),.7);
   const normalization=Math.max(1,max/1.16);
@@ -143,14 +146,19 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
   if(phase==='plate'&&plated.size===cookies.length)row(control('保存作品',exportWork,'cb-chip'),primary('尝一口',()=>show('taste')));
   if(phase==='done')row(control('再做一次',replay,'cb-chip'),primary('完成打卡',finish));
  }
- function setTool(name){tool=name;trace=[];sfx('switch');controls();}
+ function setTool(name){
+  rebound=null;tool=name;trace=[];
+  hint.textContent={
+   knead:'按中央压扁，拉动边缘塑形',roll:'沿想擀开的方向滑动',
+   cut:'在面团内画一条首尾相接的轮廓',mold:'选一个模具，或拖到面团上',
+  }[name];
+  sfx('switch');controls();
+ }
  function setDecor(kind){decorKind=kind;sfx('switch');controls();}
- function eggAudio(){bakeSound('crack');}
- function addIngredient(i){
+ function addIngredient(i,origin=[196,298]){
   if(added.has(i))return;
   if(added.size===0){wakeAudio(true);musicScene('cookie-bake');}
-  added.add(i);falling.push({i,t:0});
-  if(i===1)eggAudio();else sfx(i===0?'powder':i===2?'place':'bits');
+  added.add(i);falling.push({i,t:0,origin});
   if(added.size===4)hint.textContent='沿碗沿画圈，把材料搅匀';
   controls();
  }
@@ -287,9 +295,14 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
    index=targetAt(p,tastePositions(),tasteRadius());if(index>=0)bite(index,p);return;
   }
   if(!mode)return;
+  rebound=null;
   e.preventDefault();paper.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);
   drag={id:e.pointerId,mode,index,x:p.x,y:p.y,start:p,prev:p};
-  if(mode==='knead'){const [x,y]=local(p);press={x,y,strength:1};}
+  if(mode==='knead'){
+   const [x,y]=local(p),grab=grabDough(dough,x,y);
+   drag.grab=grab.min<.34?grab:null;drag.radius=doughRadius*scale;
+   press={x,y,strength:1};
+  }
   if(mode==='decor')drag.mark=markAt(index,p);
   if(mode==='knob')drag.theta=Math.atan2(p.y-200,p.x-278);
  }
@@ -312,14 +325,27 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
   if(d.mode==='stir'){
    if(!near(p,[195,386],125))return;
    mix=clampCookie(mix+Math.min(distance,48)/670);
+   const last=stirPath.at(-1);
+   if(!last||Math.hypot(last.x-p.x,last.y-p.y)>9){
+    stirPath.push({x:p.x,y:395+(p.y-386)*.37});
+    if(stirPath.length>46)stirPath.shift();
+   }
    setLoop('kitchen/stir');
    if(mix>=1){stopPointer();show('knead');}
   }else if(d.mode==='knead'){
-   const [x,y]=local(p),r=doughRadius*scale;
-   dough=deform(dough,x,y,dx/r,dy/r);press={x,y,strength:1};dirty=true;movementSound('move');
+   const [x,y]=local(p);
+   if(d.grab){
+    d.pullX=(p.x-d.start.x)/d.radius*1.22;d.pullY=(p.y-d.start.y)/d.radius*1.22;
+    dough=pulled(d,1);
+   }else{
+    thickness=clampCookie(thickness-distance*.0007,.19,1.25);
+   }
+   press={x,y,strength:1};dirty=true;movementSound('move');
   }else if(d.mode==='roll'){
-   scale=clampCookie(scale+distance*.00062,.61,1.34);
-   thickness=clampCookie(thickness-distance*.0011,.19,1.25);dirty=true;
+   const [x,y]=local(p);
+   dough=rollDough(dough,dx,dy,x,y);
+   d.rollAngle=Math.atan2(dy,dx)+Math.PI/2;
+   thickness=clampCookie(thickness-distance*.0013,.19,1.25);dirty=true;
    setLoop('kitchen/rolling');
   }else if(d.mode==='cut'){
    const q=local(p),previous=trace.at(-1);
@@ -334,14 +360,21 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
    if(oven.knobAngle>=Math.PI*.83){stopPointer();startBake();}
   }
  }
+ function pulled(d,amount){
+  const r=d.radius;
+  return pullDough(d.grab,d.pullX*amount,d.pullY*amount,[-166/r,166/r,-158/r,149/r]);
+ }
  function pointerEnd(e,cancel=false){
   if(!pointers.delete(e.pointerId)||!drag)return;
   if(pinch&&pointers.size){
-   const [id,p]=pointers.entries().next().value;pinch=null;drag.id=id;drag.prev=p;return;
+   const [id,p]=pointers.entries().next().value;pinch=null;drag.id=id;drag.prev=p;drag.grab=null;return;
   }
   const d=drag,p=point(e);stopPointer();
   if(cancel){trace=[];return;}
-  if(d.mode==='ingredient'&&near(p,[195,387],123))addIngredient(d.index);
+  if(d.mode==='knead'&&d.grab&&d.pullX!==undefined){
+   rebound={drag:d,elapsed:0};
+  }
+  if(d.mode==='ingredient'&&near(p,[195,387],123))addIngredient(d.index,[p.x,p.y-59]);
   if(d.mode==='cut'){
    const path=cutOutline(trace,dough);trace=[];
    if(path){saveUndo();dough=path;dirty=true;sfx('tear');}
@@ -380,38 +413,23 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
  function replay(){if(!saved){void persist();return;}initialize();}
  async function finish(){if(!saved)await persist();if(saved&&!dead)back();}
  function drawMix(){
-  sprite(c,images.bowl,195,409,276,211);
-  if(added.size){
-   const hues=['#fff2d7','#edb441','#f5cd79','#fff4e4'];
-   let i=0;
-   for(const id of added){
-    const angle=i++*1.57+t*mix*4;
-    ellipse(c,195+Math.cos(angle)*52*(1-mix),370+Math.sin(angle)*18*(1-mix),35+mix*32,13+mix*12,mix>.65?'#f2ce89':hues[id]);
-   }
-   if(drag?.mode==='stir')spoonArt(c,drag.x,drag.y,Math.atan2(drag.y-383,drag.x-195)+.6);
-  }
+  drawMixBowl(c,images.bowl,added,falling,mix,stirPath,drag);
   for(const [i,[x,y]] of ingredients.entries())if(!added.has(i)&&drag?.index!==i){
    ingredientArt(c,i,x,y);
    c.fillStyle='#6c4b39';c.font='800 14px sans-serif';c.textAlign='center';c.fillText(INGREDIENTS[i],x,y+43);
   }
-  if(drag?.mode==='ingredient')ingredientArt(c,drag.index,drag.x,drag.y,1.08);
-  for(const p of falling){
-   const amount=p.t/.62;
-   if(p.i===1){
-    ingredientArt(c,1,196,288,.67,true);
-    ellipse(c,195,309+amount*70,6+amount*5,12-amount*7,'#f4bf56');
-   }else if(p.i===2){
-    c.save();c.translate(197,285+amount*93);c.rotate(amount*.85);
-    ingredientArt(c,2,0,0,.59);c.restore();
-   }else for(let i=0;i<13;i++){
-    ellipse(c,195+Math.sin(i*23+amount)*(12+amount*44),302+amount*76+i%4*4,
-     p.i===0?2+i%2:1.4,p.i===0?2:1.5,p.i===0?'#fff3d9':'#fffefa');
-   }
+  if(drag?.mode==='ingredient'){
+   const {index,x,y}=drag;
+   c.save();c.translate(x,y);c.rotate(near(drag,[195,387],150)?(index===2?-.33:.53):0);
+   ingredientArt(c,index,0,0,1.08);c.restore();
   }
  }
  function drawShaping(){
   boardArt(c);doughArt(c,dough,scale,thickness,press);
-  if(drag?.mode==='roll')sprite(c,images.roller,drag.x,drag.y,176*(.95+Math.sin(t*9)*.06),38);
+  if(drag?.mode==='roll'){
+   c.save();c.translate(drag.x,drag.y);c.rotate(drag.rollAngle??0);
+   sprite(c,images.roller,0,0,176*(.95+Math.sin(t*9)*.06),40);c.restore();
+  }
   if(trace.length>1){
    c.save();c.translate(...doughOrigin);c.scale(doughRadius*scale,doughRadius*scale);
    c.beginPath();c.moveTo(...trace[0]);trace.slice(1).forEach(q=>c.lineTo(...q));
@@ -467,8 +485,31 @@ export function cookieBakeGame(root,{back,complete,images,saveCanvas}){
  }
  function update(dt){
   t+=dt;
+  if(rebound){
+   rebound.elapsed+=dt;
+   const p=clampCookie(rebound.elapsed/.13);
+   dough=pulled(rebound.drag,1-.07*(1-(1-p)**3));
+   if(p===1)rebound=null;
+  }
+  if(drag?.mode==='knead'&&!drag.grab&&!pinch&&press){
+   thickness=Math.max(.19,thickness-dt*.14);
+   press.strength=Math.min(1,press.strength+dt*5);
+  }
   if(press&&!drag){press.strength=Math.max(0,press.strength-dt*5);if(!press.strength)press=null;}
-  for(const p of falling)p.t+=dt;falling=falling.filter(p=>p.t<.62);
+  for(const p of falling){
+   const before=p.t;p.t+=dt;
+   if(p.i===1){
+    for(const [at,name] of eggSounds)if(before<at&&p.t>=at){
+     if(name==='crack')bakeSound('crack');
+     if(name==='knock')playSound('warm-tea/knock');
+     if(name==='egg-drop')playSound('kitchen/drop');
+    }
+   }else {
+    const at=[.19,0,.63,.26][p.i];
+    if(before<at&&p.t>=at)sfx(p.i===0?'powder':p.i===2?'place':'bits');
+   }
+  }
+  falling=falling.filter(p=>p.t<dropDuration[p.i]);
   for(const p of crumbs)p.t+=dt;crumbs=crumbs.filter(p=>p.t<.48);
   for(const k of cookies)k.jump=Math.max(0,(k.jump??0)-dt);
   oven.door+=(Number(oven.open)-oven.door)*Math.min(1,dt*8);

@@ -23,10 +23,43 @@ export function polygonArea(points){
   const [nx,ny]=points[(i+1)%points.length];return total+x*ny-y*nx;
  },0))/2;
 }
-export function deform(path,x,y,dx,dy){
- return path.map(([px,py])=>{
-  const weight=Math.exp(-((px-x)**2+(py-y)**2)/.48);
-  return [clampCookie(px+dx*weight,-1.6,1.6),clampCookie(py+dy*weight,-1.6,1.6)];
+export function grabDough(path,x,y){
+ // Keep the actual vertices, inserting samples only on long edges before a pull.
+ const outline=path.flatMap(([px,py],i)=>{
+  const [nx,ny]=path[(i+1)%path.length];
+  const n=Math.ceil(Math.hypot(nx-px,ny-py)/.11)||1;
+  return Array.from({length:n},(_,j)=>[px+(nx-px)*j/n,py+(ny-py)*j/n]);
+ });
+ const source=outline.length<=120?outline:path;
+ let edge=0,min=Infinity;
+ for(let i=0;i<source.length;i++){
+  const d=Math.hypot(source[i][0]-x,source[i][1]-y);
+  if(d<min){edge=i;min=d;}
+ }
+ const length=[0];let perimeter=0;
+ for(let j=0;j<source.length;j++){
+  const [ax,ay]=source[(edge+j)%source.length],[bx,by]=source[(edge+j+1)%source.length];
+  perimeter+=Math.hypot(bx-ax,by-ay);length.push(perimeter);
+ }
+ return {source,edge,min,weights:length.slice(0,-1).map(d=>{
+  const arc=Math.min(d,perimeter-d);
+  return arc>.61?0:(1-(arc/.61)**2)**2;
+ })};
+}
+export function pullDough(grab,dx,dy,bounds=[-1.65,1.65,-1.7,1.7]){
+ const [l,r,t,b]=bounds;
+ return grab.source.map(([x,y],i)=>{
+  const weight=grab.weights[(i-grab.edge+grab.source.length)%grab.source.length];
+  return [clampCookie(x+dx*weight,l,r),clampCookie(y+dy*weight,t,b)];
+ });
+}
+export function rollDough(path,dx,dy,atX,atY){
+ const distance=Math.hypot(dx,dy),ux=dx/distance,uy=dy/distance,strength=Math.min(.092,distance*.003);
+ return path.map(([x,y])=>{
+  const parallel=x*ux+y*uy;
+  const local=.3+.7*Math.exp(-((x-atX)**2+(y-atY)**2));
+  return [clampCookie(x+ux*parallel*strength*local,-1.55,1.55),
+   clampCookie(y+uy*parallel*strength*local,-1.55,1.55)];
  });
 }
 export function moldOutline(index){
