@@ -1,3 +1,4 @@
+import {doorSlots,coupletResult} from './couplet-model.js';
 import {noodleArtwork} from './noodle-art.js';
 import {balloonArtwork} from './balloon-art.js';
 import {descentArtwork} from './descent-art.js';
@@ -55,6 +56,20 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='couplet'){
+    const design=coupletResult(art.door,art.window);
+    if(!design)ctx.drawImage(await loadImage('./assets/puzzle-4.webp?v=4'),0,0,480,480);
+    else{
+      const [room,...papers]=await Promise.all(['door',...doorSlots.map(slot=>slot.id)].map(name=>loadImage('/assets/jan03/'+name+'.webp')));
+      background(ctx,'#f5c399');
+      ctx.save();ctx.translate(59,9);
+      ctx.drawImage(room,0,0);
+      for(const [i,piece] of design.door.entries()){
+        const slot=doorSlots[i];ctx.save();ctx.translate(piece.x,piece.y);ctx.rotate(piece.angle*Math.PI/180);
+        ctx.drawImage(papers[i],-slot.w/2,-slot.h/2,slot.w,slot.h);ctx.restore();
+      }
+      ctx.restore();text(ctx,`福满门庭 · ${design.total} 分`,240,460,{size:27,align:'center',color:'#8e3526'});
+    }
   }else if(day.type==='eight-treasure'){
     if(art['eight-treasure']!==1)ctx.drawImage(await loadImage('./assets/puzzle-3.webp?v=4'),0,0,480,480);
     else{

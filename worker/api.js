@@ -1,3 +1,4 @@
+import {coupletResult} from '../public/js/couplet-model.js';
 import {BALLOON_COUNT} from '../public/js/balloon-model.js';
 import {DESCENT_TARGET} from '../public/js/descent-model.js';
 import {JUMP_TARGET} from '../public/js/jump-physics.js';
@@ -203,6 +204,29 @@ export function createApi(clock=()=>Date.now()) {
         const created=await storeWood(count,realTimestamp);
         const record=existing??await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? AND day = 2`).bind(id).first();
         return json({record,created});
+      }
+      if (day.type==='couplet') {
+        const accepted=coupletResult(data.art?.door,data.art?.window);
+        if(!accepted)return fail('请先贴好春联和四张窗花。',422);
+        const timestamp=new Date(clock()).toISOString();
+        const inserted=await env.DB.prepare(`INSERT INTO ${entries} (player_id,day,date,art,created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(player_id,day) DO NOTHING`)
+          .bind(id,day.day,day.date,JSON.stringify(accepted),timestamp).run();
+        const created=(inserted.meta?.changes??0)>0;
+        const read=()=>env.DB.prepare(`SELECT day,date,created_at,art FROM ${entries} WHERE player_id = ? AND day = ?`).bind(id,day.day).first();
+        let row=await read();
+        let saved=JSON.parse(row.art);
+        if(!created){
+          const last={couplets:accepted.couplets,papercuts:accepted.papercuts,total:accepted.total};
+          for(;;){
+            const replacement=saved.couplet!==1?{...accepted,legacy:saved,last}
+              :accepted.total>saved.total?{...accepted,legacy:saved.legacy,last}:{...saved,last};
+            const update=await env.DB.prepare(`UPDATE ${entries} SET art = ? WHERE player_id = ? AND day = ? AND art = ?`)
+              .bind(JSON.stringify(replacement),id,day.day,row.art).run();
+            if(update.meta?.changes>0){saved=replacement;break;}
+            row=await read();saved=JSON.parse(row.art);
+          }
+        }
+        return json({record:{day:row.day,date:row.date,created_at:row.created_at},created,best:saved.total});
       }
       if (existing) return json({record:existing,created:false});
       const accepted=checkedArt(day,data.art);

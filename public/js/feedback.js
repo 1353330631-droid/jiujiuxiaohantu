@@ -172,7 +172,7 @@ export function playSound(name,{preview=false}={}){
     else{const [offset,length]=effects[name];source.start(0,offset/22050,length/22050);}
   }).catch(()=>{if(performance.now()-now<480&&(!noodleEffect(name)||generation===noodleEffectGeneration))playNativeEffect(name,preview);});
 }
-const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/tap-flow','noodles/boil-bubbles','noodles/pour','noodles/peel']);
+const loopEffects=new Set(['kitchen/rolling','kitchen/stir','kitchen/boil','apple/peel','christmas/ambience','descent/wind','balloon/inflate','noodles/tap-flow','noodles/boil-bubbles','noodles/pour','noodles/peel','couplet/paper']);
 let loopTrack,loopMedia;
 const fadingNoodleMedia=new Set();
 let loopVersion=0;
@@ -324,7 +324,7 @@ export function feedback(name,anchor,point,label){
   showEffect(name,anchor,point,label);
 }
 
-const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent','balloon','noodles']);
+const tracks=new Set(['opening','winter','spring','dumpling','wood','apple','puzzle','festival','christmas','jump','descent','balloon','noodles','couplet']);
 function preference(key){try{return localStorage.getItem('spring:'+key)!=='off';}catch{return true;}}
 let musicOn=preference('music'),hapticsOn=preference('haptics');
 let melody='opening',musicTrack,wantedTrack,version=0,foreground=true,previewTimer,quietUntil=0;

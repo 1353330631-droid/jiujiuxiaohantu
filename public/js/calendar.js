@@ -87,6 +87,7 @@ const typeInfo = {
   paint:['用画笔绘画，或用填色工具点满封闭区域。',1,'绘制至少一笔'],
   dumpling:['擀皮、做馅、包好，再煮一盘饺子。',9,'煮熟并盛出九个饺子'],
   wood:['轻轻敲，慢慢放松。',1,'至少敲击一次'],
+  couplet:['贴好春联和四张窗花，看看能得多少分。',8,'完成贴春联与贴窗花'],
   'eight-treasure':['煮糯米、分六层铺料、上锅蒸，再倒扣装盘。',6,'制作完成八宝饭'],
   'new-year-sweep':['选一把扫把，滑动清扫客厅里的灰尘。',100,'清扫全部灰尘'],
   'new-year':['点击夜空召唤礼花棒，再点亮十场烟花。',10,'释放十次礼花'],
@@ -113,8 +114,8 @@ export const calendar = names.flatMap((group, groupIndex) => group.map((title, i
   const date = dateFor(day);
   const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
   const [festival,term,occasion] = observances[date] ?? ['','',''];
-  const type = ['dumpling','wood','apple','christmas','jump','descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure'][day-1] ?? groups[groupIndex].type;
-  title = ['包饺子小厨房','敲木鱼','皆平安','开心过圣诞','跳跳方块','降落小冒险','气球爆爆乐','泡面小厨房','猫咪小窝','跨年礼花','扫尘除新·元旦快乐','制作八宝饭'][day-1] ?? title;
+  const type = ['dumpling','wood','apple','christmas','jump','descent','balloon','noodles','cat-nook','new-year','new-year-sweep','eight-treasure','couplet'][day-1] ?? groups[groupIndex].type;
+  title = ['包饺子小厨房','敲木鱼','皆平安','开心过圣诞','跳跳方块','降落小冒险','气球爆爆乐','泡面小厨房','猫咪小窝','跨年礼花','扫尘除新·元旦快乐','制作八宝饭','贴春联'][day-1] ?? title;
   const [hint,defaultTarget,condition] = typeInfo[type];
   const target = type === 'match' ? 18 + index : type === 'catch' ? 12 + Math.floor(index / 2)
     : type === 'plant' ? [1,3,1,5,3,1,4,3,1][index] : defaultTarget;

@@ -1,0 +1,6 @@
+Interactive background and paper art are cropped or masked from the six user-supplied
+January 3 designs. The door and window retain the geometry from designs 1 and 4.
+Designs 2 and 5 supply the score titles and design 2 supplies the door action.
+Designs 3 and 6 supply the 100-point awards.
+The separate couplet.mp3 is an original synthesized pentatonic instrumental loop.
+Paper and button effects reuse recorded clips from the existing kitchen sound library.
