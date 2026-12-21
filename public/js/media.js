@@ -60,9 +60,11 @@ export async function artwork(day,art={}) {
     if(art.cleanup!==1)ctx.drawImage(await loadImage('./assets/puzzle-5.webp?v=4'),0,0,480,480);
     else {
       background(ctx,'#f9dfda');
-      ctx.drawImage(await loadImage('/assets/jan04/finish.webp'),92,0,296,480);
+      ctx.drawImage(await loadImage('/assets/jan04/door.webp'),92,0,296,480);
+      rect(ctx,119,35,242,115,23,'#fff1de','#f6d38d',3);
+      text(ctx,'清理完成！',240,70,{size:26,align:'center',color:'#603b73'});
       const seconds=Math.floor(art.milliseconds/1000);
-      text(ctx,`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`,242,185,{size:30,align:'center',color:'#603b73'});
+      text(ctx,`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`,240,113,{size:32,align:'center',color:'#603b73'});
     }
   }else if(day.type==='couplet'){
     const design=coupletResult(art.door,art.window);

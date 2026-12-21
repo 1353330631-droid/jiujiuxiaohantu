@@ -127,9 +127,10 @@ const christmasEffect=name=>name.startsWith('christmas/');
 const jumpEffect=name=>name.startsWith('jump/');
 const descentEffect=name=>name.startsWith('descent/');
 const balloonEffect=name=>name.startsWith('balloon/');
+const cleanupEffect=name=>name.startsWith('ad-cleanup/');
 const noodleEffect=name=>name.startsWith('noodles/');
 const sceneEffectMuted=name=>(jumpEffect(name)&&jumpMuted)||(descentEffect(name)&&descentMuted)||(balloonEffect(name)&&balloonMuted)||(noodleEffect(name)&&noodleMuted);
-const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name)||balloonEffect(name)||noodleEffect(name);
+const standaloneEffect=name=>recordedEffects.has(name)||christmasEffect(name)||jumpEffect(name)||descentEffect(name)||balloonEffect(name)||noodleEffect(name)||cleanupEffect(name);
 function playNativeEffect(name,preview){
   if(document.hidden||!foreground||sfxVolume===0||(!enabled&&!preview)||sceneEffectMuted(name))return;
   nativeEffect??=new Audio();
@@ -240,6 +241,21 @@ export function setNoodleBoilLevel(ratio){
   if(loopTrack)loopTrack.gain.gain.setTargetAtTime(level,audio.currentTime,.16);
   else if(loopMedia)loopMedia.volume=sfxVolume*level;
 }
+export function preloadCleanupAudio(){
+  preloadEffects(['lift','paper','snap','tape','tape-off','scrap'].map(name=>'ad-cleanup/'+name));
+}
+let cleanupMotion=0;
+export function setCleanupMotion(speed){
+  cleanupMotion=Math.max(0,Math.min(1,speed));
+  if(!loopWanted?.startsWith('ad-cleanup/'))return;
+  const rate=.72+cleanupMotion*.64, level=.46+cleanupMotion*.50;
+  if(loopTrack){
+    loopTrack.source.playbackRate.setTargetAtTime(rate,audio.currentTime,.016);
+    loopTrack.gain.gain.setTargetAtTime(level,audio.currentTime,.016);
+  }else if(loopMedia){
+    loopMedia.playbackRate=rate;loopMedia.volume=sfxVolume*level;
+  }
+}
 export function playLoopSound(name,{offset=0}={}){
   if(!loopEffects.has(name)||sceneEffectMuted(name)||!enabled||sfxVolume===0||document.hidden||!foreground)return;
   if(loopWanted===name)return;
@@ -255,6 +271,7 @@ export function playLoopSound(name,{offset=0}={}){
     loopMedia.volume=sfxVolume*(name==='descent/wind'?.42:name==='noodles/boil-bubbles'?.36:1);
     const url=new URL('/assets/audio/'+name+'.wav',location.href).href;
     if(loopMedia.src!==url)loopMedia.src=url;
+    if(cleanupEffect(name))setCleanupMotion(cleanupMotion);
     if(name==='balloon/inflate'){
       const seek=()=>{if(version===loopVersion&&loopMedia.src===url)loopMedia.currentTime=Math.min(offset,5);};
       if(loopMedia.readyState>0)seek();
@@ -282,6 +299,7 @@ export function playLoopSound(name,{offset=0}={}){
     gain.gain.setTargetAtTime(name==='descent/wind'?.42:name==='noodles/boil-bubbles'?.36:1,now,.021);
     source.start(0,Math.min(offset,Math.max(0,buffer.duration-.04)));
     loopTrack={source,gain};
+    if(cleanupEffect(name))setCleanupMotion(cleanupMotion);
   }).catch(fallback);
 }
 function showEffect(name,anchor,point,label) {

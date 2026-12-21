@@ -1,7 +1,14 @@
-Source: user-supplied “清除小广告：门面焕新闯关.png” (1206 × 1304).
-Intro, door, results and interactive paper sprites are separate crops of this design.
-Fixed sample times were erased and replaced with a running timer. The guiding hand is
-separated from the pink poster, and occluded portions were repaired using the same
-paper colors. The additional notices reuse visible paper textures with live typesetting.
-The original instrumental ad-cleanup.mp3 accompanies the level.
-Recorded paper and adhesive loops and action cues use the existing kitchen audio library.
+Door, wallpaper, plants, blank paper sheets, masking tape and torn scraps
+were generated for this game, then cropped and encoded as WebP. The door
+is 1080 pixels wide. The small interactive hand is extracted from the
+user-supplied “清除小广告：门面焕新闯关.png”.
+Poster lettering, title, controls, timer and scores are rendered by the game.
+
+Recorded Foley, all Creative Commons Zero (CC0):
+lift.wav: “tearing and discarding paper.wav”, GustavoGE, https://freesound.org/s/560081/
+paper.wav: “Paper Tear.MP3”, FunWithSound, https://freesound.org/s/367684/
+snap.wav: “Tearing paper - 6”, Valerie-Vivegnis, https://freesound.org/s/759323/
+scrap.wav: “TearingPaper11”, falcospizaetus, https://freesound.org/s/489968/
+tape.wav and tape-off.wav: “Painters Tape Peeling”, account deleted on Freesound, https://freesound.org/s/383856/
+The recording excerpts are trimmed, level-matched and faded for use in the game.
+The instrumental ad-cleanup.mp3 is original, with shared kitchen UI cues.

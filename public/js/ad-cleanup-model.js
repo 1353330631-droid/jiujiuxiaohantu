@@ -16,6 +16,16 @@ export function formatCleanupTime(milliseconds){
   return [Math.floor(seconds/60),seconds%60].map(value=>String(value).padStart(2,'0')).join(':');
 }
 
+const fibers=[0,.35,-.52,.24,-.16,.64,-.4,.11,-.64,.45,-.18,.56,-.36,.18,-.25,0];
+export function tearEdge(paper,v){
+  const remainder=1-paper.progress;
+  if(paper.residue||remainder===1||remainder===0)return remainder;
+  const sample=Math.max(0,Math.min(fibers.length-1,v*(fibers.length-1)));
+  const index=Math.floor(sample);
+  const offset=fibers[index]+((fibers[index+1]??0)-fibers[index])*(sample-index);
+  return Math.max(0,Math.min(1,remainder+offset*.072*Math.min(1,paper.progress*8,remainder*8)));
+}
+
 export function paperAt(layers,x,y){
   for(let index=layers.length-1;index>=0;index--){
     const paper=layers[index];
@@ -24,9 +34,8 @@ export function paperAt(layers,x,y){
     const dx=x-paper.x,dy=y-paper.y;
     const u=(dx*Math.cos(radians)+dy*Math.sin(radians))/paper.width+.5;
     const v=(-dx*Math.sin(radians)+dy*Math.cos(radians))/paper.height+.5;
-    const remaining=1-paper.progress;
     const exposed=paper.side<0?1-u:u;
-    if(exposed>=0&&exposed<=remaining&&v>=0&&v<=1&&(!paper.opaque||paper.opaque(u,v)))return paper;
+    if(exposed>=0&&exposed<=tearEdge(paper,v)&&v>=0&&v<=1&&(!paper.opaque||paper.opaque(u,v)))return paper;
   }
   return undefined;
 }
