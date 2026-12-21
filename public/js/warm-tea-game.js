@@ -2,7 +2,7 @@ import {canvas,loadImage,make} from './media.js';
 import {musicScene,wakeAudio,playSound,playLoopSound,stopLoopSound,preloadWarmTeaAudio} from './feedback.js';
 import {teas,BOIL_SECONDS,BREW_SECONDS,SIP_COUNT,clampTea,teaFlow} from './warm-tea-model.js';
 import {W,H,jars,scoopJar,scoopHome,potHome,kettleHome,potTarget,cupTarget,cupHome,
- image,jarArt,teaParticle,kettleArt,potArt,cupArt,streamArt,sparkle} from './warm-tea-art.js';
+ image,jarArt,teaParticle,kettleArt,potArt,cupArt,streamInto,pourImpact,vesselGeometry,sparkle} from './warm-tea-art.js';
 
 const base='/assets/jan05/';
 let promise;
@@ -82,9 +82,35 @@ export function warmTeaGame(root,{back,complete,images}){
   const box=scene.getBoundingClientRect();
   return {x:(e.clientX-box.left)*W/box.width,y:(e.clientY-box.top)*H/box.height};
  }
+ function receivingCup(){
+  if(phase!=='serve')return [...cupHome,264];
+  const ratio=finishDelay?1-finishDelay/.58:0;
+  const t=ratio*ratio*(3-2*ratio);
+  return [cupTarget[0]+(cupHome[0]-cupTarget[0])*t,cupTarget[1]+(cupHome[1]-cupTarget[1])*t,183+81*t];
+ }
  function pourTarget(){
-  const [x,y]=phase==='water'?potTarget:cupTarget;
-  return {x:x+52,y:y-(phase==='water'?101:125),end:[x-4,y-(phase==='water'?38:28)]};
+  const kind=phase==='water'?'pot':'cup';
+  const pose=kind==='pot'?[...potTarget,214]:receivingCup();
+  return {kind,geometry:vesselGeometry(images[kind],kind,...pose)};
+ }
+ function sourceGeometry(d){
+  const kind=phase==='water'?'kettle':'pot';
+  return vesselGeometry(images[kind],kind,d.x,d.y,kind==='kettle'?167:188,-d.angle);
+ }
+ function alignSource(d,p){
+  const target=pourTarget().geometry.mouth;
+  const dx=p.x-d.anchor.x,dy=p.y-d.anchor.y;
+  const shiftX=dx<-12?dx+12:Math.max(0,dx-97);
+  d.angle=clampTea(dx/70,0,1.2);
+  const [outX,outY]=sourceGeometry({...d,x:0,y:0}).spout;
+  d.x=target.center[0]+target.rx*.18+shiftX-outX;
+  d.y=target.center[1]-56+dy-outY;
+ }
+ function rateAtMouth(){
+  if(!drag?.anchor)return 0;
+  const [x,y]=sourceGeometry(drag).spout;
+  const {center:[mx,my],rx}=pourTarget().geometry.mouth;
+  return Math.abs(x-mx)<=rx*.8&&y<=my-10&&y>=my-134?teaFlow(drag.angle):0;
  }
  function pickup(e){
   if(e.button!==0||drag||document.hidden)return;
@@ -101,9 +127,12 @@ export function warmTeaGame(root,{back,complete,images}){
   if(drag?.id!==e.pointerId)return;
   const p=getPoint(e),d=drag;
   if(d.anchor){
-   d.angle=clampTea((p.x-d.anchor.x)/70,0,1.2);
-   if(phase==='scoop'&&d.angle>.61){
-    sound('leaves');fall=.74;drag=undefined;
+   if(phase==='scoop'){
+    d.angle=clampTea((p.x-d.anchor.x)/70,0,1.2);
+    if(d.angle>.61){sound('leaves');fall=.74;drag=undefined;}
+   }else {
+    alignSource(d,p);
+    if(!rateAtMouth()){flow=0;loop('');}
    }
    return;
   }
@@ -116,9 +145,9 @@ export function warmTeaGame(root,{back,complete,images}){
     d.x=potHome[0]+18;d.y=potHome[1]-99;d.anchor=p;hint.textContent='向右滑动，倒下茶叶';
    }
   }else {
-   const t=pourTarget();
-   if(reaches(d,t.x,t.y,57,55)){
-    d.x=t.x;d.y=t.y;d.anchor=p;hint.textContent='向右滑动控制倾斜角度';
+   const [x,y]=phase==='water'?potTarget:cupTarget;
+   if(reaches(d,x+52,y-(phase==='water'?101:125),57,55)){
+    d.anchor=p;alignSource(d,p);hint.textContent='向右滑动控制倾斜角度';
    }
   }
  }
@@ -183,7 +212,7 @@ export function warmTeaGame(root,{back,complete,images}){
     boilTime=BOIL_SECONDS;boiling=false;loop('');sound('ding');show('water');
    }
   }else if(phase==='water'||phase==='serve'){
-   flow=drag?.anchor?teaFlow(drag.angle):0;
+   flow=rateAtMouth();
    if(flow&&!finishDelay){
     loop(phase==='water'?'water':'pour');
     if(phase==='water')water=clampTea(water+flow*dt);
@@ -244,18 +273,22 @@ export function warmTeaGame(root,{back,complete,images}){
    potArt(ctx,images,127,454,170,state);
    kettleArt(ctx,images,...kettleHome,157,time,boiling?.12+.88*boilTime/BOIL_SECONDS:0);
   }else if(phase==='water'){
-   potArt(ctx,images,...potTarget,214,state);
+   const target=pourTarget();
+   const impact=flow&&drag?pourImpact(sourceGeometry(drag).spout,target):undefined;
+   potArt(ctx,images,...potTarget,214,{...state,open:true,impact});
    const [x,y]=kettleHome;
    const d=drag??{x,y,angle:0};
    const start=kettleArt(ctx,images,d.x,d.y,167,time,.39,-d.angle);
-   if(flow)streamArt(ctx,start,pourTarget().end,time,flow,'#e2eef0e8');
+   if(flow)streamInto(ctx,start,target,water,time,flow,'#e2eef0e8');
   }else if(phase==='brew'){
    potArt(ctx,images,195,421,305,state);
   }else if(phase==='serve'){
    const d=drag??{x:287,y:429,angle:0};
-   cupArt(ctx,images,...cupTarget,183,time,cup,tea,ripple);
-   const start=potArt(ctx,images,d.x,d.y,188,state,-d.angle);
-   if(flow)streamArt(ctx,start,pourTarget().end,time,flow,tea.color);
+   const target=pourTarget();
+   const impact=flow&&drag?pourImpact(sourceGeometry(drag).spout,target):undefined;
+   cupArt(ctx,images,...receivingCup(),time,cup,tea,ripple,impact);
+   const source=potArt(ctx,images,d.x,d.y,188,state,-d.angle);
+   if(flow)streamInto(ctx,source.spout,target,cup,time,flow,tea.color);
   }else{
    const rise=lift?25*Math.sin(lift/.58*Math.PI):0;
    cupArt(ctx,images,cupHome[0],cupHome[1]-rise,264,time,cup,tea,ripple);

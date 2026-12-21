@@ -60,9 +60,45 @@ function steam(c,x,y,t,power){
  }
 }
 
+// Points are measured on the trimmed sprites, from their top-left corners.
+const anchors={
+ kettle:{spout:[.035,.215]},
+ pot:{spout:[.040,.305],mouth:[.499,.308,.184,.052],water:[.501,.345,.937]},
+ cup:{mouth:[.401,.160,.338,.116]},
+};
+export function vesselGeometry(img,kind,x,y,size,angle=0){
+ const scale=size/Math.max(img.width,img.height),w=img.width*scale,h=img.height*scale;
+ const point=(u,v)=>spinPoint(x,y,(u-.5)*w,(v-.5)*h,angle);
+ const shape=anchors[kind];
+ const mouth=shape.mouth?{
+  center:point(shape.mouth[0],shape.mouth[1]),rx:shape.mouth[2]*w,ry:shape.mouth[3]*h,
+ }:undefined;
+ return {x,y,w,h,angle,point,mouth,spout:shape.spout?point(...shape.spout):undefined};
+}
+function potWall(c,g){
+ const p=(u,v)=>[(u-.5)*g.w,(v-.5)*g.h];
+ c.beginPath();c.moveTo(...p(.330,.305));
+ c.bezierCurveTo(...p(.260,.360),...p(.200,.467),...p(.200,.628));
+ c.bezierCurveTo(...p(.197,.787),...p(.250,.926),...p(.385,.944));
+ c.bezierCurveTo(...p(.470,.964),...p(.602,.954),...p(.664,.932));
+ c.bezierCurveTo(...p(.754,.896),...p(.799,.772),...p(.803,.630));
+ c.bezierCurveTo(...p(.807,.470),...p(.748,.374),...p(.677,.306));c.closePath();
+}
+function potSurface(g,level){
+ const limited=clampTea(level);
+ const [,top,bottom]=anchors.pot.water;
+ // Use one world-space height even as the painted glass rotates.
+ const floor=g.point(.50,bottom)[1],fill=g.point(.50,top)[1];
+ return floor-(floor-fill)*limited;
+}
+function cupSurface(g,water){
+ const {center,rx,ry}=g.mouth;
+ return {x:center[0],y:center[1]+ry*(.02+(1-water)*.77),rx:rx*(.94-(1-water)*.27),ry:ry*(.82-(1-water)*.44)};
+}
+
 export function kettleArt(c,assets,x,y,size,t,heating=0,angle=0){
- const scale=Math.min(size/assets.kettle.width,size/assets.kettle.height);
- const w=assets.kettle.width*scale,h=assets.kettle.height*scale;
+ const geometry=vesselGeometry(assets.kettle,'kettle',x,y,size,angle);
+ const {w,h}=geometry;
  c.save();c.translate(x,y);c.rotate(angle);
  image(c,assets.kettle,0,0,size,size);
  if(heating){
@@ -78,69 +114,110 @@ export function kettleArt(c,assets,x,y,size,t,heating=0,angle=0){
   steam(c,-w*.41,-h*.24,t,heating);
  }
  c.restore();
- return spinPoint(x,y,-w*.46,-h*.20,angle);
+ return geometry.spout;
 }
 function spinPoint(x,y,dx,dy,a){
  return [x+dx*Math.cos(a)-dy*Math.sin(a),y+dx*Math.sin(a)+dy*Math.cos(a)];
 }
 
 export function potArt(c,assets,x,y,size,state,angle=0){
- const {time:t,tea,water,leaves,infusion,ripple}=state;
- const sc=Math.min(size/assets.pot.width,size/assets.pot.height),w=assets.pot.width*sc,h=assets.pot.height*sc;
+ const {time:t,tea,water,leaves,infusion,ripple,open,impact}=state;
+ const g=vesselGeometry(assets.pot,'pot',x,y,size,angle),{w,h}=g;
+ const surface=potSurface(g,water);
  c.save();c.translate(x,y);c.rotate(angle);
- image(c,assets.pot,0,0,size,size);
- c.save();
- const l=-w*.25,r=w*.29,top=-h*.245,bottom=h*.38,surface=bottom-water*(bottom-top);
- c.beginPath();c.moveTo(l,top);c.quadraticCurveTo(-w*.38,h*.32,-w*.14,bottom);
- c.quadraticCurveTo(w*.06,bottom+.08*h,w*.21,bottom);c.quadraticCurveTo(w*.34,h*.25,r,top);c.closePath();c.clip();
+ if(open){
+  // Keep the spout and the body, and lift only the painted lid.
+  const img=assets.pot,cut=.308*img.height;
+  c.drawImage(img,0,cut,img.width,img.height-cut,-w/2,-h/2+h*.308,w,h*.692);
+  const a=.29*img.width,b=.44*img.width;
+  c.drawImage(img,0,0,a,cut,-w*.5,-h*.5,w*.29,h*.308);
+  c.drawImage(img,a,0,b,cut,w*.22,-h*.44,w*.44,h*.308);
+ }else image(c,assets.pot,0,0,size,size);
+ c.save();potWall(c,g);c.clip();
+ c.rotate(-angle);
+ const localY=surface-y;
  if(water>.005){
-  c.beginPath();c.moveTo(l-20,surface);
-  for(let xx=l-20;xx<r+21;xx+=5)c.lineTo(xx,surface+Math.sin(xx*.075+t*3)*((ripple??0)*2.6+1.3));
-  c.lineTo(r+24,bottom+12);c.lineTo(l-24,bottom+12);c.closePath();
-  const liquid=c.createLinearGradient(0,surface,0,bottom);
-  liquid.addColorStop(0,'#f6f5db80');liquid.addColorStop(1,'#e6efdf76');c.fillStyle=liquid;c.fill();c.save();c.clip();
+  c.beginPath();c.moveTo(-w,localY);
+  for(let xx=-w;xx<=w+5;xx+=5)c.lineTo(xx,localY+Math.sin(xx*.075+t*3)*((ripple??0)*1.65+.75));
+  c.lineTo(w,h+w);c.lineTo(-w,h+w);c.closePath();
+  c.save();c.clip();
+  const liquid=c.createLinearGradient(0,localY,0,localY+h*.67);
+  liquid.addColorStop(0,'#f6f5db80');liquid.addColorStop(1,'#e6efdf86');c.fillStyle=liquid;
+  c.fillRect(-w,localY-4,2*w,h+w);
   if(infusion>0){
-   const dye=c.createRadialGradient(w*.025,bottom-12,0,w*.025,bottom-12,Math.max(2,w*(.12+infusion*.86)));
+   const dye=c.createRadialGradient(0,localY+h*.44,0,0,localY+h*.44,Math.max(2,w*(.17+infusion*.79)));
    dye.addColorStop(0,tea.color+'ee');dye.addColorStop(.68,tea.color+'ba');dye.addColorStop(1,tea.color+'00');
-   c.fillStyle=dye;c.fillRect(l-24,surface-6,r-l+48,bottom-surface+20);
+   c.fillStyle=dye;c.fillRect(-w,localY-4,2*w,h+w);
   }
   for(let i=0;i<6;i++){
-   const phase=(t*.20+i*.17)%1;
-   oval(c,l+13+(i*31)%(r-l-20)+Math.sin(t+i)*4,bottom-phase*(bottom-surface),1.1+phase,1.1+phase,'#fff9e599');
-  }
-  if(ripple>0){
-   c.beginPath();c.ellipse(w*.025,surface+2,4+(1-ripple)*w*.17,2+(1-ripple)*5,0,0,tau);
-   stroke(c,`rgba(255,252,228,${ripple*.88})`,2);
+   const p=(t*.20+i*.17)%1;
+   oval(c,-w*.21+(i*31)%(w*.42),localY+3+(1-p)*Math.max(4,h*.43-localY),1.2+p,1.2+p,'#fff9e599');
   }
   c.restore();
+  if(ripple>0){
+   c.beginPath();c.ellipse((impact??x)-x,localY+2,4+(1-ripple)*w*.18,2+(1-ripple)*4,0,0,tau);
+   stroke(c,`rgba(255,252,228,${ripple*.88})`,2);
+  }
  }
  if(leaves)for(let i=0;i<23;i++){
-  const f=((i*47)%101)/101,px=l+14+f*(r-l-24)+Math.sin(t*(.67+i%4*.2)+i)*water*(3+infusion*12);
+  const f=((i*47)%101)/101;
+  const px=(f-.5)*w*.49+Math.sin(t*(.67+i%4*.2)+i)*water*(3+infusion*11);
+  const floor=g.point(.50,.907)[1]-y;
   const float=tea.kind==='osmanthus'?.89+i%3*.038:tea.kind==='rose'?.42+i%4*.12:.15+i%6*.12;
-  const py=bottom-5-i%4*3-(bottom-surface)*clampTea(float+Math.sin(t*.7+i)*infusion*.10);
+  const py=floor-i%4*3-Math.max(0,floor-localY)*clampTea(float+Math.sin(t*.7+i)*infusion*.10);
   teaParticle(c,tea,i,px,py,Math.max(1.8,w*(tea.kind==='osmanthus'?.019:.027)),infusion,t*.42+i*.84);
  }
  c.restore();
+ if(open){
+  oval(c,0,-h*.192,g.mouth.rx+2,g.mouth.ry+1,'#ebf0dc');
+  oval(c,0,-h*.193,g.mouth.rx-3,g.mouth.ry-2,'#91aaa2');
+  c.beginPath();c.ellipse(0,-h*.192,g.mouth.rx,g.mouth.ry,0,0,Math.PI);
+  stroke(c,'#faffecdd',2);
+ }
  c.beginPath();c.moveTo(-w*.20,-h*.21);c.bezierCurveTo(-w*.245,-h*.10,-w*.23,h*.04,-w*.19,h*.12);
  stroke(c,'#fffdf2a0',Math.max(2,Math.min(4,w*.02)));
  if(water>.2&&!angle)steam(c,w*.04,-h*.40,t,.60);
  c.restore();
- return spinPoint(x,y,-w*.46,-h*.17,angle);
+ return g;
 }
 
-export function cupArt(c,assets,x,y,size,t,water,tea,ripple=0){
- const s=Math.min(size/assets.cup.width,size/assets.cup.height),w=assets.cup.width*s,h=assets.cup.height*s;
+export function cupArt(c,assets,x,y,size,t,water,tea,ripple=0,impact){
+ const g=vesselGeometry(assets.cup,'cup',x,y,size),{w,h,mouth}=g;
  shadow(c,x,y+h*.46,w*.36);
  image(c,assets.cup,x,y,size,size);
  if(water>.01){
-  const yy=y-h*.275+(1-water)*h*.105;
-  oval(c,x-w*.065,yy,w*(.27+.065*water),h*(.063+.041*water),tea.color);
+  const surf=cupSurface(g,water);
+  c.save();c.beginPath();c.ellipse(...mouth.center,mouth.rx,mouth.ry,0,0,tau);c.clip();
+  oval(c,surf.x,surf.y,surf.rx,surf.ry,tea.color);
   if(ripple>0){
-   c.beginPath();c.ellipse(x-w*.065,yy,4+(1-ripple)*w*.22,2+(1-ripple)*6,0,0,tau);
+   c.beginPath();c.ellipse(impact??surf.x,surf.y,4+(1-ripple)*w*.22,2+(1-ripple)*5,0,0,tau);
    stroke(c,`rgba(255,245,214,${ripple*.85})`,2);
   }
-  steam(c,x-w*.066,y-h*.40,t,.55);
+  c.restore();
+  steam(c,mouth.center[0],y-h*.40,t,.55);
  }
+ return g;
+}
+
+export function pourImpact(source,target){
+ const {center:[x],rx}=target.geometry.mouth;
+ return Math.max(x-rx*.56,Math.min(x+rx*.56,source[0]));
+}
+export function streamInto(c,source,target,water,t,rate,color){
+ const {geometry:g,kind}=target;
+ const [mx,my]=g.mouth.center;
+ const impact=pourImpact(source,target);
+ const y=kind==='cup'?cupSurface(g,water).y:potSurface(g,water);
+ streamArt(c,source,[impact,my],t,rate,color);
+ // The submerged section is clipped separately so neither rim nor glass wall is painted over.
+ c.save();
+ if(kind==='cup'){
+  c.beginPath();c.ellipse(mx,my,g.mouth.rx-2,g.mouth.ry-1,0,0,tau);c.clip();
+ }else{
+  c.translate(g.x,g.y);potWall(c,g);c.clip();c.translate(-g.x,-g.y);
+ }
+ c.beginPath();c.moveTo(impact,my);c.lineTo(impact,Math.max(my,y));
+ stroke(c,color,2+rate*7);c.restore();
 }
 export function streamArt(c,[sx,sy],[ex,ey],t,rate,color){
  const sway=Math.sin(t*15)*1.4;
