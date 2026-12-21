@@ -1,3 +1,4 @@
+import {teas} from '../public/js/warm-tea-model.js';
 import {AD_COUNT,RESIDUE_COUNT} from '../public/js/ad-cleanup-model.js';
 import {coupletResult} from '../public/js/couplet-model.js';
 import {BALLOON_COUNT} from '../public/js/balloon-model.js';
@@ -205,6 +206,28 @@ export function createApi(clock=()=>Date.now()) {
         const created=await storeWood(count,realTimestamp);
         const record=existing??await env.DB.prepare(`SELECT day,date,created_at FROM ${entries} WHERE player_id = ? AND day = 2`).bind(id).first();
         return json({record,created});
+      }
+      if(day.type==='warm-tea'){
+        const art=data.art;
+        if(art?.warmTea!==1||!integerIn(art.tea,0,teas.length-1)||typeof art.run!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(art.run))
+          return fail('请先泡好并喝完一杯茶。',422);
+        const accepted={warmTea:1,tea:art.tea,cups:1,runs:[art.run]};
+        const timestamp=new Date(clock()).toISOString();
+        const inserted=await env.DB.prepare(`INSERT INTO ${entries} (player_id,day,date,art,created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(player_id,day) DO NOTHING`)
+          .bind(id,day.day,day.date,JSON.stringify(accepted),timestamp).run();
+        const created=(inserted.meta?.changes??0)>0;
+        const read=()=>env.DB.prepare(`SELECT day,date,art,created_at FROM ${entries} WHERE player_id = ? AND day = ?`).bind(id,day.day).first();
+        let row=await read(),saved=JSON.parse(row.art);
+        while(!created&&!saved.runs?.includes(art.run)){
+          const update=saved.warmTea===1
+            ?{...saved,tea:art.tea,cups:saved.cups+1,runs:[...saved.runs,art.run]}
+            :{...accepted,legacy:saved};
+          const change=await env.DB.prepare(`UPDATE ${entries} SET art = ? WHERE player_id = ? AND day = ? AND art = ?`)
+            .bind(JSON.stringify(update),id,day.day,row.art).run();
+          if(change.meta?.changes>0){saved=update;break;}
+          row=await read();saved=JSON.parse(row.art);
+        }
+        return json({record:{day:row.day,date:row.date,created_at:row.created_at},created,cups:saved.cups});
       }
       if (day.type==='ad-cleanup') {
         const art=data.art;

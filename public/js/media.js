@@ -56,6 +56,16 @@ export async function artwork(day,art={}) {
   }else if(day.type==='apple'){
     background(ctx,'#fff0df');
     for(let i=0;i<3;i++)appleArt(ctx,122+i*118,233,i===1?1.19:.87,{angle:(i-1)*.21});
+  }else if(day.type==='warm-tea'){
+    if(art.warmTea!==1)ctx.drawImage(await loadImage('./assets/puzzle-6.webp?v=4'),0,0,480,480);
+    else{
+      const [room,cup]=await Promise.all(['room','cup'].map(name=>loadImage('/assets/jan05/'+name+'.webp')));
+      background(ctx,'#f7ecd8');
+      ctx.drawImage(room,93,0,294,480);
+      const w=196,h=w*cup.height/cup.width;
+      ctx.drawImage(cup,240-w/2,284-h/2,w,h);
+      text(ctx,'茶暖身心，冬日安然。',240,112,{size:26,align:'center',color:'#7c5239'});
+    }
   }else if(day.type==='ad-cleanup'){
     if(art.cleanup!==1)ctx.drawImage(await loadImage('./assets/puzzle-5.webp?v=4'),0,0,480,480);
     else {

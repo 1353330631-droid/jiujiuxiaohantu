@@ -16,7 +16,7 @@ export const trailIcons = {
   '2027-01-02':['rice','装盘八宝饭'],
   '2027-01-03':['fortune','红色福字'],
   '2027-01-04':['ads','彩色小广告'],
-  '2027-01-05':['cup','小寒热茶','#de9079'],
+  '2027-01-05':['warm-tea','小寒瓷茶杯'],
   '2027-01-06':['scarf','保暖围巾','#bf839e'],
   '2027-01-07':['rabbit','雪地兔子','#a1bad7'],
   '2027-01-08':['window','冬日亮窗','#b8cfea'],
@@ -86,6 +86,7 @@ export const trailIcons = {
 };
 
 export const trailIconAssets = {
+  'warm-tea':'/assets/jan05/cup.webp',
   ads:'/assets/jan04/pink.webp',
   chute:'/assets/descent/chute.svg',
   balloon:'/assets/balloon/b0.svg',

@@ -1,0 +1,15 @@
+The winter room, four utensils and five tea tins were generated for this game,
+then cropped and compressed as WebP. Transparent liquid, infusing tea, steam,
+tea botanicals, bubbles and the pouring stream are rendered by the game.
+The warm-tea.mp3 background is an original synthesized instrumental loop.
+
+Recorded Foley sources (CC0), edited into short cues:
+- sip: “Slurp_Tea.wav” by scotthopkins, https://freesound.org/s/351728/
+- scoop and leaves: “dry leaves - crackling .wav” by Liancu, https://freesound.org/s/344914/
+- cup, lid and knock: “Coffee Cup On Table Bounce Lid Drop Rattle” by benniknop,
+  https://freesound.org/s/317847/
+- boil: existing adaptation of “37 - 17 Boiling water.wav” by
+  14FPanska_Nemec_Petr, https://freesound.org/s/420228/
+- water, pour and ripple: existing adaptation of “pouring boiling water into
+  large cup 1” by FOSSarts, https://freesound.org/s/740116/
+- switch, ding, ambience and win: existing original kitchen sound cues.
